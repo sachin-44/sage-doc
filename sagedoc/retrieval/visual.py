@@ -16,6 +16,9 @@ from sagedoc.retrieval.base import Retriever
 from sagedoc.types import Page
 
 
+_MODELS: dict[tuple, tuple] = {}
+
+
 class ColQwenRetriever(Retriever):
     name = "visual"
 
@@ -25,9 +28,13 @@ class ColQwenRetriever(Retriever):
 
         self.torch = torch
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
-        self.model = ColQwen2.from_pretrained(model_name, torch_dtype=dtype, device_map=self.device).eval()
-        self.processor = ColQwen2Processor.from_pretrained(model_name)
+        # T4 has no bfloat16: use float16 on GPU. One model per process, shared by all retrievers.
+        dtype = torch.float16 if self.device.startswith("cuda") else torch.float32
+        key = (model_name, self.device)
+        if key not in _MODELS:
+            _MODELS[key] = (ColQwen2.from_pretrained(model_name, torch_dtype=dtype, device_map=self.device).eval(),
+                            ColQwen2Processor.from_pretrained(model_name))
+        self.model, self.processor = _MODELS[key]
         self.batch_size = batch_size
 
     def index(self, pages: list[Page]) -> None:

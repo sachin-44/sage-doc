@@ -1,12 +1,18 @@
-# MAIN zero-cost setting: everything on Kaggle's free GPU (T4 x2, 2 x 16 GB).
-# Qwen2.5-VL-7B reader (fp16, split over both GPUs) + Qwen2.5-VL-3B verifier.
+# MAIN zero-cost setting: everything on Kaggle's free GPU (T4 x2, 2 x 15 GiB usable).
+# Placement (measured on Kaggle 12 Dec 2026; automatic placement ran out of memory on GPU 0):
+#   GPU 0: 7B reader half (<= 8.3 GiB) + bge-m3 fp16 (~1.1 GiB)
+#   GPU 1: 7B reader half (<= 8.3 GiB) + 3B verifier in 4-bit NF4 (~2.5 GiB)
+# The verifier runs in 4-bit, the same base precision as its QLoRA fine-tune, so zero-shot and
+# fine-tuned verifier results are directly comparable.
 # The local verifier reads P("Yes") from logits, so scores are smooth and no extra
 # sampling pass is needed (unlike Gemini, which exposes no logprobs).
 seed: 0
 ingest: {dpi: 144, ocr: pdf_text, cache_dir: data/cache}
 retrieval: {use_bm25: true, use_dense: true, use_visual: false, top_k: 4, more_k: 2}
-reader: {backend: local_qwen, model: Qwen/Qwen2.5-VL-7B-Instruct, max_tokens: 128, max_image_side: 1024}
-verifier: {backend: local_qwen, model: Qwen/Qwen2.5-VL-3B-Instruct, max_tokens: 16, score_mode: pyes}
+reader: {backend: local_qwen, model: Qwen/Qwen2.5-VL-7B-Instruct, max_tokens: 128, max_image_side: 1024,
+         max_memory: {0: "8500MiB", 1: "8500MiB"}}
+verifier: {backend: local_qwen, model: Qwen/Qwen2.5-VL-3B-Instruct, max_tokens: 16, score_mode: pyes,
+           four_bit: true, device_map: {"": 1}}
 agent: {budget: 3, policy: [zoom, switch_modality, retrieve_more], stop_score: 0.9, zoom_scale: 2.0}
 guard: {heuristic_filter: true, verifier_flag: true, spotlight: true}
 calibration: {method: crc, alpha: 0.10, delta: 0.10}

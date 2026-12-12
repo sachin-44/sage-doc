@@ -16,14 +16,28 @@ from sagedoc.retrieval.base import Retriever
 from sagedoc.types import Page
 
 
+_MODELS: dict[tuple, object] = {}
+
+
+def _shared_model(model_name: str, device: str | None):
+    """One embedder per process: retrievers are built per document/window, the model must not be."""
+    key = (model_name, device)
+    if key not in _MODELS:
+        from sentence_transformers import SentenceTransformer
+
+        m = SentenceTransformer(model_name, device=device)
+        if m.device.type == "cuda":
+            m.half()  # fp16 on GPU: half the memory, same rankings for retrieval
+        _MODELS[key] = m
+    return _MODELS[key]
+
+
 class DenseRetriever(Retriever):
     name = "dense"
 
     def __init__(self, model_name: str = "BAAI/bge-m3", device: str | None = None, max_seq_length: int = 512,
                  cache_dir: str | None = "data/emb_cache/bge-m3"):
-        from sentence_transformers import SentenceTransformer
-
-        self.model = SentenceTransformer(model_name, device=device)
+        self.model = _shared_model(model_name, device)
         self.model.max_seq_length = max_seq_length
         self.cache = Path(cache_dir) if cache_dir else None
         if self.cache:

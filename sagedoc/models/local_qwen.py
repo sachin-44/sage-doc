@@ -22,13 +22,16 @@ from sagedoc.verifier import prompts
 _CACHE: dict[str, tuple] = {}
 
 
-def _load(name: str, four_bit: bool = False):
-    if name in _CACHE:
-        return _CACHE[name]
+def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", max_memory: dict | None = None):
+    key = f"{name}|{four_bit}"
+    if key in _CACHE:
+        return _CACHE[key]
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
-    kw = {"torch_dtype": torch.float16, "device_map": "auto"}
+    kw = {"torch_dtype": torch.float16, "device_map": device_map}
+    if max_memory:
+        kw["max_memory"] = max_memory
     if four_bit:
         from transformers import BitsAndBytesConfig
 
@@ -36,7 +39,8 @@ def _load(name: str, four_bit: bool = False):
                                                        bnb_4bit_compute_dtype=torch.float16)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(name, **kw).eval()
     proc = AutoProcessor.from_pretrained(name, min_pixels=256 * 28 * 28, max_pixels=1280 * 28 * 28)
-    _CACHE[name] = (model, proc)
+    print(f"loaded {name} (4-bit={four_bit}) on", sorted({str(p.device) for p in model.parameters()}), flush=True)
+    _CACHE[key] = (model, proc)
     return model, proc
 
 
@@ -66,7 +70,7 @@ def _inputs(model, proc, messages):
 class QwenReader(Reader):
     def __init__(self, cfg: ModelConfig, use_spotlight: bool = True):
         self.cfg, self.spot = cfg, use_spotlight
-        self.model, self.proc = _load(cfg.model)
+        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory)
 
     def draft(self, question: str, views: list[EvidenceView]) -> str:
         import torch
@@ -88,7 +92,7 @@ class QwenVerifier(Verifier):
 
     def __init__(self, cfg: ModelConfig, use_spotlight: bool = True, adapter: str | None = None):
         self.cfg, self.spot = cfg, use_spotlight
-        self.model, self.proc = _load(cfg.model)
+        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory)
         if adapter:
             from peft import PeftModel
 
