@@ -45,12 +45,19 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
         img_path = out_dir / f"p{i:04d}.png" if out_dir else None
         if not render:
             img, img_path = None, None
-        elif img_path and img_path.exists():
-            img = Image.open(img_path).convert("RGB")
         else:
-            img = pg.render(scale=dpi / 72).to_pil().convert("RGB")
-            if img_path:
-                img.save(img_path)
+            img = None
+            if img_path and img_path.exists():
+                try:
+                    img = Image.open(img_path).convert("RGB")
+                except (OSError, ValueError):  # truncated cache file from an interrupted run: re-render
+                    img = None
+            if img is None:
+                img = pg.render(scale=dpi / 72).to_pil().convert("RGB")
+                if img_path:  # atomic write, so an interrupted run never leaves a broken cache file
+                    tmp = img_path.with_suffix(".tmp.png")
+                    img.save(tmp)
+                    tmp.replace(img_path)
         if ocr == "pdf_text":
             text = pg.get_textpage().get_text_range()
         elif ocr == "tesseract":
