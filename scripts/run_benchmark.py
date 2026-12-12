@@ -29,6 +29,7 @@ ap.add_argument("--per_doc", type=int, default=None, help="max questions per sam
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--shard", type=int, default=0, help="this shard's index (split by document)")
 ap.add_argument("--num_shards", type=int, default=1)
+ap.add_argument("--max_hours", type=float, default=None, help="stop cleanly after this many hours")
 ap.add_argument("--resume", action="store_true", help="skip questions already in the output file")
 ap.add_argument("--set", nargs="*", default=[], help="config overrides, e.g. retrieval.use_dense=false")
 a = ap.parse_args()
@@ -63,10 +64,18 @@ if a.resume and res_path.exists():
     seen = {r["qid"] for r in done}
     items = [it for it in items if it.qid not in seen]
     print(f"resuming: {len(seen)} done, {len(items)} to go")
-recs = done + run_items(sd, items, res_path, Tracer(out / "trace.jsonl", a.dataset), append=bool(done))
+recs = done + run_items(sd, items, res_path, Tracer(out / "trace.jsonl", a.dataset), append=bool(done),
+                         max_hours=a.max_hours)
 s = summary(recs)
 log_metrics(s, {"dataset": a.dataset, "config": a.config, "limit": a.limit}, a.dataset)
 usage = {k: getattr(m, "c", None) and m.c.usage for k, m in (("reader", sd.reader), ("verifier", sd.verifier))}
 print(s)
 print("API usage:", usage)
+try:
+    import torch  # noqa: E402
+
+    for d in range(torch.cuda.device_count()):
+        print(f"GPU {d} peak memory: {torch.cuda.max_memory_allocated(d) / 2**30:.1f} GiB")
+except ImportError:
+    pass
 (out / "summary.json").write_text(__import__("json").dumps({"summary": s, "usage": usage, "args": vars(a)}, indent=1))

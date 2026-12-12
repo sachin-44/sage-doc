@@ -18,19 +18,53 @@ from sagedoc.pipeline import SageDoc
 from sagedoc.tracing import Tracer
 
 
+def _free_gpu() -> None:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+
+
 def run_items(sd: SageDoc, items: Iterable[QAItem], out_path: str | Path | None = None,
-              tracer: Tracer | None = None, append: bool = False) -> list[dict]:
+              tracer: Tracer | None = None, append: bool = False, max_hours: float | None = None,
+              max_consecutive_errors: int = 5) -> list[dict]:
+    """Run every item. Long runs are made safe for free GPU sessions:
+    - `max_hours`: stop cleanly before a hard session limit (results so far are already on disk);
+    - a question that raises (e.g. CUDA out-of-memory on a huge page) is logged to errors.jsonl and
+      skipped, so --resume retries it later; several errors in a row mean something is broken, so raise.
+    """
     loaded: dict[str, str] = {}
     out = []
     fh = open(out_path, "a" if append else "w") if out_path else None
+    err_path = Path(out_path).with_name("errors.jsonl") if out_path else None
+    deadline = time.time() + max_hours * 3600 if max_hours else None
+    streak = 0
     for it in items:
-        if it.doc_path not in loaded:
-            if len(loaded) >= 4:  # drop old documents to bound memory on long runs
-                old = next(iter(loaded))
-                sd.docs.pop(loaded.pop(old), None)
-            loaded[it.doc_path] = sd.add_pdf(it.doc_path)
+        if deadline and time.time() > deadline:
+            print(f"time limit of {max_hours} h reached; stopping cleanly (rerun with --resume)", flush=True)
+            break
         t0 = time.time()
-        res = sd.run(it.question, loaded[it.doc_path], (it.meta or {}).get("page_window"))
+        try:
+            if it.doc_path not in loaded:
+                if len(loaded) >= 4:  # drop old documents to bound memory on long runs
+                    old = next(iter(loaded))
+                    sd.docs.pop(loaded.pop(old), None)
+                loaded[it.doc_path] = sd.add_pdf(it.doc_path)
+            res = sd.run(it.question, loaded[it.doc_path], (it.meta or {}).get("page_window"))
+        except Exception as e:  # noqa: BLE001 - logged, skipped, retried on --resume
+            streak += 1
+            print(f"ERROR on {it.qid}: {e!r}"[:400], flush=True)
+            if err_path:
+                with open(err_path, "a") as eh:
+                    eh.write(json.dumps({"qid": it.qid, "doc_id": it.doc_id, "error": repr(e)[:1000]}) + "\n")
+            _free_gpu()
+            if streak >= max_consecutive_errors:
+                raise RuntimeError(f"{streak} questions failed in a row; last error: {e!r}") from e
+            continue
+        streak = 0
         dt = time.time() - t0
         first = res.steps[0]
         target = (it.meta or {}).get("target", "")
