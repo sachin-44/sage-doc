@@ -1,0 +1,27 @@
+-r requirements.txt
+# Hosted VLM (any OpenAI-compatible endpoint: Gemini, OpenRouter, Together, vLLM)
+openai>=1.40
+# Retrieval models
+torch>=2.2
+sentence-transformers>=3.0
+colpali-engine>=0.3
+# Local Qwen2.5-VL on Kaggle/Colab
+transformers>=4.49
+accelerate>=0.30
+bitsandbytes>=0.43
+qwen-vl-utils
+# Agent graph, OCR, datasets
+langgraph>=0.2
+pytesseract>=0.3.10
+datasets>=2.19
+huggingface_hub>=0.23
+# Serving, UI, LLMOps
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+gradio>=4.0
+mlflow>=2.12
+langfuse>=2.0
+# Fine-tuning
+peft>=0.11
+trl>=0.9

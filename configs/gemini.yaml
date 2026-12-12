@@ -1,0 +1,13 @@
+# Main setting: Gemini 3.1 Flash-Lite as reader and verifier (cheapest current Gemini, has a free tier).
+# Gemini 3.x returns no logprobs (checked 12 Dec 2026), so verifier scores are ~0/1; the agent's
+# final scoring pass (reader self-consistency + verifier resampling) makes S smooth.
+# Run scripts/check_gemini.py first: it lists the exact model ids your key can use.
+seed: 0
+ingest: {dpi: 144, ocr: pdf_text, cache_dir: data/cache}
+retrieval: {use_bm25: true, use_dense: true, use_visual: false, top_k: 4, more_k: 2}
+reader: {backend: gemini, model: gemini-3.1-flash-lite, temperature: 0.0, max_tokens: 256, max_image_side: 1280}
+verifier: {backend: gemini, model: gemini-3.1-flash-lite, temperature: 0.0, max_tokens: 1024, score_mode: json}
+agent: {budget: 3, policy: [zoom, switch_modality, retrieve_more], stop_score: 0.9, zoom_scale: 2.0,
+        final_reader_samples: 4, final_verifier_samples: 3, final_temperature: 1.0, final_weight: 0.5}
+guard: {heuristic_filter: true, verifier_flag: true, spotlight: true}
+calibration: {method: crc, alpha: 0.10, delta: 0.10}

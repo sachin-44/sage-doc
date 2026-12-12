@@ -1,0 +1,112 @@
+"""Stage 1: turn PDFs into Page objects (an image + text for every page).
+
+We use pypdfium2 (Apache/BSD licence, no system packages needed) to render
+pages and to read the PDF text layer. Scanned PDFs have no text layer, so
+for those set `ingest.ocr: tesseract` (needs the tesseract binary).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+import pypdfium2 as pdfium
+from PIL import Image
+
+from sagedoc.types import BBox, Page
+
+
+def _doc_id(path: Path) -> str:
+    h = hashlib.sha1(str(path.resolve()).encode()).hexdigest()[:8]
+    return f"{path.stem}-{h}"
+
+
+def ocr_image(img: Image.Image) -> str:
+    try:
+        import pytesseract
+    except ImportError as e:  # pragma: no cover - optional
+        raise ImportError("pip install pytesseract (and install the tesseract binary)") from e
+    return pytesseract.image_to_string(img)
+
+
+def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir: str | None = None,
+             render: bool = True) -> list[Page]:
+    """render=False skips page images (fast text-only ingest, e.g. for text retrieval baselines)."""
+    path = Path(path)
+    doc_id = _doc_id(path)
+    pdf = pdfium.PdfDocument(str(path))
+    pages: list[Page] = []
+    out_dir = Path(cache_dir) / doc_id if cache_dir else None
+    if out_dir:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    for i in range(len(pdf)):
+        pg = pdf[i]
+        w, h = pg.get_size()
+        img_path = out_dir / f"p{i:04d}.png" if out_dir else None
+        if not render:
+            img, img_path = None, None
+        elif img_path and img_path.exists():
+            img = Image.open(img_path).convert("RGB")
+        else:
+            img = pg.render(scale=dpi / 72).to_pil().convert("RGB")
+            if img_path:
+                img.save(img_path)
+        if ocr == "pdf_text":
+            text = pg.get_textpage().get_text_range()
+        elif ocr == "tesseract":
+            img = img or pg.render(scale=dpi / 72).to_pil().convert("RGB")
+            text = ocr_image(img)
+        else:
+            text = ""
+        pages.append(
+            Page(doc_id=doc_id, page_no=i, text=text.strip(), image=img,
+                 image_path=str(img_path) if img_path else None,
+                 pdf_path=str(path), width_pt=w, height_pt=h)
+        )
+    return pages
+
+
+def region_text(page: Page, bbox: BBox) -> str:
+    """Text inside a page region. Uses the PDF text layer if we have it, else OCR on the crop."""
+    if page.pdf_path:
+        pdf = pdfium.PdfDocument(page.pdf_path)
+        pg = pdf[page.page_no]
+        x0, y0, x1, y1 = bbox
+        # PDF coordinates start at the bottom-left; our bbox starts at the top-left.
+        left, right = x0 * page.width_pt, x1 * page.width_pt
+        top, bottom = (1 - y0) * page.height_pt, (1 - y1) * page.height_pt
+        return pg.get_textpage().get_text_bounded(left=left, bottom=bottom, right=right, top=top).strip()
+    return ocr_image(crop(page, bbox, scale=2.0))
+
+
+def crop(page: Page, bbox: BBox, scale: float = 2.0) -> Image.Image:
+    """Cut out a region and enlarge it, so a VLM can read small print (the 'zoom' tool)."""
+    img = page.load_image()
+    W, H = img.size
+    x0, y0, x1, y1 = bbox
+    box = (int(x0 * W), int(y0 * H), max(int(x1 * W), int(x0 * W) + 1), max(int(y1 * H), int(y0 * H) + 1))
+    region = img.crop(box)
+    return region.resize((int(region.width * scale), int(region.height * scale)), Image.LANCZOS)
+
+
+def locate_text(page: Page, snippet: str, pad: float = 0.06) -> BBox | None:
+    """Find `snippet` on the page via the PDF text layer and return a padded page-relative box."""
+    if not page.pdf_path or not snippet.strip():
+        return None
+    tp = pdfium.PdfDocument(page.pdf_path)[page.page_no].get_textpage()
+    searcher = tp.search(snippet.strip()[:60], match_case=False)
+    hit = searcher.get_next()
+    if hit is None:
+        return None
+    start, count = hit
+    xs, ys = [], []
+    for ci in range(start, start + count):
+        l, b, r, t = tp.get_charbox(ci)
+        if r > l:
+            xs += [l, r]
+            ys += [b, t]
+    if not xs:
+        return None
+    W, H = page.width_pt, page.height_pt
+    return (max(0.0, min(xs) / W - pad), max(0.0, 1 - max(ys) / H - pad),
+            min(1.0, max(xs) / W + pad), min(1.0, 1 - min(ys) / H + pad))

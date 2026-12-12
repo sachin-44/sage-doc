@@ -1,0 +1,9 @@
+# Offline demo: no GPU, no API key. Mock reader/verifier, BM25 retrieval only.
+seed: 0
+ingest: {dpi: 110, ocr: pdf_text, cache_dir: data/cache}
+retrieval: {use_bm25: true, use_dense: false, use_visual: false, top_k: 2, more_k: 2}
+reader: {backend: mock, model: mock}
+verifier: {backend: mock, model: mock}
+agent: {budget: 3, policy: [zoom, switch_modality, retrieve_more], stop_score: 0.9}
+guard: {heuristic_filter: true, verifier_flag: true, spotlight: true}
+calibration: {method: crc, alpha: 0.10}

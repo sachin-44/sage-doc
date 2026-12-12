@@ -1,0 +1,10 @@
+# Core (runs the offline demo and all tests on a laptop, no GPU, no API key)
+numpy>=1.24
+scipy>=1.10
+pyyaml>=6.0
+pydantic>=2.5
+pypdfium2>=4.20
+pillow>=10.0
+rank-bm25>=0.2.2
+reportlab>=4.0
+pytest>=8.0

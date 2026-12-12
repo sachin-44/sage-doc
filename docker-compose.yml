@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: [.env]
+    environment:
+      SAGE_CONFIG: ${SAGE_CONFIG:-configs/demo.yaml}
+    volumes: ["./runs:/app/runs", "./data:/app/data"]
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --port 5000
+    ports: ["5000:5000"]
