@@ -31,6 +31,7 @@ ap.add_argument("--shard", type=int, default=0, help="this shard's index (split 
 ap.add_argument("--num_shards", type=int, default=1)
 ap.add_argument("--max_hours", type=float, default=None, help="stop cleanly after this many hours")
 ap.add_argument("--resume", action="store_true", help="skip questions already in the output file")
+ap.add_argument("--sync_name", default=None, help="push results to GitHub branch `results` under this name every 10 min (needs $GITHUB_TOKEN)")
 ap.add_argument("--set", nargs="*", default=[], help="config overrides, e.g. retrieval.use_dense=false")
 a = ap.parse_args()
 items = load_mmlongbench(a.root) if a.dataset == "mmlongbench" else load_longdocurl(a.root)
@@ -64,8 +65,17 @@ if a.resume and res_path.exists():
     seen = {r["qid"] for r in done}
     items = [it for it in items if it.qid not in seen]
     print(f"resuming: {len(seen)} done, {len(items)} to go")
-recs = done + run_items(sd, items, res_path, Tracer(out / "trace.jsonl", a.dataset), append=bool(done),
-                         max_hours=a.max_hours)
+syncer = None
+if a.sync_name:
+    from sagedoc.eval.sync import Syncer
+
+    syncer = Syncer(out, a.sync_name).start()
+try:
+    recs = done + run_items(sd, items, res_path, Tracer(out / "trace.jsonl", a.dataset), append=bool(done),
+                             max_hours=a.max_hours)
+finally:
+    if syncer:
+        syncer.stop()
 s = summary(recs)
 log_metrics(s, {"dataset": a.dataset, "config": a.config, "limit": a.limit}, a.dataset)
 usage = {k: getattr(m, "c", None) and m.c.usage for k, m in (("reader", sd.reader), ("verifier", sd.verifier))}
