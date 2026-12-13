@@ -92,6 +92,19 @@ def _inputs(model, proc, messages):
     return proc(text=[text], images=imgs, videos=vids, return_tensors="pt", padding=True).to(model.device)
 
 
+def _shrink(views: list[EvidenceView], side: int) -> list[EvidenceView]:
+    from dataclasses import replace
+
+    out = []
+    for v in views:
+        if v.kind == "image" and v.image is not None and max(v.image.size) > side:
+            img = v.image.copy()
+            img.thumbnail((side, side))
+            v = replace(v, image=img)
+        out.append(v)
+    return out
+
+
 class QwenReader(Reader):
     def __init__(self, cfg: ModelConfig, use_spotlight: bool = True):
         self.cfg, self.spot = cfg, use_spotlight
@@ -101,10 +114,26 @@ class QwenReader(Reader):
     def draft(self, question: str, views: list[EvidenceView]) -> str:
         import torch
 
-        msgs = _messages(prompts.READER_SYSTEM, f"Question: {question}\n\nEvidence:", views, "Answer:", self.spot)
-        inp = _inputs(self.model, self.proc, msgs)
-        with torch.no_grad():
-            out = self.model.generate(**inp, max_new_tokens=self.cfg.max_tokens, do_sample=False)
+        # On out-of-memory, retry with smaller page images (each retry ~halves the visual tokens)
+        for side in (None, 768, 512):
+            vs = views if side is None else _shrink(views, side)
+            msgs = _messages(prompts.READER_SYSTEM, f"Question: {question}\n\nEvidence:", vs, "Answer:", self.spot)
+            inp = _inputs(self.model, self.proc, msgs)
+            try:
+                with torch.no_grad():
+                    out = self.model.generate(**inp, max_new_tokens=self.cfg.max_tokens, do_sample=False)
+                break
+            except torch.OutOfMemoryError:
+                del inp
+                torch.cuda.empty_cache()
+                print(f"reader OOM at {'full' if side is None else side} px; retrying smaller", flush=True)
+                if side == 512:
+                    raise
+        if not getattr(self, "_logged", False):  # one-off size/memory line for the run log
+            self._logged = True
+            dev = self.model.device
+            print(f"reader prompt {inp.input_ids.shape[1]} tokens, GPU {dev} peak "
+                  f"{torch.cuda.max_memory_allocated(dev) / 2**30:.1f} GiB", flush=True)
         return self.proc.batch_decode(out[:, inp.input_ids.shape[1]:], skip_special_tokens=True)[0].strip()
 
 
