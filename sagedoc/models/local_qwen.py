@@ -22,14 +22,16 @@ from sagedoc.verifier import prompts
 _CACHE: dict[str, tuple] = {}
 
 
-def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", max_memory: dict | None = None):
+def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", max_memory: dict | None = None,
+          max_pixels: int = 1024 * 28 * 28, attn: str = "sdpa"):
     key = f"{name}|{four_bit}"
     if key in _CACHE:
         return _CACHE[key]
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
-    kw = {"torch_dtype": torch.float16, "device_map": device_map}
+    # sdpa = memory-efficient attention; eager attention needed ~3 GiB per page image on a T4 and ran out of memory
+    kw = {"torch_dtype": torch.float16, "device_map": device_map, "attn_implementation": attn}
     if max_memory:
         kw["max_memory"] = max_memory
     if four_bit:
@@ -38,8 +40,11 @@ def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", ma
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                        bnb_4bit_compute_dtype=torch.float16)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(name, **kw).eval()
-    proc = AutoProcessor.from_pretrained(name, min_pixels=256 * 28 * 28, max_pixels=1280 * 28 * 28)
-    print(f"loaded {name} (4-bit={four_bit}) on", sorted({str(p.device) for p in model.parameters()}), flush=True)
+    proc = AutoProcessor.from_pretrained(name, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    devices = sorted({str(p.device) for p in model.parameters()})
+    print(f"loaded {name} (4-bit={four_bit}) on", devices, flush=True)
+    if any(d in ("cpu", "meta", "disk") for d in devices):  # offloaded weights make generation ~100x slower
+        raise RuntimeError(f"{name} did not fit on the GPUs ({devices}); raise max_memory or use four_bit")
     _CACHE[key] = (model, proc)
     return model, proc
 
@@ -70,7 +75,8 @@ def _inputs(model, proc, messages):
 class QwenReader(Reader):
     def __init__(self, cfg: ModelConfig, use_spotlight: bool = True):
         self.cfg, self.spot = cfg, use_spotlight
-        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory)
+        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory,
+                                       cfg.max_image_side * cfg.max_image_side, cfg.attn_implementation)
 
     def draft(self, question: str, views: list[EvidenceView]) -> str:
         import torch
@@ -92,7 +98,8 @@ class QwenVerifier(Verifier):
 
     def __init__(self, cfg: ModelConfig, use_spotlight: bool = True, adapter: str | None = None):
         self.cfg, self.spot = cfg, use_spotlight
-        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory)
+        self.model, self.proc = _load(cfg.model, cfg.four_bit, cfg.device_map, cfg.max_memory,
+                                       cfg.max_image_side * cfg.max_image_side, cfg.attn_implementation)
         if adapter:
             from peft import PeftModel
 

@@ -37,6 +37,7 @@ class ModelConfig(BaseModel):
     # local_qwen only: GPU placement. Two models + an embedder share 2 x 16 GB T4s, so placement is explicit.
     four_bit: bool = False  # NF4 weights (same base precision as the QLoRA verifier)
     device_map: str | dict = "auto"  # e.g. {"": 1} = whole model on GPU 1
+    attn_implementation: str = "sdpa"
     max_memory: dict | None = None  # e.g. {0: "8GiB", 1: "8GiB"} caps weights per GPU, leaving room for activations
 
 
