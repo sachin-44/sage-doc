@@ -22,6 +22,24 @@ from sagedoc.verifier import prompts
 _CACHE: dict[str, tuple] = {}
 
 
+def _patch_sdpa_for_old_gpus():
+    """T4 (compute capability 7.5) has no flash attention. With no attention mask, transformers asks SDPA
+    for native grouped-query attention (enable_gqa=True), which only the math kernel supports there, so it
+    builds the full heads x L x L score matrix (~0.8 GiB per layer at 4k tokens) and the 7B ran out of
+    memory on Kaggle (13 Dec 2026). Repeating K/V instead lets SDPA pick the memory-efficient kernel."""
+    import torch
+
+    if not torch.cuda.is_available() or torch.cuda.get_device_capability(0)[0] >= 8:
+        return
+    try:
+        from transformers.integrations import sdpa_attention
+
+        sdpa_attention.use_gqa_in_sdpa = lambda *a, **k: False
+        print("SDPA: GQA via repeat_kv on pre-Ampere GPU", flush=True)
+    except Exception as e:  # pragma: no cover
+        print("SDPA patch skipped:", repr(e), flush=True)
+
+
 def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", max_memory: dict | None = None,
           max_pixels: int = 1024 * 28 * 28, attn: str = "sdpa"):
     key = f"{name}|{four_bit}"
@@ -29,6 +47,8 @@ def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", ma
         return _CACHE[key]
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+
+    _patch_sdpa_for_old_gpus()
 
     # sdpa = memory-efficient attention; eager attention needed ~3 GiB per page image on a T4 and ran out of memory
     kw = {"torch_dtype": torch.float16, "device_map": device_map, "attn_implementation": attn}

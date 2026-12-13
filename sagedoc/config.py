@@ -19,6 +19,7 @@ class RetrievalConfig(BaseModel):
     use_bm25: bool = True
     use_dense: bool = False  # bge-m3 via sentence-transformers
     dense_model: str = "BAAI/bge-m3"
+    dense_device: str | None = None  # e.g. "cuda:1" to keep the embedder off the reader's GPU
     use_visual: bool = False  # ColQwen2 via colpali-engine
     visual_model: str = "vidore/colqwen2-v1.0"
     rrf_k: int = 60

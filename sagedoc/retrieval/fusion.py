@@ -49,7 +49,7 @@ def build_retriever(cfg: RetrievalConfig) -> HybridRetriever:
     if cfg.use_dense:
         from sagedoc.retrieval.dense import DenseRetriever
 
-        rs.append(DenseRetriever(cfg.dense_model))
+        rs.append(DenseRetriever(cfg.dense_model, device=cfg.dense_device))
     if cfg.use_visual:
         from sagedoc.retrieval.visual import ColQwenRetriever
 
