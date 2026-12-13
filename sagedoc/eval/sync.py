@@ -69,7 +69,7 @@ class Syncer:
             n = sync_once(self.out, self.name, self.tok)
             print(f"[sync] pushed {n} file(s) to {REPO}@{BRANCH}/results/{self.name}", flush=True)
         except Exception as e:  # noqa: BLE001 - never kill the run over a failed upload
-            print(f"[sync] failed: {e!r}"[:300], flush=True)
+            print(f"[sync] failed (check the token has Contents: Read and write on {REPO}): {e!r}"[:300], flush=True)
 
     def start(self) -> "Syncer":
         if not self.tok:
@@ -77,10 +77,8 @@ class Syncer:
             return self
         try:
             _ensure_branch(self.tok)
-        except Exception as e:  # noqa: BLE001
-            print(f"[sync] cannot use branch {BRANCH}: {e!r}"[:300], flush=True)
-            self.tok = ""
-            return self
+        except Exception as e:  # noqa: BLE001 - keep trying every cycle (e.g. token permissions fixed later)
+            print(f"[sync] cannot create branch {BRANCH} ({e!r}); will still try to push every cycle"[:300], flush=True)
 
         def loop():
             while not self._stop.wait(self.every):
