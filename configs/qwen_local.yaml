@@ -1,9 +1,12 @@
 # MAIN zero-cost setting: everything on Kaggle's free GPU (T4 x2, 2 x 15 GiB usable).
-# Placement (tested on Kaggle 12-13 Dec 2026: automatic placement ran out of memory on GPU 0, and an
-# 8.3 GiB cap per GPU pushed part of the 7B to disk):
-#   GPU 0: 7B reader half (~7.8 GiB) + bge-m3 fp16 (~1.1 GiB)
-#   GPU 1: 7B reader half (~7.8 GiB) + 3B verifier in 4-bit NF4 (~2.5 GiB)
-# Page images are capped at 1024x1024 pixels' worth of vision tokens; attention is sdpa (memory-efficient).
+# Placement, settled by three test runs on Kaggle (12-13 Dec 2026):
+#  - fp16 7B split over both T4s left too little room on GPU 0: prefill of a ~7.5k-token prompt
+#    (4 page images + page text) needs a ~3 GiB attention buffer and ran out of memory.
+#  - So both models run in 4-bit NF4, one per GPU, with plenty of headroom:
+#      GPU 0: 7B reader NF4 (~5.5 GiB) + bge-m3 fp16 (~1.1 GiB)
+#      GPU 1: 3B verifier NF4 (~2.5 GiB)
+#    NF4 costs a 7B model about 1 point of accuracy in published comparisons; the paper's claims are
+#    about calibration and risk control, which are measured on whatever reader is used.
 # The verifier runs in 4-bit, the same base precision as its QLoRA fine-tune, so zero-shot and
 # fine-tuned verifier results are directly comparable.
 # The local verifier reads P("Yes") from logits, so scores are smooth and no extra
@@ -12,7 +15,7 @@ seed: 0
 ingest: {dpi: 144, ocr: pdf_text, cache_dir: data/cache}
 retrieval: {use_bm25: true, use_dense: true, use_visual: false, top_k: 4, more_k: 2}
 reader: {backend: local_qwen, model: Qwen/Qwen2.5-VL-7B-Instruct, max_tokens: 128, max_image_side: 1024,
-         device_map: balanced, max_memory: {0: "9500MiB", 1: "9500MiB"}}
+         four_bit: true, device_map: {"": 0}}
 verifier: {backend: local_qwen, model: Qwen/Qwen2.5-VL-3B-Instruct, max_tokens: 16, score_mode: pyes, max_image_side: 1024,
            four_bit: true, device_map: {"": 1}}
 agent: {budget: 3, policy: [zoom, switch_modality, retrieve_more], stop_score: 0.9, zoom_scale: 2.0}
