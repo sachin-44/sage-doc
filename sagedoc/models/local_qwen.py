@@ -158,6 +158,18 @@ class QwenVerifier(Verifier):
         self.no = tok.encode("No", add_special_tokens=False)[0]
 
     def _p_yes(self, views, prompt) -> float:
+        # Memoise: the look-again loop re-verifies the same (claim, view) pairs and re-runs the injection
+        # check on unchanged views every round; identical inputs give identical P(Yes), so reuse them.
+        key = (prompt, tuple((v.uid, v.kind, v.bbox) for v in views))
+        cache = self.__dict__.setdefault("_memo", {})
+        if key in cache:
+            return cache[key]
+        if len(cache) > 20000:
+            cache.clear()
+        cache[key] = p = self._p_yes_uncached(views, prompt)
+        return p
+
+    def _p_yes_uncached(self, views, prompt) -> float:
         import torch
 
         msgs = _messages("You are a strict evidence checker. {spotlight_rule}", "Evidence:", views, prompt, self.spot)
