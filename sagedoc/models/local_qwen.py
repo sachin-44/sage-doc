@@ -188,6 +188,9 @@ class QwenVerifier(Verifier):
         for c in claim_texts:
             # score each claim against every view; keep the best supporting view
             scored = [(self._p_yes([v], self.SUPPORT_Q.format(q=question, c=c)), v) for v in views]
+            if not scored:  # no evidence views (e.g. page render failed): zero support, nothing to cite
+                claims.append(Claim(text=c, support=0.0, evidence_uid="", evidence_bbox=None))
+                continue
             s, v = max(scored, key=lambda x: x[0])
             claims.append(Claim(text=c, support=s, evidence_uid=v.uid, evidence_bbox=None))
         inj = [v.uid for v in views if self._p_yes([v], self.INJECT_Q) > 0.5]
