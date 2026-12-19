@@ -79,6 +79,8 @@ class GeminiJudge:
 
     def extract(self, question: str, response: str) -> dict:
         key = question + "\x00" + response
+        if key not in self.cache and normalize(response) in NA:  # refusals need no LLM call
+            self.cache[key] = {"answer": "Not answerable", "format": "None"}
         if key not in self.cache:
             out = self.c.generate(EXTRACT_SYSTEM, [{"text": f"Question: {question}\nResponse: {response}\nJSON:"}],
                                   json_mode=True)
