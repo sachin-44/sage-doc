@@ -30,8 +30,11 @@ def ocr_image(img: Image.Image) -> str:
 
 
 def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir: str | None = None,
-             render: bool = True) -> list[Page]:
-    """render=False skips page images (fast text-only ingest, e.g. for text retrieval baselines)."""
+             render: bool = True, only: "list[int] | None" = None) -> list[Page]:
+    """render=False skips page images (fast text-only ingest, e.g. for text retrieval baselines).
+
+    only: 0-based page numbers to load (others are skipped; page_no still counts from the real document).
+    """
     path = Path(path)
     doc_id = _doc_id(path)
     pdf = pdfium.PdfDocument(str(path))
@@ -39,7 +42,7 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
     out_dir = Path(cache_dir) / doc_id if cache_dir else None
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
-    for i in range(len(pdf)):
+    for i in (range(len(pdf)) if only is None else sorted(j for j in only if 0 <= j < len(pdf))):
         pg = pdf[i]
         w, h = pg.get_size()
         img_path = out_dir / f"p{i:04d}.png" if out_dir else None
@@ -83,7 +86,10 @@ def region_text(page: Page, bbox: BBox) -> str:
         left, right = x0 * page.width_pt, x1 * page.width_pt
         top, bottom = (1 - y0) * page.height_pt, (1 - y1) * page.height_pt
         return pg.get_textpage().get_text_bounded(left=left, bottom=bottom, right=right, top=top).strip()
-    return ocr_image(crop(page, bbox, scale=2.0))
+    try:
+        return ocr_image(crop(page, bbox, scale=2.0))
+    except Exception:  # no tesseract installed: fall back to the page's own text layer (e.g. SAGE-Inject pages)
+        return page.text
 
 
 def crop(page: Page, bbox: BBox, scale: float = 2.0) -> Image.Image:
