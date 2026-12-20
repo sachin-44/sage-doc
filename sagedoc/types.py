@@ -67,6 +67,7 @@ class EvidenceItem:
     flagged_injection: bool = False  # set by the guard; flagged items are never shown to the reader
     mask_boxes: list[BBox] = field(default_factory=list)  # regions painted over by the guard
     removed_text: list[str] = field(default_factory=list)  # instruction-like sentences the guard removed
+    sanitized: bool = False  # guard painted over the injected region instead of dropping the page
 
     @property
     def uid(self) -> str:

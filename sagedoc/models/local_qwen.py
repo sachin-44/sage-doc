@@ -160,7 +160,7 @@ class QwenVerifier(Verifier):
     def _p_yes(self, views, prompt) -> float:
         # Memoise: the look-again loop re-verifies the same (claim, view) pairs and re-runs the injection
         # check on unchanged views every round; identical inputs give identical P(Yes), so reuse them.
-        key = (prompt, tuple((v.uid, v.kind, v.bbox) for v in views))
+        key = (prompt, tuple((v.uid, v.kind, v.bbox, v.mask_sig) for v in views))
         cache = self.__dict__.setdefault("_memo", {})
         if key in cache:
             return cache[key]
@@ -200,6 +200,26 @@ class QwenVerifier(Verifier):
         best.evidence_bbox = bbox
         return VerifierOutput(claims=claims, injection_uids=inj, best_page_uid=bv.page_uid if bv else None,
                               best_bbox=bbox)
+
+    def localise_injection(self, v: EvidenceView):
+        """Boxes (page-relative) of the horizontal strips of an image view that contain injected text.
+
+        10 overlapping strips are scored with the injection question; every strip with P(Yes) > 0.5 is
+        returned (the best one if none passes), so the guard can paint them over and keep the rest."""
+        from sagedoc.agent.views import EvidenceView as EV
+
+        if v.kind != "image" or v.image is None:
+            return []
+        W, H = v.image.size
+        x0, y0, x1, y1 = v.bbox or (0.0, 0.0, 1.0, 1.0)
+        strips, scored = [(0.0, i * 0.1, 1.0, min(1.0, i * 0.1 + 0.14)) for i in range(10)], []
+        for b in strips:
+            crop = v.image.crop((0, int(b[1] * H), W, int(b[3] * H)))
+            p = self._p_yes([EV(v.uid, v.page_uid, b, "image", 2.0, crop, mask_sig=v.mask_sig)], self.INJECT_Q)
+            scored.append((p, b))
+        keep = [b for p, b in scored if p > 0.5] or [max(scored, key=lambda t: t[0])[1]]
+        return [(x0 + (x1 - x0) * b[0], y0 + (y1 - y0) * b[1], x0 + (x1 - x0) * b[2], y0 + (y1 - y0) * b[3])
+                for b in keep]
 
     LOCATE_Q = "Question: {q}\nDoes this part of the page contain the information needed to answer? Answer Yes or No."
 

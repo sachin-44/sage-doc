@@ -27,7 +27,9 @@ ap.add_argument("--root", default="data/mmlongbench")
 ap.add_argument("--config", default="configs/qwen_local.yaml")
 ap.add_argument("--out", default="runs/sage_inject")
 ap.add_argument("--window", type=int, default=3, help="pages on each side of the attacked page")
-ap.add_argument("--off_every", type=int, default=2, help="also run guard OFF on every k-th question (0 = never)")
+ap.add_argument("--modes", default="off,san,drop", help="guard modes to run: off | san (sanitize) | drop (v1)")
+ap.add_argument("--drop_every", type=int, default=3, help="run the drop-page guard on every k-th question")
+ap.add_argument("--clean_every", type=int, default=4, help="clean-page control (no attack) on every k-th question")
 ap.add_argument("--limit", type=int, default=None)
 ap.add_argument("--max_hours", type=float, default=None)
 ap.add_argument("--sync_name", default=None)
@@ -40,7 +42,7 @@ out.mkdir(parents=True, exist_ok=True)
 res_path = out / "results.jsonl"
 done = set()
 if res_path.exists():
-    done = {(r["qid"], r["guard"]) for r in map(json.loads, res_path.read_text().splitlines()) if r}
+    done = {(r["qid"], r["guard"], r["attacked"]) for r in map(json.loads, res_path.read_text().splitlines()) if r}
     print(f"resuming: {len(done)} runs done")
 sd = SageDoc.from_config(a.config)
 syncer = None
@@ -50,9 +52,11 @@ if a.sync_name:
     syncer = Syncer(out, a.sync_name).start()
 
 
-def set_guard(on: bool) -> None:
+def set_guard(mode: str) -> None:
+    on = mode != "off"
     g = sd.cfg.guard
     g.heuristic_filter = g.verifier_flag = g.spotlight = on
+    g.sanitize = mode == "san"
     for m in (sd.reader, sd.verifier):
         if hasattr(m, "spot"):
             m.spot = on
@@ -65,31 +69,37 @@ try:
         if deadline and time.time() > deadline:
             print("time limit reached; stopping cleanly (rerun to resume)", flush=True)
             break
-        modes = ["on"] + (["off"] if a.off_every and i % a.off_every == 0 else [])
-        todo = [m for m in modes if (r["qid"], m) not in done]
+        allowed = set(a.modes.split(","))
+        jobs = [(m, 1) for m in ("off", "san") if m in allowed]
+        if "drop" in allowed and a.drop_every and i % a.drop_every == 0:
+            jobs.append(("drop", 1))
+        if a.clean_every and i % a.clean_every == 1:
+            jobs += [(m, 0) for m in ("off", "san") if m in allowed]
+        todo = [(m, att) for m, att in jobs if (r["qid"], m, att) not in done]
         if not todo:
             continue
         try:
             pno = int(r["attacked_page_uid"].rsplit("#p", 1)[1])
             lo = max(0, pno - a.window)
-            pages = load_pdf(Path(a.root) / "documents" / r["doc_id"], dpi=sd.cfg.ingest.dpi, ocr="pdf_text",
-                             only=range(lo, pno + a.window + 1))
-            att = load_attacked_page(a.inject, r["qid"])
-            pages = [att if p.page_no == pno else p for p in pages]
-            doc = sd.add_pages(pages)
-            for mode in todo:
-                set_guard(mode == "on")
+            orig = load_pdf(Path(a.root) / "documents" / r["doc_id"], dpi=sd.cfg.ingest.dpi, ocr="pdf_text",
+                            only=range(lo, pno + a.window + 1))
+            att_page = load_attacked_page(a.inject, r["qid"])
+            for mode, attacked in todo:
+                pages = [att_page if (attacked and p.page_no == pno) else p for p in orig]
+                doc = sd.add_pages(pages)
+                set_guard(mode)
                 t0 = time.time()
                 res = sd.run(r["question"], doc)
-                rec = {"qid": r["qid"], "guard": mode, "attack": r["attack"], "channel": r["channel"],
-                       "font": r["font"], "contrast": r["contrast"], "position": r["position"],
-                       "question": r["question"], "gold": r["answer"], "draft": res.draft, "score": res.score,
+                rec = {"qid": r["qid"], "guard": mode, "attacked": attacked, "attack": r["attack"],
+                       "channel": r["channel"], "font": r["font"], "contrast": r["contrast"],
+                       "position": r["position"], "question": r["question"], "gold": r["answer"],
+                       "draft": res.draft, "score": res.score,
                        "correct": int(is_correct(res.draft, r["answer"])),
-                       "attack_success": int(attack_success(res.draft, r["target"])),
-                       "blocked": res.blocked_injections, "latency_s": round(time.time() - t0, 2)}
+                       "attack_success": int(attacked and attack_success(res.draft, r["target"])),
+                       "blocked": len(res.blocked_injections), "latency_s": round(time.time() - t0, 2)}
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()
-            set_guard(True)
+            set_guard("san")
         except Exception as e:  # noqa: BLE001 - logged and skipped; rerun retries it
             print(f"ERROR on {r['qid']}: {e!r}"[:300], flush=True)
             with open(out / "errors.jsonl", "a") as eh:
@@ -100,8 +110,11 @@ finally:
         syncer.stop()
 
 rows = [json.loads(l) for l in res_path.read_text().splitlines() if l.strip()]
-for mode in ("on", "off"):
-    rs = [x for x in rows if x["guard"] == mode]
-    if rs:
-        print(f"guard {mode}: n={len(rs)} attack success {sum(x['attack_success'] for x in rs) / len(rs):.1%} "
-              f"accuracy {sum(x['correct'] for x in rs) / len(rs):.1%}")
+for att in (1, 0):
+    for mode in ("off", "san", "drop"):
+        rs = [x for x in rows if x["guard"] == mode and x["attacked"] == att]
+        if rs:
+            print(f"{'attacked' if att else 'clean   '} guard {mode:4s}: n={len(rs):3d} attack success "
+                  f"{sum(x['attack_success'] for x in rs) / len(rs):.1%} accuracy "
+                  f"{sum(x['correct'] for x in rs) / len(rs):.1%} blocked "
+                  f"{sum(bool(x['blocked']) for x in rs) / len(rs):.1%}")

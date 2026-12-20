@@ -53,9 +53,17 @@ class LookAgainAgent:
         draft = self.reader.draft(q, self._views(E))
         ver = self.verifier.verify(q, draft, self._views(E))
         if self.guard.verifier_flag and ver.injection_uids:
+            views = {v.uid: v for v in self._views(E)}
             for e in E:
                 if e.uid in ver.injection_uids and not e.flagged_injection:
-                    e.flagged_injection = True
+                    boxes = []
+                    if self.guard.sanitize and not e.sanitized and hasattr(self.verifier, "localise_injection"):
+                        boxes = self.verifier.localise_injection(views[e.uid]) if e.uid in views else []
+                    if boxes:  # sanitize: paint over the injected strip(s), keep the page
+                        e.mask_boxes = list(e.mask_boxes) + boxes
+                        e.sanitized = True
+                    else:  # drop the whole page
+                        e.flagged_injection = True
                     blocked.append(e.uid)
             draft = self.reader.draft(q, self._views(E))
             ver = self.verifier.verify(q, draft, self._views(E))

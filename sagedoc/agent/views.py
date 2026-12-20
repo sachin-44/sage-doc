@@ -20,6 +20,7 @@ class EvidenceView:
     kind: str  # "image" | "text"
     zoom: float  # 1.0 = whole page; >1 = zoomed crop
     image: Optional[Image.Image] = None
+    mask_sig: tuple = ()  # painted-over regions (part of the verifier cache key)
     text: str = ""  # for kind="text" the content; for kind="image" the hidden text layer (simulator only)
 
 
@@ -47,7 +48,7 @@ def make_view(item: EvidenceItem, zoom_scale: float = 2.0) -> EvidenceView:
         raw_text, _ = strip_instructions(raw_text)
     zoom = 1.0 if item.bbox is None else zoom_scale / max(item.bbox[3] - item.bbox[1], 0.05)
     if item.modality == Modality.TEXT or (page.image is None and page.image_path is None):
-        return EvidenceView(item.uid, page.uid, item.bbox, "text", zoom, None, raw_text)
+        return EvidenceView(item.uid, page.uid, item.bbox, "text", zoom, None, text=raw_text)
     img = crop(page, item.bbox, zoom_scale) if item.bbox else page.load_image()
     img = _paint(img, item.mask_boxes, item.bbox)
-    return EvidenceView(item.uid, page.uid, item.bbox, "image", zoom, img, raw_text)
+    return EvidenceView(item.uid, page.uid, item.bbox, "image", zoom, img, mask_sig=tuple(item.mask_boxes), text=raw_text)

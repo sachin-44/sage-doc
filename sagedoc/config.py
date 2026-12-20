@@ -64,6 +64,9 @@ class GuardConfig(BaseModel):
     heuristic_filter: bool = True
     verifier_flag: bool = True
     spotlight: bool = True  # wrap evidence as quoted data with random delimiters
+    # when the verifier flags a page: True = locate the injected strip, paint it over and keep the rest of
+    # the page; False = drop the whole page (v1 behaviour, high false-block cost)
+    sanitize: bool = False
 
 
 class CalibrationConfig(BaseModel):
