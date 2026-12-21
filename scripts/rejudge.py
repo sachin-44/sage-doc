@@ -6,6 +6,7 @@
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -43,10 +44,19 @@ for r in recs:
         if a.max_calls is not None and len(j.cache) - n0 >= a.max_calls:
             stopped = True
             break
-        try:
-            j.extract(items[r["qid"]].question, r[d])
-        except Exception as e:  # daily quota or network: keep what we have and stop cleanly
-            print("stopping extraction:", repr(e)[:200])
+        err = None
+        for attempt in range(4):  # transient timeouts are common on the free tier: retry before giving up
+            try:
+                j.extract(items[r["qid"]].question, r[d])
+                err = None
+                break
+            except Exception as e:  # noqa: BLE001
+                err = e
+                if "429" in repr(e) or "quota" in repr(e).lower():
+                    break
+                time.sleep(15 * (attempt + 1))
+        if err is not None:  # daily quota or persistent failure: keep what we have and stop cleanly
+            print("stopping extraction:", repr(err)[:200])
             stopped = True
             break
         if (len(j.cache) - n0) % 25 == 0:
