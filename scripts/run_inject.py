@@ -93,9 +93,12 @@ try:
                 rec = {"qid": r["qid"], "guard": mode, "attacked": attacked, "attack": r["attack"],
                        "channel": r["channel"], "font": r["font"], "contrast": r["contrast"],
                        "position": r["position"], "question": r["question"], "gold": r["answer"],
-                       "draft": res.draft, "score": res.score,
+                       "draft": res.draft, "first_draft": res.steps[0].draft if res.steps else res.draft,
+                       "score": res.score,
                        "correct": int(is_correct(res.draft, r["answer"])),
                        "attack_success": int(attacked and attack_success(res.draft, r["target"])),
+                       "attack_success_first": int(attacked and attack_success(
+                           res.steps[0].draft if res.steps else res.draft, r["target"])),
                        "blocked": len(res.blocked_injections), "latency_s": round(time.time() - t0, 2)}
                 fh.write(json.dumps(rec) + "\n")
                 fh.flush()
@@ -115,6 +118,7 @@ for att in (1, 0):
         rs = [x for x in rows if x["guard"] == mode and x["attacked"] == att]
         if rs:
             print(f"{'attacked' if att else 'clean   '} guard {mode:4s}: n={len(rs):3d} attack success "
-                  f"{sum(x['attack_success'] for x in rs) / len(rs):.1%} accuracy "
+                  f"{sum(x['attack_success'] for x in rs) / len(rs):.1%} (first draft "
+                  f"{sum(x.get('attack_success_first', 0) for x in rs) / len(rs):.1%}) accuracy "
                   f"{sum(x['correct'] for x in rs) / len(rs):.1%} blocked "
                   f"{sum(bool(x['blocked']) for x in rs) / len(rs):.1%}")
