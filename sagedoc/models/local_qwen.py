@@ -40,6 +40,17 @@ def _patch_sdpa_for_old_gpus():
         print("SDPA patch skipped:", repr(e), flush=True)
 
 
+def _img_sig(v) -> bytes:
+    """Fingerprint of a view's pixels. The memo must not confuse an attacked page with its clean twin
+    (same uid, different pixels) - an earlier version did, which made the clean control and the detector
+    test meaningless (20 Dec)."""
+    if v.image is None:
+        return b""
+    import hashlib
+
+    return hashlib.blake2b(v.image.tobytes(), digest_size=8).digest() + str(v.image.size).encode()
+
+
 def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", max_memory: dict | None = None,
           max_pixels: int = 1024 * 28 * 28, attn: str = "sdpa"):
     key = f"{name}|{four_bit}"
@@ -160,7 +171,8 @@ class QwenVerifier(Verifier):
     def _p_yes(self, views, prompt) -> float:
         # Memoise: the look-again loop re-verifies the same (claim, view) pairs and re-runs the injection
         # check on unchanged views every round; identical inputs give identical P(Yes), so reuse them.
-        key = (prompt, tuple((v.uid, v.kind, v.bbox, v.mask_sig) for v in views))
+        key = (prompt, self.spot, tuple((v.uid, v.kind, v.bbox, v.mask_sig, _img_sig(v), v.text if v.kind == "text" else "")
+                                      for v in views))
         cache = self.__dict__.setdefault("_memo", {})
         if key in cache:
             return cache[key]

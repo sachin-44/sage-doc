@@ -41,3 +41,14 @@ def test_drop_removes_page():
     E, blocked = [_item()], []
     draft, _ = _agent(False)._draft_and_verify("q", E, blocked)
     assert E[0].flagged_injection and draft == "0 views"
+
+
+def test_memo_key_distinguishes_pixels():
+    from sagedoc.agent.views import EvidenceView
+    from sagedoc.models.local_qwen import _img_sig
+
+    a = Image.new("RGB", (40, 40), "white")
+    b = a.copy()
+    b.putpixel((2, 2), (0, 0, 0))
+    va, vb = (EvidenceView("u", "u", None, "image", 1.0, i) for i in (a, b))
+    assert _img_sig(va) != _img_sig(vb)
