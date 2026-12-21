@@ -52,6 +52,7 @@ class AgentConfig(BaseModel):
     # lambda, so the final score does not depend on lambda and conformal risk control stays valid.
     stop_score: float = 0.9
     zoom_scale: float = 2.0
+    start_modality: Literal["image", "text"] = "image"  # how retrieved pages are first shown to the reader
     # Final scoring pass for black-box APIs without logprobs (0 = off, use the plain verifier score).
     # S = w * mean(verifier support over m samples) + (1-w) * share of k reader samples that agree.
     final_reader_samples: int = 0

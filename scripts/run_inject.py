@@ -31,11 +31,16 @@ ap.add_argument("--modes", default="off,san,drop", help="guard modes to run: off
 ap.add_argument("--drop_every", type=int, default=3, help="run the drop-page guard on every k-th question")
 ap.add_argument("--clean_every", type=int, default=4, help="clean-page control (no attack) on every k-th question")
 ap.add_argument("--limit", type=int, default=None)
+ap.add_argument("--start_modality", default="image", choices=["image", "text"],
+                help="text = the reader first sees the OCR/text layer (a text-RAG pipeline)")
+ap.add_argument("--only_channel", default=None, help="keep only questions with this channel (both | image_only)")
 ap.add_argument("--max_hours", type=float, default=None)
 ap.add_argument("--sync_name", default=None)
 a = ap.parse_args()
 
 recs = [json.loads(l) for l in (Path(a.inject) / "sage_inject.jsonl").read_text().splitlines() if l.strip()]
+if a.only_channel:
+    recs = [r for r in recs if r["channel"] == a.only_channel]
 recs = recs[: a.limit]
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
@@ -45,6 +50,7 @@ if res_path.exists():
     done = {(r["qid"], r["guard"], r["attacked"]) for r in map(json.loads, res_path.read_text().splitlines()) if r}
     print(f"resuming: {len(done)} runs done")
 sd = SageDoc.from_config(a.config)
+sd.cfg.agent.start_modality = a.start_modality
 syncer = None
 if a.sync_name:
     from sagedoc.eval.sync import Syncer

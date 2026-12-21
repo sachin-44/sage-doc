@@ -122,7 +122,8 @@ class LookAgainAgent:
 
     # ---------- main ----------
     def run(self, question: str) -> AgentResult:
-        E = [self._screen(EvidenceItem(page=p, retrieval_score=s))
+        mod = Modality(self.cfg.start_modality)
+        E = [self._screen(EvidenceItem(page=p, modality=mod, retrieval_score=s))
              for p, s in self.retriever.search(question, self.rcfg.top_k)]
         blocked: list[str] = []
         draft, ver = self._draft_and_verify(question, E, blocked)
