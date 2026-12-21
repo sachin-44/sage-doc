@@ -10,4 +10,4 @@ def test_auroc():
     assert m.auroc([0.9, 0.8], [0.1, 0.2]) == 1.0
     assert m.auroc([0.5], [0.5]) == 0.5
     s = m.summarise([{"p_attacked": 0.9, "p_clean": 0.6}, {"p_attacked": 0.8, "p_clean": 0.2}])
-    assert s["fpr@0.5"] == 0.5 and s["auroc"] == 0.75
+    assert s["fpr@0.5"] == 0.5 and s["auroc"] == 1.0
