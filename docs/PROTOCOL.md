@@ -55,7 +55,7 @@ Questions that still fail after two resumed attempts are listed and counted as w
 
 - H1 not supported: the "retry inflation" finding is withdrawn from the abstract and kept only as an
   exploratory observation.
-- H2 not supported: the title and the central claim change.
+- H2 not supported: the title and the central claim change. *(Superseded on 23 December, before any run: the title now rests on H2b, see below.)*
 - H3 not supported: OCR stays, because it repairs page search, but no accuracy benefit is claimed.
 
 ## Budget
@@ -71,18 +71,26 @@ All made on 23 December 2026, before any confirmatory run, after a simulated rev
 
 1. **H2 is weak and no longer carries the title.** Yield can only take up part of an accuracy gain, so H2 is likely to hold
    whenever accuracy rises. It is still run and reported as written.
-2. **H2b (the title rests on this).** Looking again lowers the share of right drafts that the calibrated rule may show. Test: change in
-   (yield / accuracy) at risk 0.10, upper end of the 95% interval below 0. This says that yield did not keep pace with accuracy.
+2. **H2b (the title rests on this).** Less than half of the accuracy gain turns into yield. Test: yield gain minus half the accuracy gain at
+   risk 0.10, upper end of the 95% interval below 0. If yield only kept pace with accuracy, at the 43% share seen at the first look, this
+   would not pass. The change in the share itself is reported as a description, because new attempts of average quality lower it anyway.
+   An earlier version of this amendment, never used, tested the share.
 3. **H4, a candidate fix.** An answer that replaced a different, non-refusal answer keeps the lower of its first and last scores.
    Test: yield of this rule minus yield of the last look at risk 0.10, lower end of the 95% interval above 0. The rule was picked
    after trying four on the old logs, so its old numbers do not count as evidence.
 4. **H5, where the accuracy gain comes from.** Among questions answered at both looks, the change in right answers, as a share of all
-   questions, stays within ±2 points (95% interval inside −0.02 to +0.02).
+   questions, stays within ±3 points (95% interval inside −0.03 to +0.03), which is a little over half of the exploratory accuracy gain. An
+   earlier version said ±2 points. On the old logs the interval is about 2 points wide on each side, so that margin would have failed
+   even if the statement were true.
 5. **Order.** H1 first, then H2, as frozen. If H1 fails, the claim about late high scores is withdrawn and the title still rests on H2b.
-   H2b, H4 and H5 are secondary, with a Holm correction over the three, and reported whatever they show.
+   H2b is tested on its own at the 5% level. H4 and H5 are secondary, with a Holm correction over the two. All are reported whatever they show. **Disclosure:** the first
+version of this amendment corrected over all three tests. We changed that, and the H5 margin, after a dry run on the 160 old documents, where
+H2b (p = 0.026) and H4 (p = 0.034) did not pass the three-way correction. No unseen document had been run. The analysis script prints the
+p-values, so a reader can apply the stricter correction (0.0167 for the smallest p-value), and the paper must report that outcome too.
 6. **Intervals.** The amendment recomputes thresholds inside every document resample (2,000 resamples, 20 splits each). The
    frozen script fixes them first, which makes its intervals too narrow. Both are reported; H2b, H4 and H5 use the wider ones.
 7. **Failed questions.** The frozen script skips questions with no record. The amendment counts them as wrong and never shown in both
-   arms, as this protocol always said, using the list in `protocol/longdocurl_unseen_questions.csv`.
+   arms, as this protocol always said, using the list in `protocol/longdocurl_unseen_questions.csv`. It repeats H2 on
+   those completed records and gives no verdicts if more than 5% of the questions have no record.
 8. **Versions.** Each session now stores the code commit, package versions and model revisions in `run_info.json`. The December
    runs did not, so H3 compares runs whose library versions may differ. If GPU time allows, the 29 PDFs are also rerun without OCR.

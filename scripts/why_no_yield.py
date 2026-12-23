@@ -8,7 +8,8 @@ Written after a simulated review of the first draft. Exploratory. Five parts:
   recalibrated  the main comparison with thresholds recomputed inside every bootstrap resample, for two ways of weighting risk
   discount      an answer that replaced a different answer keeps the lower of its two scores. Picked after trying four such
                 rules on these logs, so its numbers are optimistic. docs/PROTOCOL.md fixes a test on unseen documents
-  dilution      expected share of right drafts shown if every final attempt were as good as a first-look attempt
+  dilution      expected share of right answers shown if old answers stayed as they were and new attempts were as good as
+                first-look attempts
 """
 import argparse
 import json
@@ -109,16 +110,20 @@ def study(D, y0, y, keep, boots):
             if len(pt) == 5:
                 for i, k in ((2, "only_refusals_that_became_answers"), (3, "everything_else")):
                     out["parts"][k] = {"accuracy_gain": ci(ac[i] - ac[0], acd[i] - acd[0]), "yield_gain": ci(pt[i] - pt[0], dr[i] - dr[0])}
-    # dilution: final pattern of attempts, but score and correctness redrawn from first-look attempts
-    rng, pool, tgt, m, sh = np.random.default_rng(3), np.flatnonzero(~na0), np.flatnonzero(~na1), np.bincount(d).astype(float), []
+    # dilution: answers present at the first look keep their own score and label, and only new attempts are redrawn
+    rng, pool, tgt, m, sh = np.random.default_rng(3), np.flatnonzero(~na0), np.flatnonzero(conv), np.bincount(d).astype(float), []
     for _ in range(300):
         q = rng.choice(pool, len(tgt))
-        s, z = np.zeros(len(d)), np.zeros(len(d))
+        s, z = np.where(na0, 0, s0), a0.copy()
         s[tgt], z[tgt] = s0[q], y0[q]
         r, w = tables(d, s, z)
-        w[:, 0] = w[:, 1]  # refusals are placed at score 0 and never shown
-        sh.append(yield_draws(r, w, m, .1, np.ones((1, len(m))), rng, 20, "document")[0] / z.mean())
+        w[:, 0] = w[:, 1]  # refusals sit at score 0 and are never shown
+        sh.append(yield_draws(r, w, m, .1, np.ones((1, len(m))), rng, 40, "document")[0] / z.mean())
     out["dilution_share"] = ci(np.mean(sh), sh)
+    both = ~na0 & ~na1
+    out["flips_among_answered_twice"] = {"wrong_to_right": int((both & (y > y0)).sum()), "right_to_wrong": int((both & (y < y0)).sum())}
+    pt, dr, ac, acd = recalibrated(d, arms[:2], 0.1, "document", boots)
+    out["yield_gain_minus_half_accuracy_gain"] = ci(pt[1] - pt[0] - (ac[1] - ac[0]) / 2, dr[1] - dr[0] - (acd[1] - acd[0]) / 2)
     return out
 
 

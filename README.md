@@ -8,7 +8,8 @@ does it only become more accurate?**
 
 On LongDocURL, looking again raised accuracy by 5.3 points (95% interval 2.5 to 8.0), but we detect no gain in the right answers the system
 may show at a certified 10% risk: −0.7 points (−3.5 to +2.3). The accuracy came from 188 refusals that turned into attempts, 67 of them right.
-Among 719 questions answered both times, right answers went from 349 to 348. These results come from data that was read while the question
+Among 719 questions answered both times, 42 became right and 43 became wrong. With model-assisted labels on 627 questions, looking again did add
+right answers at a 5% limit. These results come from data that was read while the question
 was being formed, so they are **exploratory**. A test on 236 unseen PDFs is [fixed in advance](docs/PROTOCOL.md) and has not been run.
 
 ## Read first

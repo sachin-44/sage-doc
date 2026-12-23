@@ -18,7 +18,7 @@ documents and demo. They shared a model family with the author's assistant, so t
 | Criticism | Checked? | What changed |
 |---|---|---|
 | The LongDocURL accuracy gain is refusals turning into attempts, and the paper did not say so | confirmed: 188 refusals became answers, 67 right; 349 to 348 right among 719 questions answered twice | now the main explanation (Section 5.2, `scripts/why_no_yield.py`) |
-| The drop in the share of right drafts shown is what dilution predicts | confirmed: 35.4% expected, 35.5% observed | the claim that looking again damages the score is withdrawn |
+| The drop in the share of right drafts shown is what dilution predicts | confirmed after a better check in round 2: 35.9% expected, 35.5% observed | the claim that looking again damages the score is withdrawn |
 | "Extra looks at equal risk were never compared" is false | confirmed in BCEA's Table 1 and BalanceRAG | claim deleted, both cited |
 | On MMLongBench-Doc "accuracy does not move" hides a trade | confirmed: +2.8 points of right real answers against fewer correct refusals | reported in the abstract and Table 1 |
 | "74% out of reach of any verifier" ignores refusals | confirmed: 59% if refusals could be credited | both numbers given |
@@ -33,6 +33,22 @@ documents and demo. They shared a model family with the author's assistant, so t
 | Confirmatory sessions recorded no versions; a bad token could lose a session | confirmed | `run_info.json`, upload test before any GPU work, hard failure at the end |
 | Demo: no health route, silent empty question, stale answer after a failed upload, result card without an engine label | confirmed | fixed |
 | Number mismatches between documents | confirmed | corrected |
+
+## Round 2
+
+A fourth agent, new to the work, read the revised version: workshop 6.5, main conference 4. It confirmed the transition tables and the yields with
+its own code and found no leakage in the bootstrap.
+
+| Criticism | What changed |
+|---|---|
+| The dilution check redrew old answers too, which breaks up documents | only new attempts are redrawn now; the result holds (35.9% against 35.5% observed) and the wording is softer |
+| H2b tested a share that falls almost automatically | H2b now asks whether less than half of the accuracy gain becomes yield |
+| H5 would have failed even if true | margin widened from 2 to 3 points, before any run |
+| "349 to 348" hides changes in both directions | 42 wrong to right and 43 right to wrong are reported |
+| The other half of the split, and the one setting where looking again pays, were not mentioned | both reported |
+| Incomplete runs could still print a verdict | no verdict under 95% completeness |
+
+## Open
 
 Not fixed, because they need GPU time: a redraft arm on unchanged evidence, single-tool arms, other stopping levels, a second verifier, a visual
 search arm, adaptive attacks.

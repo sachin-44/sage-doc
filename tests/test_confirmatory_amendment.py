@@ -28,6 +28,7 @@ def test_missing_questions_count_as_wrong():
 def test_gain_from_refusals_only():
     r = analyse(rows(), boots=300)
     assert r["H5"]["point"] == 0 and r["H5"]["supported"]      # nothing changed among answered questions
+    assert analyse(rows(20), boots=50, verdicts=False)["H5"]["supported"] is None  # incomplete runs give no verdict
     assert r["H4"]["point"] == 0 and not r["H4"]["supported"]  # nothing was replaced, so the discount does nothing
 
 

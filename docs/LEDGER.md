@@ -48,11 +48,23 @@ and dry-run with stand-in models only.
 
 ## Risks
 
-1. H2b, on which the title rests, and H4 are borderline on the present 160 documents. They may fail on the unseen ones. The protocol says
-   what is withdrawn in that case.
+1. On the present 160 documents H4 is borderline and H2b, on which the title rests, passes with rule-based labels but not with judged
+   ones. Its test plan was changed after that dry run, which the protocol discloses. Either may fail on the unseen documents. The protocol
+   says what is withdrawn in that case.
 2. The confirmatory documents come from the same benchmark, so success would not show transfer.
 3. A stronger verifier may remove the effect. The claim is about what to measure, not about every system.
 4. Rule-based labels are noisy: 78 of 627 final drafts are labelled differently by the two methods.
+
+## Readiness by venue
+
+This is our own judgement, informed by the simulated reviews. It is not a prediction by any venue.
+
+| Venue type | Now | After the unseen run, if H2b holds | What would still be missing |
+|---|---|---|---|
+| Course project and viva | ready | ready | author details |
+| Preprint | possible, as an exploratory report | good | author details |
+| Workshop on trustworthy or agentic retrieval | borderline | realistic | a redraft control would help |
+| Main conference or journal | no | unlikely | a second, stronger system, published baselines run on the same questions, labels checked by people |
 
 ## Next action
 

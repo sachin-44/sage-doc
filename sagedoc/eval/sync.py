@@ -10,7 +10,6 @@ from __future__ import annotations
 import base64
 import os
 import threading
-import time
 from pathlib import Path
 
 REPO = os.environ.get("SAGEDOC_REPO", "sachin-44/sage-doc")

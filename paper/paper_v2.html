@@ -11,7 +11,7 @@ models and first pages, with the answer-or-abstain threshold calibrated for each
 1,038 LongDocURL questions, looking again raises accuracy by 5.3 points (95% interval 2.5 to 8.0), while the right answers the system may show
 at a 10% risk limit change by −0.7 points (−3.5 to +2.3). The logs show why. The whole gain comes from 188 refusals that became attempts, of which
 67 were right. Among the 719 questions answered at both looks, the number of right answers went from 349 to 348. The many wrong attempts use up the risk
-budget. On 1,091 MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
+budget. With judged labels, which cover 627 questions, looking again does add yield at a 5% limit. On 1,091 MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
 less reliable, clearly so under rule-based labels and not conclusively under judged labels. Separately, 29 of the 135 MMLongBench-Doc PDFs have no text layer, so text search
 cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from 11% to 65%.</div>
 
@@ -24,7 +24,7 @@ answer or abstain and must keep the rate of wrong answers under a chosen limit. 
 scores separate them well enough. We count the right answers it may show at a calibrated risk and call that share the <b>certified yield</b>.</p>
 <p>Our contributions are empirical and concern one system:</p>
 <ol><li>A comparison of one look and several looks at equal certified risk on long visual documents, on two benchmarks and 2,129 questions, with documents as the unit of calibration and of uncertainty. Extra looks add right drafts, and we detect no gain in yield at a 10% limit (Section 5.1).</li>
-<li>An account of why. The gain comes from refusals that turn into attempts, not from better answers, and the fall in the share of right drafts that can be shown is the size that this dilution alone predicts (Section 5.2).</li>
+<li>An account of why. The net gain comes from refusals that turn into attempts, and the fall in the share of right answers that can be shown is about the size that this dilution would cause (Section 5.2).</li>
 <li>A breakdown of lost coverage into calibration, score and drafts (Section 5.4), and a page-search failure on PDFs without a text layer (Section 5.5).</li>
 <li>One candidate rule for the confirmatory run, and two negative results: a learned acceptance score whose clear gain disappears under better labels, and early stopping that is valid but saves little (Sections 5.3 and 5.6).</li></ol>
 <p>We do not claim new theory. Section 3 states the guarantees we use and where they come from.</p>
@@ -81,10 +81,10 @@ yield is a part of accuracy and a smaller gain is expected. The share of right a
 <p>Table 2 shows other limits. With judged labels and a 5% limit, looking again does add yield. So extra looks can pay. The accuracy gain does not tell you whether they do.</p>
 <h3>5.2 Refusals become attempts, and most attempts are wrong</h3>
 <table><caption><b>Table 3.</b> What looking again does to each question. “Right” includes correct refusals.</caption><thead><tr><th>First look → last look</th><th>MMLongBench-Doc</th><th>right before → after</th><th>LongDocURL</th><th>right before → after</th><th>judged</th><th>right before → after</th></tr></thead><tbody><tr><td>refusal → answer</td><td>174</td><td>42 → 38</td><td>188</td><td>2 → 67</td><td>117</td><td>1 → 49</td></tr><tr><td>answer → answer</td><td>381</td><td>143 → 138</td><td>719</td><td>349 → 348</td><td>441</td><td>215 → 217</td></tr><tr><td>answer → refusal</td><td>36</td><td>3 → 10</td><td>21</td><td>9 → 0</td><td>13</td><td>5 → 0</td></tr><tr><td>refusal → refusal</td><td>500</td><td>147 → 147</td><td>110</td><td>1 → 1</td><td>56</td><td>1 → 1</td></tr></tbody></table>
-<p>On LongDocURL the rate of refusals falls from 29% to 13%. The 188 questions concerned gain 65 right answers and add 121 wrong ones. Questions that already had an answer gain nothing. If only the refusals that became answers are
-allowed to change, accuracy rises by +6.3 [+4.5, +7.8] points and yield by +0.1 [−1.9, +2.5]. On MMLongBench-Doc the same shift takes correct refusals away, which hides 2.8 points of new right answers behind an unchanged accuracy.</p>
-<p><b>Dilution explains the lower share.</b> With a fixed budget of wrong answers, more attempts force a higher threshold even if scores stay as good as before. To see how much this explains, we keep the final pattern of attempts and draw each attempt&#8217;s score and correctness from the
-first-look attempts. The share of right answers shown would then be 35.4% on LongDocURL, 35.7% with judged labels and 58.2% on MMLongBench-Doc. We observe 35.5%, 36.5% and 60.1%. We therefore do not claim that looking again damages the score as a whole.</p>
+<p>On LongDocURL the rate of refusals falls from 29% to 13%. The 188 questions concerned gain 65 right answers and add 121 wrong ones. Questions that already had an answer change a lot but gain nothing on balance: 42 went from wrong to right and 43 from right to wrong. If only the refusals that became answers are
+allowed to change, accuracy rises by +6.3 [+4.5, +7.8] points and yield by +0.1 [−1.9, +2.5]. If only the other questions may change, the figures are −1.0 [−3.1, +1.2] and −1.5 [−4.3, +1.1]. On MMLongBench-Doc the same shift takes correct refusals away, which hides 2.8 points of new right answers behind an unchanged accuracy.</p>
+<p><b>Dilution can account for the lower share.</b> With a fixed budget of wrong answers, more attempts force a higher threshold even if scores stay as good as before. To see how much this explains, we leave every first-look answer as it was and give each new attempt the score and correctness of a randomly drawn
+first-look attempt. The share of right answers shown would then fall from 43.0% to 35.9% on LongDocURL, from 42.9% to 34.1% with judged labels and from 66.1% to 57.7% on MMLongBench-Doc. We observe 35.5%, 36.5% and 60.1%. The redraws alone spread these values by about 4 to 6 points either way, and the observed shares are uncertain too. So the fall needs no loss of score quality to explain it, but we cannot rule out some.</p>
 <h3>5.3 High scores that arrive late</h3>
 <figure><img src="fig/score.png" alt=""><figcaption><b>Figure 2.</b> Accuracy of high-scoring answers, by when the score was reached. The loop stops at 0.9.</figcaption></figure>
 <p>Answers that score at least 0.9 only after looking again are right less often than answers that do so at once. The difference is −23.0 [−38.0, −7.9] points on MMLongBench-Doc and −14.9 [−24.7, −4.7] on LongDocURL. With judged labels it is −8.9 [−20.5, +2.6], which does not exclude zero.
@@ -120,15 +120,14 @@ verifier cannot score “Not answerable” drafts, so the system never earns cre
 
 <h2>7. Confirmatory protocol</h2>
 <p>The repository fixes, before any run, the 236 LongDocURL PDFs that were never used (1,287 questions), the label rule, seeds and analysis scripts. The first version named H1 (a score of at least 0.9 is worth less when reached only after looking again), H2 (yield gains less than accuracy) and H3 (OCR raises accuracy on the 29 PDFs without text).
-Before any run we added, with dates: H2b, that the share of right drafts shown falls, because H2 is likely to hold whenever accuracy rises; H4, that the rule of Section 5.3 raises yield; and H5, that questions answered at both looks do not change by more than 2 points. The title rests on H2b. If it fails, the title changes. On the present 160 documents H2b and H4
-are borderline, so either outcome is possible. The estimated cost is 22 GPU hours.</p>
+Before any run we added, with dates: H2b, that less than half of the accuracy gain becomes yield, because H2 is likely to hold whenever accuracy rises; H4, that the rule of Section 5.3 raises yield; and H5, that questions answered at both looks do not change by more than 3 points on balance. The title rests on H2b. If it fails, the title changes. On the present 160 documents the quantity in H2b is −3.3 [−5.9, −0.5] points, and −3.1 [−7.3, +0.6] with judged labels. H4 is borderline. Either outcome is possible. The margin in H5 and the plan to test H2b on its own at 5%, with a Holm correction only over H4 and H5, were set after a dry run of these tests on the same 160 documents. We will also report the correction over all three. The estimated cost is 22 GPU hours.</p>
 
 <h2>8. Ethics and reproducibility</h2>
 <p>The benchmarks are public and no personal data was collected. Planted instructions are harmless strings on local copies. A user who reads “10% risk” as “90% right” would be misled, so the demo states the difference next to every limit. Code, logs,
 protocol and the scripts that produce the reported results are at github.com/sachin-44/sage-doc. Compute was free Kaggle GPUs and a CPU. AI assistance (Claude) was used for code, analysis and drafting.</p>
 
 <h2>9. Conclusion</h2>
-<p>In this system, looking again mostly turned silence into attempts. That raises accuracy, and most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
+<p>In this system, the net gain from looking again came from refusals that became attempts. That raises the number of right drafts, but most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
 questions the agent used to refuse.</p>
 
 <h2>Appendix: proofs</h2>
