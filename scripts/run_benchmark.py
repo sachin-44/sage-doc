@@ -25,6 +25,7 @@ ap.add_argument("--config", default="configs/default.yaml")
 ap.add_argument("--limit", type=int, default=None)
 ap.add_argument("--out", default="runs/bench")
 ap.add_argument("--docs", type=int, default=None, help="random sample of N documents (seeded), all their questions")
+ap.add_argument("--doc_list", default=None, help="text file with one doc_id per line; run only these documents")
 ap.add_argument("--per_doc", type=int, default=None, help="max questions per sampled document")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--shard", type=int, default=0, help="this shard's index (split by document)")
@@ -37,6 +38,9 @@ a = ap.parse_args()
 items = load_mmlongbench(a.root) if a.dataset == "mmlongbench" else load_longdocurl(a.root)
 import random  # noqa: E402
 
+if a.doc_list:
+    keep = set(Path(a.doc_list).read_text().splitlines())
+    items = [it for it in items if it.doc_id in keep]
 if a.docs:
     rng = random.Random(a.seed)
     chosen = set(rng.sample(sorted({it.doc_id for it in items}), a.docs))
