@@ -9,7 +9,7 @@ from page image to page text, or fetch more pages. This is usually judged by acc
 should also be judged by how many right answers it may still show. We compare one look with up to four looks on the same questions,
 models and first pages, with the answer-or-abstain threshold calibrated for each by conformal risk control over whole documents. On
 1,038 LongDocURL questions, looking again raises accuracy by 5.3 points (95% interval 2.5 to 8.0), while the right answers the system may show
-at a 10% risk limit change by −0.7 points (−3.5 to +2.3). The logs show why. The whole gain comes from 188 refusals that became attempts, of which
+at a 10% risk limit change by −0.7 points (−3.5 to +2.3). The logs show why. The net gain comes from 188 refusals that became attempts, of which
 67 were right. Among the 719 questions answered at both looks, the number of right answers went from 349 to 348. The many wrong attempts use up the risk
 budget. With judged labels, which cover 627 questions, looking again does add yield at a 5% limit. On 1,091 MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
 less reliable, clearly so under rule-based labels and not conclusively under judged labels. Separately, 29 of the 135 MMLongBench-Doc PDFs have no text layer, so text search
