@@ -50,7 +50,11 @@ def build_retriever(cfg: RetrievalConfig) -> HybridRetriever:
         from sagedoc.retrieval.dense import DenseRetriever
 
         rs.append(DenseRetriever(cfg.dense_model, device=cfg.dense_device))
-    if cfg.use_visual:
+    if cfg.visual_rankings:
+        from sagedoc.retrieval.precomputed import PrecomputedVisualRetriever
+
+        rs.append(PrecomputedVisualRetriever(cfg.visual_rankings))
+    elif cfg.use_visual:
         from sagedoc.retrieval.visual import ColQwenRetriever
 
         rs.append(ColQwenRetriever(cfg.visual_model))

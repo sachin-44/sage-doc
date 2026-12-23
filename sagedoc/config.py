@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 class IngestConfig(BaseModel):
     dpi: int = 144
-    ocr: Literal["pdf_text", "tesseract", "none"] = "pdf_text"
+    ocr: Literal["pdf_text", "auto", "tesseract", "none"] = "pdf_text"  # auto = OCR only pages without a text layer
     cache_dir: str = "data/cache"
 
 
@@ -22,6 +22,7 @@ class RetrievalConfig(BaseModel):
     dense_device: str | None = None  # e.g. "cuda:1" to keep the embedder off the reader's GPU
     use_visual: bool = False  # ColQwen2 via colpali-engine
     visual_model: str = "vidore/colqwen2-v1.0"
+    visual_rankings: str | None = None  # rankings.json from scripts/rank_visual.py, used instead of a live ColQwen2
     rrf_k: int = 60
     top_k: int = 4
     more_k: int = 2  # pages added per retrieve_more step
