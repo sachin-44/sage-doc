@@ -39,11 +39,41 @@ def test_missing_document_or_question_fails_loudly(tmp_path):
         r.search("never ranked", 2)
 
 
-def test_decision_uses_one_based_evidence_pages():
+def _decide(**hit):
+    """hit[name]=True means that ranking puts the evidence page (1-based 6 = 0-based 5) first."""
     items = [QAItem(qid=str(i), question=f"q{i}", answer="a", doc_path="", doc_id="d", meta={"evidence_pages": [6]}) for i in range(4)]
-    ranks = {"d": {f"q{i}": {"visual": [5, 0, 1, 2, 3], "bm25": [6, 7, 8, 9, 5], "dense": [6, 7, 8, 9, 5]} for i in range(4)}}
-    d = rv.decide(items, ranks)
-    assert d["recall@4"]["visual"] == 1 and d["recall@4"]["baseline"] == 0 and d["choice"] == "visual" and d["go"]
+    row = {n: [5, 0, 1, 2, 3] if hit.get(n) else [6, 7, 8, 9, 5] for n in ("bm25", "dense", "bm25_ocr", "dense_ocr", "visual")}
+    return rv.decide(items, {"d": {it.question: row for it in items}})
+
+
+def test_decision_uses_one_based_evidence_pages():
+    d = _decide(visual=True)
+    assert d["recall@4"]["visual"] == 1 and d["recall@4"]["baseline"] == 0
+    assert d["choice"] == "visual" and d["run_visual"] and d["run_ocr"]
+
+
+def test_visual_gets_no_credit_for_what_ocr_fixes():
+    d = _decide(visual=True, bm25_ocr=True, dense_ocr=True)
+    assert d["ocr_gain"] == 1 and d["visual_gain_over_ocr"] == 0 and d["run_ocr"] and not d["run_visual"]
+
+
+def test_auto_ocr_only_touches_pages_without_text(demo_set, tmp_path, monkeypatch):
+    from PIL import Image
+
+    from sagedoc.ingest import pdf
+
+    monkeypatch.setattr(pdf, "OCR_CACHE", tmp_path / "ocr")
+    calls = []
+    monkeypatch.setattr(pdf, "ocr_image", lambda im: calls.append(1) or "scanned words " * 10)
+    _, rows = demo_set
+    normal = rows[0]["doc_path"]
+    assert [p.text for p in pdf.load_pdf(normal, ocr="auto", render=False)] == [p.text for p in pdf.load_pdf(normal, render=False)]
+    scan = tmp_path / "scan.pdf"
+    Image.new("RGB", (300, 400), "white").save(scan, save_all=True, append_images=[Image.new("RGB", (300, 400), "white")])
+    calls.clear()
+    assert all(p.text.startswith("scanned words") for p in pdf.load_pdf(scan, ocr="auto", render=False))
+    pdf.load_pdf(scan, ocr="auto", render=False)
+    assert len(calls) == 2  # the second load came from the cache
 
 
 def test_split_is_stable_and_disjoint():

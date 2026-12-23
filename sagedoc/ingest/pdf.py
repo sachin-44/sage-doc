@@ -2,12 +2,16 @@
 
 We use pypdfium2 (Apache/BSD licence, no system packages needed) to render
 pages and to read the PDF text layer. Scanned PDFs have no text layer, so
-for those set `ingest.ocr: tesseract` (needs the tesseract binary).
+for those set `ingest.ocr: auto` (OCR only where the text layer is missing) or
+`tesseract` (OCR every page). Both need the tesseract binary.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -27,6 +31,32 @@ def ocr_image(img: Image.Image) -> str:
     except ImportError as e:  # pragma: no cover - optional
         raise ImportError("pip install pytesseract (and install the tesseract binary)") from e
     return pytesseract.image_to_string(img)
+
+
+MIN_TEXT = 50  # fewer characters than this in the text layer = treat the page as a scan
+OCR_DPI = 200
+OCR_CACHE = Path("data/ocr_cache")
+
+
+def ocr_missing_text(path: Path, texts: dict[int, str]) -> dict[int, str]:
+    """OCR the pages whose text layer is (nearly) empty. Results are kept in OCR_CACHE, one JSON per document."""
+    need = [i for i, t in texts.items() if len(t.strip()) < MIN_TEXT]
+    if not need:
+        return {}
+    cache = OCR_CACHE / f"{path.stem}.json"
+    known = {int(k): v for k, v in json.loads(cache.read_text()).items()} if cache.exists() else {}
+    todo = [i for i in need if i not in known]
+    if todo:
+        os.environ.setdefault("OMP_THREAD_LIMIT", "1")  # one core per tesseract process; we run several
+        pdf = pdfium.PdfDocument(str(path))
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            for b in range(0, len(todo), 16):  # small batches keep the rendered pages from filling memory
+                batch = todo[b : b + 16]
+                images = [pdf[i].render(scale=OCR_DPI / 72).to_pil().convert("RGB") for i in batch]
+                known |= dict(zip(batch, ex.map(ocr_image, images)))
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(known))
+    return {i: known[i] for i in need}
 
 
 def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir: str | None = None,
@@ -61,7 +91,7 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
                     tmp = img_path.with_suffix(".tmp.png")
                     img.save(tmp)
                     tmp.replace(img_path)
-        if ocr == "pdf_text":
+        if ocr in ("pdf_text", "auto"):
             text = pg.get_textpage().get_text_range()
         elif ocr == "tesseract":
             img = img or pg.render(scale=dpi / 72).to_pil().convert("RGB")
@@ -73,6 +103,11 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
                  image_path=str(img_path) if img_path else None,
                  pdf_path=str(path), width_pt=w, height_pt=h)
         )
+    if ocr == "auto":
+        found = ocr_missing_text(path, {p.page_no: p.text for p in pages})
+        for p in pages:
+            if len(found.get(p.page_no, "").strip()) > len(p.text):
+                p.text = found[p.page_no].strip()
     return pages
 
 

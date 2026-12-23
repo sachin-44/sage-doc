@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 class IngestConfig(BaseModel):
     dpi: int = 144
-    ocr: Literal["pdf_text", "tesseract", "none"] = "pdf_text"
+    ocr: Literal["pdf_text", "auto", "tesseract", "none"] = "pdf_text"  # auto = OCR only pages without a text layer
     cache_dir: str = "data/cache"
 
 

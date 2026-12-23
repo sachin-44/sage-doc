@@ -3,10 +3,13 @@
     python scripts/rank_visual.py pilot --root data/mmlongbench --out runs/visual   # 35 documents + decision
     python scripts/rank_visual.py rest  --root data/mmlongbench --out runs/visual   # the other 100, if it said go
 
-The pilot documents choose between two set-ups ("visual" alone, or "fused" with BM25 and bge-m3) by
-Recall@4. The end-to-end comparison uses only the other documents, so that choice cannot bias it.
-Output: rankings.json {doc_id: {question: {visual, bm25, dense}}} (0-based pages, best first), decision.json,
-docs_rest.txt. Resumable; both JSON files are also pushed to the `results` branch if $GITHUB_TOKEN is set.
+Many MMLongBench-Doc PDFs are scans without a text layer, so text search gets nothing to work with. Plain OCR
+may fix that. ColQwen2 is therefore judged against text search WITH OCR, not only against the old set-up.
+The pilot documents choose between "visual" alone and "fused" (BM25 + bge-m3 + ColQwen2) by Recall@4. The
+end-to-end comparison uses only the other documents, so that choice cannot bias it.
+Output: rankings.json {doc_id: {question: {bm25, dense, bm25_ocr, dense_ocr, visual}}} (0-based pages, best
+first), decision.json, docs_rest.txt, docs_ocr.txt (the rest documents that OCR changes), ocr_text.json.
+Resumable; the JSON files are also pushed to the `results` branch if $GITHUB_TOKEN is set.
 """
 
 import argparse
@@ -20,11 +23,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sagedoc.eval.datasets import load_mmlongbench  # noqa: E402
-from sagedoc.ingest.pdf import load_pdf  # noqa: E402
+from sagedoc.ingest.pdf import OCR_CACHE, load_pdf  # noqa: E402
 
 DEPTH = 50
 N_PILOT = 35
-MIN_GAIN = 0.08  # smallest Recall@4 gain on the pilot documents that justifies a ~12 h rerun
+MIN_GAIN = 0.08  # smallest Recall@4 gain of ColQwen2 over OCR text search that justifies a ~12 h rerun
+MIN_OCR_GAIN = 0.03  # OCR only needs a rerun on the scanned documents (~3 h), so the bar is lower
 
 
 def split_docs(doc_ids, n_pilot: int = N_PILOT, seed: int = 0) -> tuple[list[str], list[str]]:
@@ -49,14 +53,21 @@ def recall_at(k: int, items, ranks: dict, how) -> float:
 
 
 HOW = {"baseline": lambda r: fuse([r["bm25"], r["dense"]]), "visual": lambda r: r["visual"],
-       "fused": lambda r: fuse([r["bm25"], r["dense"], r["visual"]])}
+       "ocr": lambda r: fuse([r["bm25_ocr"], r["dense_ocr"]]),
+       "fused": lambda r: fuse([r["bm25_ocr"], r["dense_ocr"], r["visual"]])}
 
 
 def decide(items, ranks: dict) -> dict:
     rec = {name: round(recall_at(4, items, ranks, how), 4) for name, how in HOW.items()}
     best = max(("visual", "fused"), key=lambda n: rec[n])
-    return {"recall@4": rec, "choice": best, "gain": round(rec[best] - rec["baseline"], 4),
-            "go": rec[best] - rec["baseline"] >= MIN_GAIN}
+    ocr_gain, gain = round(rec["ocr"] - rec["baseline"], 4), round(rec[best] - rec["ocr"], 4)
+    go = gain >= MIN_GAIN
+    return {"recall@4": rec, "choice": best, "ocr_gain": ocr_gain, "visual_gain_over_ocr": gain,
+            "run_visual": go, "run_ocr": go or ocr_gain >= MIN_OCR_GAIN}
+
+
+def pack_ocr(out: Path) -> None:
+    (out / "ocr_text.json").write_text(json.dumps({p.stem: json.loads(p.read_text()) for p in OCR_CACHE.glob("*.json")}))
 
 
 def push(out: Path) -> None:
@@ -66,7 +77,7 @@ def push(out: Path) -> None:
     from sagedoc.eval.sync import sync_once
 
     try:
-        sync_once(out, "visual_rankings", tok, names=("rankings.json", "decision.json"))
+        sync_once(out, "visual_rankings", tok, names=("rankings.json", "decision.json", "ocr_text.json"))
         print("[sync] rankings pushed", flush=True)
     except Exception as e:  # noqa: BLE001 - never lose a run over a failed upload
         print(f"[sync] failed: {e!r}"[:300], flush=True)
@@ -96,16 +107,34 @@ def main() -> None:
         rs = {"visual": ColQwenRetriever(device="cuda:0"), "bm25": BM25Retriever(), "dense": DenseRetriever(device="cuda:1")}
         last = time.time()
         for i, d in enumerate(todo, 1):
-            pages = load_pdf(Path(a.root) / "documents" / d, dpi=100, ocr="pdf_text")
-            for r in rs.values():
-                r.index(pages)
-            ranks[d] = {it.question: {n: [p.page_no for p, _ in r.search(it.question, DEPTH)] for n, r in rs.items()}
-                        for it in items if it.doc_id == d}
+            pdf = Path(a.root) / "documents" / d
+            pages = load_pdf(pdf, dpi=100, ocr="pdf_text")
+            with_ocr = load_pdf(pdf, dpi=100, ocr="auto", render=False)
+            questions = [it.question for it in items if it.doc_id == d]
+            ranks[d] = {q: {} for q in questions}
+            changed = any(p.text != o.text for p, o in zip(pages, with_ocr))
+            for name, r in rs.items():
+                for suffix, ps in (("", pages), ("_ocr", with_ocr)):
+                    if suffix and (name == "visual" or not changed):
+                        continue
+                    r.index(ps)
+                    for q in questions:
+                        ranks[d][q][name + suffix] = [p.page_no for p, _ in r.search(q, DEPTH)]
+            if not changed:
+                for v in ranks[d].values():
+                    v["bm25_ocr"], v["dense_ocr"] = v["bm25"], v["dense"]
             path.write_text(json.dumps(ranks))
             print(f"ranked {i}/{len(todo)} {d} ({len(pages)} pages)", flush=True)
             if time.time() - last > 600:
+                pack_ocr(out)
                 push(out)
                 last = time.time()
+    pack_ocr(out)
+    if a.stage == "rest":
+        found = {p.stem: json.loads(p.read_text()) for p in OCR_CACHE.glob("*.json")}
+        scans = [d for d in rest if any(t.strip() for t in found.get(Path(d).stem, {}).values())]  # not just blank pages
+        (out / "docs_ocr.txt").write_text("\n".join(scans) + "\n")
+        print(f"{len(scans)} of {len(rest)} documents gained text from OCR", flush=True)
     if a.stage == "pilot":
         dec = decide([it for it in items if it.doc_id in set(pilot)], ranks)
         (out / "decision.json").write_text(json.dumps(dec, indent=1))

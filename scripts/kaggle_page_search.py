@@ -1,14 +1,17 @@
 """Page-search experiment, start to finish, for one Kaggle session (GPU T4 x2). Rerun it to resume.
 
 1. check   12 questions with the old set-up must reproduce the logged answers
-2. pilot   ColQwen2 rankings for 35 documents; stop here if Recall@4 gains less than 8 points
+2. pilot   page rankings for 35 documents: old text search, text search with OCR, and ColQwen2.
+           Stop here if neither helps. ColQwen2 must beat OCR, not just the old set-up.
 3. rest    rankings for the other 100 documents
-4. reader  the full pipeline on those 100 documents with the better page search
+4. ocr     the full pipeline with OCR text, only on documents that OCR changes (the others stay the same)
+5. visual  the full pipeline on all 100 documents with ColQwen2, only if the pilot said so
 Everything is saved to the `results` branch every 10 minutes.
 """
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -19,7 +22,7 @@ from pathlib import Path
 T0 = time.time()
 SESSION_H = 11.2  # Kaggle stops a session at 12 h
 RAW = "https://raw.githubusercontent.com/sachin-44/sage-doc/results/results"
-VIS, RUN, CHK = Path("runs/visual"), Path("runs/mmlb_visual"), Path("runs/baseline_check")
+VIS, CHK = Path("runs/visual"), Path("runs/baseline_check")
 VENV = Path("/kaggle/working/colpali_env")  # ColQwen2's packages stay away from the reader's
 
 
@@ -68,28 +71,56 @@ def rank(stage: str) -> None:
     sh(VENV / "bin/python", "scripts/rank_visual.py", stage, "--out", VIS)
 
 
+def setup_ocr() -> None:
+    if not shutil.which("tesseract"):
+        sh("apt-get", "-qq", "update")
+        sh("apt-get", "-qq", "install", "-y", "tesseract-ocr")
+    sh(sys.executable, "-m", "pip", "install", "-q", "pytesseract")
+    fetch("visual_rankings/ocr_text.json", VIS / "ocr_text.json")
+    if (VIS / "ocr_text.json").exists():
+        cache = Path("data/ocr_cache")
+        cache.mkdir(parents=True, exist_ok=True)
+        for stem, pages in json.loads((VIS / "ocr_text.json").read_text()).items():
+            if not (cache / f"{stem}.json").exists():
+                (cache / f"{stem}.json").write_text(json.dumps(pages))
+
+
+def reader(arm: str, docs: Path, *settings: str) -> bool:
+    """Run one arm; returns False if the session's time ran out first."""
+    out = Path("runs") / arm
+    fetch(f"{arm}/results.jsonl", out / "results.jsonl")
+    hours = SESSION_H - (time.time() - T0) / 3600
+    if hours < 0.2:
+        return False
+    sh(sys.executable, "scripts/run_benchmark.py", "--dataset", "mmlongbench", "--root", "data/mmlongbench",
+       "--config", "configs/qwen_local.yaml", "--doc_list", docs, "--out", out, "--resume",
+       "--max_hours", f"{hours:.2f}", "--sync_name", arm, "--set", "ingest.ocr=auto", *settings)
+    print(f"{arm}: {len(rows(out / 'results.jsonl'))} questions answered in total", flush=True)
+    return SESSION_H - (time.time() - T0) / 3600 > 0.2
+
+
 def main() -> None:
     if not os.environ.get("GITHUB_TOKEN"):
         sys.exit("STOPPED: the GITHUB_TOKEN secret is not attached (Add-ons > Secrets), so results could be lost.")
     fetch("visual_rankings/rankings.json", VIS / "rankings.json")
     fetch("visual_rankings/decision.json", VIS / "decision.json")
-    fetch("mmlb_visual/results.jsonl", RUN / "results.jsonl")
+    setup_ocr()
     if not (VIS / "decision.json").exists():
         check_baseline()
         rank("pilot")
     dec = json.loads((VIS / "decision.json").read_text())
     print("DECISION", dec, flush=True)
-    if not dec["go"]:
-        print("FINISHED: better page search did not help enough in the pilot, so no long run is needed.", flush=True)
+    if not dec["run_ocr"]:
+        print("FINISHED: neither OCR nor ColQwen2 helped enough in the pilot, so no long run is needed.", flush=True)
         return
     rank("rest")
-    hours = SESSION_H - (time.time() - T0) / 3600
-    text = "true" if dec["choice"] == "fused" else "false"
-    sh(sys.executable, "scripts/run_benchmark.py", "--dataset", "mmlongbench", "--root", "data/mmlongbench",
-       "--config", "configs/qwen_local.yaml", "--doc_list", VIS / "docs_rest.txt", "--out", RUN, "--resume",
-       "--max_hours", f"{hours:.2f}", "--sync_name", "mmlb_visual",
-       "--set", f"retrieval.visual_rankings={VIS / 'rankings.json'}", f"retrieval.use_bm25={text}", f"retrieval.use_dense={text}")
-    print(f"SESSION DONE: {len(rows(RUN / 'results.jsonl'))} questions answered in total. Tell Claude.", flush=True)
+    done = reader("mmlb_ocr", VIS / "docs_ocr.txt")
+    if done and dec["run_visual"]:
+        text = "true" if dec["choice"] == "fused" else "false"
+        done = reader("mmlb_visual", VIS / "docs_rest.txt", f"retrieval.visual_rankings={VIS / 'rankings.json'}",
+                      f"retrieval.use_bm25={text}", f"retrieval.use_dense={text}")
+    print("FINISHED: all runs are complete. Tell Claude." if done else
+          "SESSION DONE: time is up. Click Run All again to continue.", flush=True)
 
 
 if __name__ == "__main__":
