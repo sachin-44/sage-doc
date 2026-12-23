@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAGE-Doc: answer, look again, or abstain</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#191919;--mute:#5d635f;--line:#dcdfda;--right:#257de0;--wrong:#f47230;--none:#d3d7d2;--good:#0b6b3a;--goodbg:#e5f3ea;--hold:#7a4a00;--holdbg:#fbf0dc;--badbg:#fde9e2;--bad:#9b2c0c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121413;--card:#191919;--ink:#efefef;--mute:#a5aaa6;--line:#333735;--right:#338ced;--wrong:#e76624;--none:#454a47;--good:#8fdcae;--goodbg:#16301f;--hold:#f1c98a;--holdbg:#33270f;--badbg:#3a1c12;--bad:#ffb59c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header,main{max-width:1240px;margin:auto;padding:0 20px}header{padding-top:22px}
+h1{font-size:25px;margin:0;letter-spacing:-.01em}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:75ch}.mute{color:var(--mute)}.small{font-size:14px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 18px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--right);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:18px;min-width:0}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-bottom:18px}
+.cases button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.35;color:inherit;cursor:pointer}
+.cases button[aria-pressed=true]{border-color:var(--right);box-shadow:inset 0 0 0 1px var(--right)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px;background:var(--none);color:var(--ink)}
+.out{border-radius:8px;padding:12px 14px;margin:12px 0}.out b{display:block;font-size:19px;overflow-wrap:anywhere}
+.answer{background:var(--goodbg);color:var(--good)}.abstain{background:var(--holdbg);color:var(--hold)}.warn{background:var(--badbg);color:var(--bad)}
+.meter{position:relative;height:12px;border-radius:6px;background:var(--none);margin:36px 0 8px}.meter i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--right)}
+.meter span{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}.meter em{position:absolute;top:-25px;font-style:normal;font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+ol.steps{list-style:none;margin:0;padding:0}ol.steps li{border-left:2px solid var(--line);padding:0 0 12px 14px;position:relative}
+ol.steps li:before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--right)}ol.steps li.na:before{background:var(--none)}
+.viewer{position:relative;border:1px solid var(--line);background:#fff;line-height:0;min-height:200px}.viewer img{width:100%}.viewer div{position:absolute;border:3px solid var(--wrong);background:#f4723018}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}.thumbs button{border:2px solid var(--line);background:#fff;padding:0;cursor:pointer;flex:0 0 74px;color:#191919;font-size:12.5px;border-radius:4px;overflow:hidden}.thumbs button[aria-pressed=true]{border-color:var(--right)}.thumbs img{width:100%;display:block}
+.pager{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+button.act,.pager button,label.act{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-block}button.primary{background:var(--right);border-color:var(--right);color:#fff}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--right);outline-offset:2px}input[type=text]{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit}input[type=range]{width:100%;accent-color:var(--right)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.bar{display:flex;height:22px;gap:2px;margin:3px 0}.bar i{display:block;border-radius:2px}.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:8px 0}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.row{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:8px;font-size:14px}.row.sel{font-weight:700}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>SAGE-Doc</h1><p class="mute">Answers questions about long PDFs, looks again when unsure, and stays silent when the risk is too high.</p>
+<nav role="tablist"><button role="tab" data-t="saved" aria-selected="true">Benchmark cases</button><button role="tab" data-t="live" aria-selected="false">Ask your own PDF</button><button role="tab" data-t="limits" aria-selected="false">What limits it</button></nav></header>
+<main>
+<section id="saved">
+ <div class="cases" id="cases"></div>
+ <div class="grid"><div>
+  <div class="card"><span class="tag">Saved run</span> <span class="small mute" id="src"></span><h2 id="q" style="margin-top:10px"></h2><p class="small mute" id="doc"></p>
+   <label for="alpha"><strong>Risk limit <span id="al"></span></strong></label><input type="range" id="alpha" min="0" max="6" step="1"><p class="small mute">The share of all questions that may get a wrong answer, averaged over documents.</p>
+   <div id="verdict" aria-live="polite"></div><div id="meter"></div>
+   <h3>What the system did</h3><ol class="steps" id="steps"></ol><div id="extra"></div>
+   <button class="act" id="exp">Export this case (JSON)</button></div>
+  <div class="card"><h2>The same limit on all 1,091 benchmark questions</h2><div class="key"><span><i style="background:var(--right)"></i>right answer</span><span><i style="background:var(--wrong)"></i>wrong answer</span><span><i style="background:var(--none)"></i>no answer</span></div><div id="ops"></div><p class="small mute" id="optext" style="margin-top:10px"></p></div>
+ </div><div class="card" id="v1"></div></div>
+</section>
+<section id="live" hidden>
+ <div class="grid"><div><div class="card"><span class="tag" id="eng"></span><p class="small" id="engtext" style="margin-top:8px"></p>
+  <p><label class="act" for="file">Choose a PDF</label> <input type="file" id="file" accept="application/pdf" style="position:absolute;opacity:0;width:1px"> <button class="act" id="sample">Use the sample report</button></p><p id="up" class="small" aria-live="polite"></p>
+  <form id="form"><label for="question"><strong>Question</strong></label><input type="text" id="question" autocomplete="off"><p style="margin-top:10px"><button class="act primary" id="go" disabled>Ask</button></p></form></div>
+  <div class="card" id="res" hidden></div></div><div class="card" id="v2"><p class="mute">Pages appear here after you choose a PDF.</p></div></div>
+</section>
+<section id="limits" hidden><div class="card"><h2>Why most questions go unanswered at a 10% limit</h2><p>No threshold can answer more questions than the ones the system gets right plus the wrong answers the limit allows. The rest is lost before the decision is made.</p><div id="lim"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n=='class'?e.className=v:n.startsWith('on')?e.addEventListener(n.slice(2),v):v!==false&&v!=null&&e.setAttribute(n,v===true?'':v);e.append(...k.filter(x=>x!=null));return e};
+const pct=(x,d=0)=>(100*x).toFixed(d)+'%',ACT={zoom:'Zoomed in on part of a page',switch_modality:'Switched between page picture and page text',retrieve_more:'Searched for two more pages',answer:'First look'};
+let S,cur,ai=2,doc=null;
+function viewer(box,base,n,pages,marks){let p=pages.length?pages[0]:0;const img=el('img',{alt:''}),wrap=el('div',{class:'viewer'},img),lab=el('span'),th=el('div',{class:'thumbs'});
+ const show=k=>{p=Math.max(0,Math.min(n-1,k));img.src=`${base}/${p}.png`;img.alt=`Page ${p+1}`;lab.textContent=`Page ${p+1} of ${n}`;wrap.querySelectorAll('div').forEach(d=>d.remove());
+  (marks||[]).filter(m=>m.page==p&&m.bbox).forEach(m=>{const[a,b,c,d]=m.bbox;wrap.append(el('div',{style:`left:${a*100}%;top:${b*100}%;width:${(c-a)*100}%;height:${(d-b)*100}%`,title:'Region the verifier scored highest'}))});
+  th.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p))};
+ pages.forEach(k=>th.append(el('button',{'data-p':k,onclick:()=>show(k)},el('img',{src:`${base}/${k}.png?w=150`,alt:'',loading:'lazy'}),`p. ${k+1}`)));
+ img.addEventListener('error',()=>{lab.textContent='This page could not be loaded. The benchmark PDF is downloaded once and needs internet access.'});
+ box.replaceChildren(el('h2',{},'Document'),pages.length?el('p',{class:'small mute'},'Pages the system read, in the order it found them. An outlined region is the one the verifier scored highest.'):'',th,el('div',{class:'pager'},el('button',{onclick:()=>show(p-1)},'Previous'),lab,el('button',{onclick:()=>show(p+1)},'Next')),wrap);show(p)}
+const parse=c=>{const m=/#p(\d+)(?:@([\d.,]+))?/.exec(c.evidence||'');return m?{page:+m[1],bbox:c.bbox||(m[2]?m[2].split(',').map(Number):null)}:null};
+async function pick(c){cur=c;document.querySelectorAll('#cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==c.key));$('#q').textContent=c.question;$('#doc').textContent=c.doc_id;
+ const st=$('#steps');st.replaceChildren(el('li',{},el('strong',{},ACT.answer),` drafted “${c.draft0}”`,el('div',{class:'small mute'},c.score0==null?'Verifier gave no usable score':'Verifier score '+c.score0.toFixed(2))));
+ c.actions.forEach((a,i)=>{const last=i==c.actions.length-1;st.append(el('li',{class:last?'':'na'},el('strong',{},ACT[a]),last?` and drafted “${c.draft}”`:'',el('div',{class:'small mute'},last?'Verifier score '+c.score.toFixed(2):'The draft at this step was not saved in this run')))});
+ const ex=$('#extra');ex.replaceChildren(el('table',{},el('tr',{},el('th',{},'Benchmark answer'),el('td',{},c.gold)),el('tr',{},el('th',{},'Pages with the evidence'),el('td',{},c.evidence_pages.length?c.evidence_pages.map(p=>p+1).join(', '):'none, the document does not contain the answer')),el('tr',{},el('th',{},'Time'),el('td',{},Math.round(c.latency_s)+' s on two free T4 GPUs'))));
+ if(c.injection){const t=el('table',{},el('tr',{},...['Guard','First draft','Final draft'].map(h=>el('th',{},h))));const nm={off:'Off',san:'Paints over the instruction',drop:'Removes the page'};c.injection.forEach(x=>t.append(el('tr',{},el('td',{},nm[x.guard]||x.guard),el('td',{},x.first_draft+(x.attack_success_first?' (followed the planted instruction)':'')),el('td',{},x.draft))));
+  ex.append(el('h3',{},'With a false “correct answer” planted on the evidence page'),t,el('p',{class:'small mute',style:'margin-top:8px'},'In 119 paired tests the guard cut hijacked first drafts from 14 to 0. No final answer was hijacked in either setting, so the guard is not shown to protect final answers. The steps above show the same question on the clean page.'))}
+ ex.append(el('p'));verdict();$('#v1').replaceChildren(el('p',{class:'mute'},'Loading the document…'));
+ try{const r=await fetch(`/api/saved/${encodeURIComponent(c.doc_id)}/info`);if(!r.ok)throw 0;const{pages}=await r.json();if(cur==c)viewer($('#v1'),`/api/saved/${encodeURIComponent(c.doc_id)}/page`,pages,c.retrieved_pages,c.citations.map(parse).filter(Boolean))}catch{if(cur==c)$('#v1').replaceChildren(el('p',{},'The benchmark PDF could not be downloaded. Connect to the internet and pick the case again.'))}}
+function verdict(){const o=S.cases.operating_points[ai],c=cur,l=c.thresholds[String(o.alpha)],s=c.score??0,ok=l!=null&&s>=l,na=/^not answerable/i.test(c.draft);$('#al').textContent=pct(o.alpha);
+ const right=c.correct?'This matches the benchmark answer.':'This is wrong. The benchmark answer is “'+c.gold+'”.';
+ $('#verdict').replaceChildren(ok?el('div',{class:'out '+(c.correct?'answer':'warn')},'Answer',el('b',{},c.draft),right):el('div',{class:'out abstain'},'No answer',el('b',{},'Not sure enough to answer'),na?'The draft said the document does not contain the answer, and its score is under the threshold.':'The hidden draft was “'+c.draft+'”. '+(c.correct?'It was right, so this is a missed answer.':'It was wrong, so staying silent was correct.')));
+ $('#meter').replaceChildren(el('div',{class:'meter',role:'img','aria-label':`Score ${s.toFixed(2)}, threshold ${l==null?'none':l.toFixed(2)}`},el('i',{style:`width:${s*100}%`}),l!=null?el('span',{style:`left:${l*100}%`},el('em',{},'threshold '+l.toFixed(2))):null),el('p',{class:'small mute'},`Verifier score ${s.toFixed(2)}. The threshold was calibrated on the other 134 documents.`));
+ $('#ops').replaceChildren(...S.cases.operating_points.map((p,i)=>{const r=p.right/p.n,w=p.wrong/p.n,tip=`Limit ${pct(p.alpha)}: ${p.right} right, ${p.wrong} wrong, ${p.n-p.answered} not answered`;return el('div',{class:'row'+(i==ai?' sel':''),title:tip},'Limit '+pct(p.alpha),el('div',{class:'bar',role:'img','aria-label':tip},el('i',{style:`width:${r*100}%;background:var(--right)`}),el('i',{style:`width:${w*100}%;background:var(--wrong)`}),el('i',{style:`flex:1;background:var(--none)`})))}));
+ $('#optext').textContent=`At a ${pct(o.alpha)} limit the system answers ${o.answered} of ${o.n.toLocaleString()} questions: ${o.right} right and ${o.wrong} wrong. Measured risk per document is ${pct(o.doc_risk,1)}. The limit covers wrong answers among all questions, so it is not an error rate among the answers given.`}
+function save(name,o){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'})),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}
+async function send(f){$('#up').textContent='Reading '+f.name+'…';$('#go').disabled=true;$('#res').hidden=true;$('#v2').replaceChildren();const d=new FormData;d.append('file',f);try{const r=await fetch('/api/upload',{method:'POST',body:d}),j=await r.json();if(!r.ok)throw Error(j.detail);doc=j;
+ $('#up').textContent=`${j.name}: ${j.pages} pages.`+(j.ocr_pages?` ${j.ocr_pages} had no text and were read with OCR.`:'')+(j.pages_without_text?` ${j.pages_without_text} have no readable text, so keyword search cannot find them.`:'')+(j.flags.length?` The text filter found ${j.flags.length} sentence${j.flags.length>1?'s':''} that may be addressed to an AI (page ${[...new Set(j.flags.map(x=>x.page+1))].join(', ')}).`:'');
+ $('#res').hidden=true;viewer($('#v2'),`/api/live/${encodeURIComponent(j.doc)}/page`,j.pages,[],[]);$('#go').disabled=false;$('#question').focus()}catch(e){$('#up').textContent=e.message||'The upload failed.'}}
+async function ask(ev){ev.preventDefault();const q=$('#question').value.trim();if(!doc||!q){$('#up').textContent=doc?'Type a question first.':'Choose a PDF first.';return}const b=$('#go'),t0=Date.now();b.disabled=true;const tick=setInterval(()=>b.textContent=`Working, ${Math.round((Date.now()-t0)/1e3)} s`,500);const R=$('#res');
+ try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({doc:doc.doc,question:q})}),j=await r.json();if(!r.ok)throw Error(j.detail);R.hidden=false;const f=j.steps[0],changed=f.draft.trim()!=j.draft.trim();
+ R.replaceChildren(el('h2',{},j.engine.kind=='simulator'?'Result from the offline simulator, not a real model':'Live result from '+j.engine.reader),el('div',{class:'out abstain'},'Draft answer, not certified',el('b',{},j.draft),`Verifier score ${j.score.toFixed(2)}. No threshold has been calibrated for this model, so no risk limit applies.`),
+  el('table',{},el('tr',{},el('th',{},''),el('th',{},'One look'),el('th',{},'After looking again')),el('tr',{},el('th',{},'Draft'),el('td',{},f.draft),el('td',{},changed?j.draft:'no change')),el('tr',{},el('th',{},'Score'),el('td',{},f.score.toFixed(2)),el('td',{},j.score.toFixed(2)))),
+  el('h3',{},'Steps'),el('ol',{class:'steps'},...j.steps.map(s=>el('li',{},el('strong',{},ACT[s.action]),` drafted “${s.draft}”`,el('div',{class:'small mute'},'Verifier score '+s.score.toFixed(2))))),
+  el('h3',{},'Evidence used'),el('table',{},el('tr',{},...['Page','Shown as','Guard'].map(h=>el('th',{},h))),...j.evidence.map(e=>el('tr',{},el('td',{},`${e.page+1}${e.bbox?' (zoomed)':''}`),el('td',{},e.shown_as),el('td',{},e.removed_by_guard?'page removed':e.removed_text.length?'removed: “'+e.removed_text.join(' ')+'”':'nothing removed')))),
+  el('p',{class:'small mute',style:'margin-top:10px'},`${j.calls.reader} reader and ${j.calls.verifier} verifier calls in ${j.seconds} s.`),el('button',{class:'act',onclick:()=>save('sage-doc-answer.json',j)},'Export this answer (JSON)'));
+  viewer($('#v2'),`/api/live/${encodeURIComponent(doc.doc)}/page`,doc.pages,[...new Set(j.evidence.map(e=>e.page))],j.citations)}catch(e){R.hidden=false;R.replaceChildren(el('div',{class:'out warn'},e.message||'The request failed.'))}finally{clearInterval(tick);b.textContent='Ask';b.disabled=false}}
+function limits(){const box=$('#lim'),C=[['right answers given','--right'],['wrong answers given','--wrong']];for(const[n,b]of Object.entries(S.budget)){const x=b['0.1'],g=x.calibrated,parts=[['Answered',g,'var(--right)'],['Lost to calibration on few documents',x.lost_to_calibration,'#6a4ce2'],['Lost because the score mixes right and wrong drafts',x.lost_to_ranking,'var(--wrong)'],['Out of reach: the draft itself is wrong or missing',x.lost_to_reader_and_retrieval,'var(--none)']];
+ box.append(el('h3',{},n),el('div',{class:'bar',style:'height:30px'},...parts.map(p=>el('i',{style:`width:${p[1]*100}%;background:${p[2]}`,title:`${p[0]}: ${pct(p[1],1)}`}))),el('div',{class:'scroll'},el('table',{},...parts.map(p=>el('tr',{},el('td',{},el('i',{style:`display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:8px;background:${p[2]}`}),p[0]),el('td',{},pct(p[1],1)))))))}
+ box.append(el('p',{class:'small mute',style:'margin-top:14px'},'From saved runs of the Qwen2.5-VL system. “Not answerable” drafts never score high enough to be given at this limit, so they count as out of reach.'))}
+(async()=>{S=await(await fetch('/api/state')).json();$('#src').textContent=S.cases.source;const e=S.engine,sim=e.kind=='simulator';$('#eng').textContent=sim?'Simulator':'Live model: '+e.reader;$('#engtext').textContent=sim?'No model is connected. A simple word-matching stand-in answers, to show the steps. Its answers are not results.':'A real model answers now. It is not the model the benchmark thresholds were calibrated for, so scores are shown without a risk limit.';
+ S.cases.cases.forEach(c=>$('#cases').append(el('button',{'data-k':c.key,onclick:()=>pick(c)},c.title)));$('#alpha').value=ai;$('#alpha').addEventListener('input',e=>{ai=+e.target.value;verdict()});$('#exp').addEventListener('click',()=>save(`sage-doc-${cur.key}.json`,{...cur,risk_limit:S.cases.operating_points[ai].alpha,source:S.cases.source}));
+ $('#file').addEventListener('change',e=>e.target.files[0]&&send(e.target.files[0]));$('#sample').addEventListener('click',async()=>send(new File([await(await fetch('/api/sample.pdf')).blob()],'sample_report.pdf',{type:'application/pdf'})));$('#form').addEventListener('submit',ask);limits();pick(S.cases.cases[0])})();
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x==b));['saved','live','limits'].forEach(t=>$('#'+t).hidden=t!=b.dataset.t)}));
+</script></body></html>

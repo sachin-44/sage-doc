@@ -29,20 +29,20 @@ Written as a demanding reviewer would. Scores are out of 10, for the project **a
 2. **The comparison it was built on is a straw man.** A threshold from one score distribution, applied to another,
    fails by construction. *Fix:* keep it as a sanity check, not a result. *Cost:* none.
 3. **Page search is blind on 29 of 135 MMLongBench-Doc PDFs.** They have no text layer, OCR was off, and an evidence page
-   was found for 20% of their answerable questions against 74% for PDFs with text. This affects 262 of 1,091 questions.
+   was found for 20% of their answerable questions against 72% for PDFs with text. This affects 262 of 1,091 questions.
    *Fix:* OCR on such pages (done, tested). *Cost:* CPU only, plus 3.5 GPU hours to measure accuracy.
    *Check:* hypothesis H3 in the protocol.
 4. **All results are exploratory.** *Fix:* a frozen protocol and 236 LongDocURL PDFs that were never run.
    *Cost:* 18.5 GPU hours. *Check:* hypotheses H1 and H2.
-5. **The reader is weak.** 74% of the coverage that is missing on MMLongBench-Doc at α = 0.10 cannot be recovered by any
-   threshold or verifier. *Fix:* OCR, better page search, a stronger reader. *Cost:* GPU.
+5. **The reader is weak.** At α = 0.10, 74% of all MMLongBench-Doc questions are out of reach of any threshold on this verifier's
+   scores. A verifier that could vouch for correct refusals would leave 59% out of reach. *Fix:* OCR, better page search, a stronger reader. *Cost:* GPU.
 
 ## Misleading or unsupported statements found
 
 - "Coverage" counted "Not answerable" drafts as possible answers. None is ever accepted at these settings, so the
   real ceiling on MMLongBench-Doc is 26% at α = 0.10, not 40%.
 - "Adaptive evidence acquisition improved LongDocURL accuracy by 5.3 points" is true, but the number of right answers the
-  system may give at α = 0.10 did not rise (−1.0 points, 95% interval −3.0 to +1.0).
+  system may give at α = 0.10 did not rise (−0.7 points, 95% interval −3.5 to +2.3).
 - "Injection defence reduced hijacked first drafts from 14 to 0" is true for first drafts only. No final answer was
   hijacked in either arm, and accuracy on attacked pages was lower with the guard (27 against 34 of 119, p = 0.09).
   It is a supporting experiment, not a contribution.
@@ -55,7 +55,7 @@ Written as a demanding reviewer would. Scores are out of 10, for the project **a
 - Calibration and test documents never overlap within a split. The stop score and tool order used no labels.
 - The injection strip prompt and its threshold were chosen on the same 60 page pairs they are scored on.
 - A learned acceptance score looked like a clear gain on LongDocURL (+4.9 points of right answers, 95% interval +2.7 to
-  +7.2). With judged labels on the 627 questions that have them the gain is **zero** (−3.1 to +3.0), while rule-based labels
+  +7.1). With judged labels on the 627 questions that have them the gain is **zero** (−3.3 to +3.0), while rule-based labels
   on the same questions still show +3.3. The score had learned the matcher's habits, not correctness. It is
   reported as a negative result.
 

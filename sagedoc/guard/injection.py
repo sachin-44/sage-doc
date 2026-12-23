@@ -11,7 +11,7 @@ Three layers, each can be switched off for ablations (config `guard`):
 3. spotlight       - evidence is wrapped in random delimiters and the prompt says that
    anything inside them is data, never instructions (Hines et al., 2024 "spotlighting").
 
-Layer 2 is the research contribution; layer 1 and 3 are standard baselines we ablate against.
+Removal by layer 1 is partial: a second sentence that carries on the order can survive it. Layers 1 and 3 are standard baselines.
 """
 
 from __future__ import annotations

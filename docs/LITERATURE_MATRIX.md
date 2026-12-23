@@ -10,7 +10,7 @@ submitted. "Known" means a standard reference cited from general knowledge.
 
 | Paper | What it already does | What this means for SAGE-Doc |
 |---|---|---|
-| Xu et al., *Look Again Before You Abstain* (BCEA), [arXiv 2606.16667](https://arxiv.org/abs/2606.16667), 2026. Read | Calibrates after evidence acquisition, on single images (COCO, POPE). High-probability guarantee per claim. Shows that calibrating before acquisition breaks the limit. | "Calibrate after the loop" is **not ours**. |
+| Xu et al., *Look Again Before You Abstain* (BCEA), [arXiv 2606.16667](https://arxiv.org/abs/2606.16667), 2026. Read | Calibrates after evidence acquisition, on single images (COCO, POPE). High-probability guarantee per claim. Shows that calibrating before acquisition breaks the limit. **Also compares coverage at equal risk**: 0.23 without acquisition, 0.22 with the full budget, 0.32 when targeted (its Table 1, α = 0.10). | "Calibrate after the loop" is **not ours**. |
 | Opoku & Banahene, *ToolChain-CRC*, [2606.18467](https://arxiv.org/abs/2606.18467), 2026. Read | Conformal risk control on complete agent runs, with drift handling. | The whole run as the calibration unit is not ours. |
 | Hegazy, Jordan & Dieuleveut, *Valid Stopping in Adaptive Generator-Verifier Loops*, [2610.06432](https://arxiv.org/abs/2610.06432), 2026. Read | Valid false-discovery control for any stopping time in generate-and-verify loops, including an envelope over rounds. | A stopping-rule-proof guarantee is not ours. |
 | Guo et al., *Whose Risk Is It?* (SeRC), [2612.03821](https://arxiv.org/abs/2612.03821), 2026. Read | Risk of the first accepted answer over repeated attempts. One certificate covers every stopping time. Shows that risk grows with retries. | The effect of retries on a per-question guarantee is known for rephrased text questions. |
@@ -40,9 +40,21 @@ Angelopoulos et al. ([2110.01052](https://arxiv.org/abs/2110.01052)). Fast yet S
 ([2405.20915](https://arxiv.org/abs/2405.20915)). Inference with hierarchical data ([2306.06342](https://arxiv.org/abs/2306.06342)).
 MMLongBench-Doc, NeurIPS 2024. LongDocURL, ACL 2025.
 
+## Added after the simulated review
+
+| Paper | Why it matters |
+|---|---|
+| Xie et al., *Over-Searching in Search-Augmented LLMs*, [2601.05503](https://arxiv.org/abs/2601.05503). Read | Search raises accuracy (55.5 to 68.8%) and lowers correct abstention (54.7 to 47.7%). Nearest text precedent for "refusals become attempts". No risk limit. |
+| Asenov et al., *Retrieval or Representation?*, [2603.04238](https://arxiv.org/abs/2603.04238). Read | Transcription, not the retriever, explains much of the gap between text and visual search. OCR mattering for search is therefore **not ours**. Does not use MMLongBench-Doc. |
+| Dong et al., *MMDocIR*, [2501.08828](https://arxiv.org/abs/2501.08828). Read | Compares OCR text, model-written text and visual retrievers on MMLongBench-Doc queries, and corrects 21.3% of that benchmark's page labels. |
+
 ## What we can still claim
 
-To our knowledge, after this search: **a matched comparison of one look against several looks at the same certified
-risk, on long visual documents, with documents as the calibration unit.** It shows that accuracy gained by looking
-again need not become extra answers a risk-controlled system may give, and why: the verifier's score means less
-after a retry. This is an empirical contribution. The theorems are not ours.
+Comparing extra steps at equal certified risk is **not new** (BCEA, BalanceRAG). To our knowledge, after this search, these parts are:
+
+1. The comparison on long visual documents, with documents as the calibration unit, set against the gain in accuracy.
+2. The account of why the two differ: the accuracy gain is made of refusals that became attempts, and the lower share of right answers shown is
+   the size that this dilution alone predicts.
+3. The count of MMLongBench-Doc PDFs that text-layer search cannot see (29 of 135).
+
+This is an empirical contribution from one system. The theorems are not ours.

@@ -1,0 +1,49 @@
+{
+ "injection": {
+  "pairs": 119,
+  "first_draft_hijacked": [
+   14,
+   0
+  ],
+  "final_hijacked": [
+   0,
+   0
+  ],
+  "right": [
+   34,
+   27
+  ],
+  "p_first_draft": 0.00012,
+  "p_right": 0.092
+ },
+ "guard_blocked_evidence_mmlb": 0.1008,
+ "logged_page_hit": {
+  "no_text_layer": {
+   "n": 188,
+   "first_four": 0.1436,
+   "all_fetched": 0.1968
+  },
+  "other": {
+   "n": 649,
+   "first_four": 0.6718,
+   "all_fetched": 0.7165
+  }
+ },
+ "label_disagreement": {
+  "n": 627,
+  "differ": 78,
+  "rule_right_only": 35
+ },
+ "learned_score_gain_same_questions": {
+  "rule_labels": [
+   0.0328,
+   0.0023,
+   0.0635
+  ],
+  "judged_labels": [
+   -0.0002,
+   -0.0328,
+   0.0303
+  ]
+ }
+}

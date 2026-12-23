@@ -45,7 +45,7 @@ def push_file(tok: str, local: Path, remote: str) -> None:
     requests.put(url, headers=_h(tok), json=body, timeout=120).raise_for_status()
 
 
-def sync_once(out_dir: Path, run_name: str, tok: str, names=("results.jsonl", "errors.jsonl")) -> int:
+def sync_once(out_dir: Path, run_name: str, tok: str, names=("results.jsonl", "errors.jsonl", "run_info.json")) -> int:
     n = 0
     for name in names:
         p = out_dir / name
@@ -64,12 +64,14 @@ class Syncer:
         self._stop = threading.Event()
         self._t = None
 
-    def _push(self) -> None:
+    def _push(self) -> bool:
         try:
             n = sync_once(self.out, self.name, self.tok)
             print(f"[sync] pushed {n} file(s) to {REPO}@{BRANCH}/results/{self.name}", flush=True)
+            return True
         except Exception as e:  # noqa: BLE001 - never kill the run over a failed upload
             print(f"[sync] failed (check the token has Contents: Read and write on {REPO}): {e!r}"[:300], flush=True)
+            return False
 
     def start(self) -> "Syncer":
         if not self.tok:

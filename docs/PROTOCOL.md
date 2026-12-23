@@ -65,4 +65,24 @@ At the logged average of 47 to 52 seconds per question: about 3.5 GPU hours for 
 
 ## Changes after the freeze
 
-None.
+All made on 23 December 2026, before any confirmatory run, after a simulated review of the paper draft
+(`SIMULATED_REVIEW.md`). The frozen script `scripts/confirmatory_analysis.py` is unchanged. The additions are in
+`scripts/confirmatory_amendment.py`, which must be run on the same records.
+
+1. **H2 is weak and no longer carries the title.** Yield can only take up part of an accuracy gain, so H2 is likely to hold
+   whenever accuracy rises. It is still run and reported as written.
+2. **H2b (the title rests on this).** Looking again lowers the share of right drafts that the calibrated rule may show. Test: change in
+   (yield / accuracy) at risk 0.10, upper end of the 95% interval below 0. This says that yield did not keep pace with accuracy.
+3. **H4, a candidate fix.** An answer that replaced a different, non-refusal answer keeps the lower of its first and last scores.
+   Test: yield of this rule minus yield of the last look at risk 0.10, lower end of the 95% interval above 0. The rule was picked
+   after trying four on the old logs, so its old numbers do not count as evidence.
+4. **H5, where the accuracy gain comes from.** Among questions answered at both looks, the change in right answers, as a share of all
+   questions, stays within ±2 points (95% interval inside −0.02 to +0.02).
+5. **Order.** H1 first, then H2, as frozen. If H1 fails, the claim about late high scores is withdrawn and the title still rests on H2b.
+   H2b, H4 and H5 are secondary, with a Holm correction over the three, and reported whatever they show.
+6. **Intervals.** The amendment recomputes thresholds inside every document resample (2,000 resamples, 20 splits each). The
+   frozen script fixes them first, which makes its intervals too narrow. Both are reported; H2b, H4 and H5 use the wider ones.
+7. **Failed questions.** The frozen script skips questions with no record. The amendment counts them as wrong and never shown in both
+   arms, as this protocol always said, using the list in `protocol/longdocurl_unseen_questions.csv`.
+8. **Versions.** Each session now stores the code commit, package versions and model revisions in `run_info.json`. The December
+   runs did not, so H3 compares runs whose library versions may differ. If GPU time allows, the 29 PDFs are also rerun without OCR.

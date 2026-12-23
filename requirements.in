@@ -1,0 +1,8 @@
+-r requirements.txt
+fastapi
+uvicorn
+python-multipart
+openai
+httpx
+matplotlib
+ruff

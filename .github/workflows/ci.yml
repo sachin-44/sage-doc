@@ -7,7 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install -r requirements.txt ruff fastapi httpx python-multipart
+      - run: pip install -r requirements.lock
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: ruff check sagedoc scripts tests --select E9,F63,F7,F82
       - run: pytest -q
       # Eval gate: the build fails if the conformal guarantee or the injection defence regresses.
