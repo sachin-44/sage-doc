@@ -58,6 +58,8 @@ def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", ma
         return _CACHE[key]
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+    if "Qwen2.5-VL" not in name:  # newer Qwen-VL families (e.g. Qwen3-VL) load through the generic class
+        from transformers import AutoModelForImageTextToText as Qwen2_5_VLForConditionalGeneration  # noqa: N813
 
     _patch_sdpa_for_old_gpus()
 
@@ -71,7 +73,10 @@ def _load(name: str, four_bit: bool = False, device_map: str | dict = "auto", ma
         kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                        bnb_4bit_compute_dtype=torch.float16)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(name, **kw).eval()
-    proc = AutoProcessor.from_pretrained(name, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    try:
+        proc = AutoProcessor.from_pretrained(name, min_pixels=256 * 28 * 28, max_pixels=max_pixels)
+    except TypeError:  # processors that take no pixel limits
+        proc = AutoProcessor.from_pretrained(name)
     devices = sorted({str(p.device) for p in model.parameters()})
     print(f"loaded {name} (4-bit={four_bit}) on", devices, flush=True)
     if any(d in ("cpu", "meta", "disk") for d in devices):  # offloaded weights make generation ~100x slower
