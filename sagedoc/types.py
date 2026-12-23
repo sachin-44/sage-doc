@@ -40,6 +40,7 @@ class Page:
     pdf_path: Optional[str] = None  # lets us pull text from a zoomed region later
     width_pt: float = 0.0  # page size in PDF points
     height_pt: float = 0.0
+    ocr: bool = False  # text came from OCR, so the PDF has no text layer to read regions from
 
     @property
     def uid(self) -> str:

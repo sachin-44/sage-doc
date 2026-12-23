@@ -1,19 +1,24 @@
 """Stage 1: turn PDFs into Page objects (an image + text for every page).
 
 We use pypdfium2 (Apache/BSD licence, no system packages needed) to render
-pages and to read the PDF text layer. Scanned PDFs have no text layer, so
-for those set `ingest.ocr: tesseract` (needs the tesseract binary).
+pages and to read the PDF text layer. Scanned or image-only pages have no text layer, so text
+search cannot find them: 29 of the 135 MMLongBench-Doc PDFs are like that. `ingest.ocr: auto`
+runs tesseract on exactly those pages (needs the tesseract binary); `pdf_text` never does.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import pypdfium2 as pdfium
 from PIL import Image
 
 from sagedoc.types import BBox, Page
+
+MIN_TEXT_CHARS = 50  # fewer characters than this in the text layer counts as "no text"
+OCR_DPI = 200
 
 
 def _doc_id(path: Path) -> str:
@@ -26,7 +31,21 @@ def ocr_image(img: Image.Image) -> str:
         import pytesseract
     except ImportError as e:  # pragma: no cover - optional
         raise ImportError("pip install pytesseract (and install the tesseract binary)") from e
+    os.environ.setdefault("OMP_THREAD_LIMIT", "1")  # tesseract's own threads slow it down on small machines
     return pytesseract.image_to_string(img)
+
+
+def _ocr_page(pg, cache: Path | None) -> str:
+    """OCR one page at 200 dpi (at most 2400 px on the long side), cached as a text file."""
+    if cache and cache.exists():
+        return cache.read_text(encoding="utf-8")
+    w, h = pg.get_size()
+    text = ocr_image(pg.render(scale=min(OCR_DPI / 72, 2400 / max(w, h))).to_pil().convert("L"))
+    if cache:
+        tmp = cache.with_suffix(".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(cache)
+    return text
 
 
 def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir: str | None = None,
@@ -61,8 +80,12 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
                     tmp = img_path.with_suffix(".tmp.png")
                     img.save(tmp)
                     tmp.replace(img_path)
-        if ocr == "pdf_text":
+        used_ocr = ocr == "tesseract"
+        if ocr in ("pdf_text", "auto"):
             text = pg.get_textpage().get_text_range()
+            if ocr == "auto" and len(text.strip()) < MIN_TEXT_CHARS:
+                text = f"{text.strip()} {_ocr_page(pg, out_dir / f'p{i:04d}.ocr.txt' if out_dir else None)}"
+                used_ocr = True
         elif ocr == "tesseract":
             img = img or pg.render(scale=dpi / 72).to_pil().convert("RGB")
             text = ocr_image(img)
@@ -71,14 +94,14 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
         pages.append(
             Page(doc_id=doc_id, page_no=i, text=text.strip(), image=img,
                  image_path=str(img_path) if img_path else None,
-                 pdf_path=str(path), width_pt=w, height_pt=h)
+                 pdf_path=str(path), width_pt=w, height_pt=h, ocr=used_ocr)
         )
     return pages
 
 
 def region_text(page: Page, bbox: BBox) -> str:
     """Text inside a page region. Uses the PDF text layer if we have it, else OCR on the crop."""
-    if page.pdf_path:
+    if page.pdf_path and not page.ocr:
         pdf = pdfium.PdfDocument(page.pdf_path)
         pg = pdf[page.page_no]
         x0, y0, x1, y1 = bbox
@@ -87,6 +110,11 @@ def region_text(page: Page, bbox: BBox) -> str:
         top, bottom = (1 - y0) * page.height_pt, (1 - y1) * page.height_pt
         return pg.get_textpage().get_text_bounded(left=left, bottom=bottom, right=right, top=top).strip()
     try:
+        if page.pdf_path:  # OCR from a fresh render, the stored page image may be too small to read
+            pg = pdfium.PdfDocument(page.pdf_path)[page.page_no]
+            img = pg.render(scale=OCR_DPI / 72).to_pil().convert("L")
+            return ocr_image(img.crop((int(bbox[0] * img.width), int(bbox[1] * img.height),
+                                       int(bbox[2] * img.width), int(bbox[3] * img.height)))).strip()
         return ocr_image(crop(page, bbox, scale=2.0))
     except Exception:  # no tesseract installed: fall back to the page's own text layer (e.g. SAGE-Inject pages)
         return page.text

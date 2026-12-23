@@ -74,6 +74,9 @@ def run_items(sd: SageDoc, items: Iterable[QAItem], out_path: str | Path | None 
             "draft0": first.draft, "score0": first.score, "correct0": int(is_correct(first.draft, it.answer)),
             "n_steps": sum(not s.detail.startswith("final score") for s in res.steps[1:]),
             "actions": [s.action.value for s in res.steps[1:] if not s.detail.startswith("final score")],
+            # every look, so stopping rules and look-specific thresholds can be studied without a rerun
+            "looks": [{"action": s.action.value, "draft": s.draft, "score": s.score} for s in res.steps
+                      if not s.detail.startswith("final score")],
             "final_score_detail": next((s.detail for s in res.steps if s.detail.startswith("final score")), None),
             "answer_format": (it.meta or {}).get("answer_format"),
             "evidence_sources": (it.meta or {}).get("evidence_sources"),
