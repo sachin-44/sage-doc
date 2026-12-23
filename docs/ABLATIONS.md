@@ -12,7 +12,7 @@ All numbers come from the logs and are exploratory. Yield is the share of all qu
 | Replaced answers keep the lower of two scores, yield | +0.1 [−0.6, +1.2] | +2.4 [+0.3, +5.5]; judged +1.9 [−0.5, +6.4] | none | candidate, picked on these logs, to be tested (H4) |
 | Stop at the calibrated threshold | saves 0.02 looks | see `coverage_study.json` | none | optional |
 | Question-weighted instead of document-weighted guarantee, coverage | 15.0% instead of 17.9% | 9.6% instead of 22.5% | coverage | when the question count matters |
-| OCR on pages without text, effect on page search | see `page_search.json` | not measured | about 5 CPU minutes for 1,744 pages | yes |
+| OCR on pages without text, effect on page search | +55 points on 188 questions in 29 PDFs without text (11% to 66%); +13 over all; `page_search.json` | not measured | about 5 CPU minutes for 1,741 pages | yes |
 | Remove planted instructions, hijacked first drafts | 14 to 0 of 119 | not tested | removes evidence on 10% of clean questions | optional |
 
 Not available from the logs, because only the first and last look were stored: each tool's step, two looks instead of four, claim

@@ -13,7 +13,7 @@ at a 10% risk limit change by −0.7 points (−3.5 to +2.3). The logs show why.
 67 were right. Among the 719 questions answered at both looks, the number of right answers went from 349 to 348. The many wrong attempts use up the risk
 budget. With judged labels, which cover 627 questions, looking again does add yield at a 5% limit. On 1,091 MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
 less reliable, clearly so under rule-based labels and not conclusively under judged labels. Separately, 29 of the 135 MMLongBench-Doc PDFs have no text layer, so text search
-cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from 11% to 65%.</div>
+cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from 11% to 66%.</div>
 
 <h2>1. Introduction</h2>
 <p>Consider a question about a travel guide: how many days are recommended for the “top itineraries”? Our system first drafts “4”, which is right, with a
@@ -100,9 +100,9 @@ verifier would add 5.8 points and the rest needs better drafts. On LongDocURL th
 an evidence page retrieved.</p>
 <h3>5.5 PDFs that text search cannot see</h3>
 <figure><img src="fig/search.png" alt=""><figcaption><b>Figure 4.</b> Page search on MMLongBench-Doc, with bge-small in place of bge-m3 in all arms.</figcaption></figure>
-<p>1,744 of 6,522 MMLongBench-Doc pages have fewer than 50 characters in their text layer, and in 29 PDFs almost every page does. Our runs read the text layer only, so for those PDFs keyword and embedding search ranked empty strings. In the logged runs an evidence page was among the first four for 14.4% of their 188 answerable questions.</p>
-<p>We repeated the search on a CPU with bge-small in place of bge-m3, once as before and once with OCR on exactly those pages. An evidence page is now in the top four for 67.0% of all answerable questions against 54.2% without OCR, a gain of +12.8 [+7.9, +17.9] points, and for 65.4% against 11.2% in the affected PDFs. A small
-cross-encoder that reorders the top ten adds +5.0 [+2.8, +7.2]. This is page search only, scored with the benchmark&#8217;s own page labels, some of which are known to be wrong [24]. Whether answers improve is hypothesis H3 of the protocol. That OCR matters for text search is not new [23, 24]. What we add is the count for this benchmark: a pipeline that reads
+<p>1,741 of 6,522 MMLongBench-Doc pages have fewer than 50 characters in their text layer, and in 29 PDFs almost every page does. Our runs read the text layer only, so for those PDFs keyword and embedding search ranked empty strings. In the logged runs an evidence page was among the first four for 14.4% of their 188 answerable questions.</p>
+<p>We repeated the search on a CPU with bge-small in place of bge-m3, once as before and once with OCR on exactly those pages. An evidence page is now in the top four for 67.5% of all answerable questions against 54.5% without OCR, a gain of +13.0 [+8.3, +18.1] points, and for 66.5% against 11.2% in the affected PDFs. A small
+cross-encoder that reorders the top ten adds +4.1 [+1.9, +6.1]. This is page search only, scored with the benchmark&#8217;s own page labels, some of which are known to be wrong [24]. Whether answers improve is hypothesis H3 of the protocol. That OCR matters for text search is not new [23, 24]. What we add is the count for this benchmark: a pipeline that reads
 only the text layer is blind on a fifth of its PDFs, and a comparison with visual search on it should say whether the text arm used OCR.</p>
 <h3>5.6 Two things that did not work</h3>
 <p><b>A learned acceptance score.</b> A logistic model on ten observable features (both scores, agreement between drafts, refusals, answer shape), fitted on separate documents, raises LongDocURL yield by +4.9 [+2.7, +7.1] points under rule-based labels. Under judged labels, on the
