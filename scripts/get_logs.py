@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = "https://raw.githubusercontent.com/sachin-44/sage-doc/results/results"
-RUNS = [*(f"mmlongbench_s{i}" for i in range(4)), *(f"longdocurl_s{i}" for i in range(3)), "sage_inject_text"]
+RUNS = [*(f"mmlongbench_s{i}" for i in range(4)), *(f"longdocurl_s{i}" for i in range(3)), "sage_inject_text", "confirm_mmlb_ocr"]
 
 
 def labels(name):

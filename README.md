@@ -75,9 +75,10 @@ Or `docker compose up` for the demo in a container (`--profile api` adds the RES
 | Planted instructions, label checks | `python scripts/supporting_counts.py --logs logs` | CPU |
 | Simulation of the guarantees | `python scripts/sanity_simulation.py` | CPU |
 | Page search with OCR | `python scripts/download_data.py mmlongbench`, then `python scripts/page_search.py --root data/mmlongbench --logs logs --cache cache` | CPU, about 45 minutes, `requirements-full.txt` |
+| OCR and answers (H3) | `python scripts/confirmatory_analysis.py ocr logs/confirm_mmlb_ocr.jsonl logs/mmlongbench_judged_all.jsonl`, then `python scripts/ocr_breakdown.py` with the same two files | CPU |
 | Figures and paper | `python paper/figures.py && python paper/build_paper.py` | Chromium |
 | Benchmark runs | `notebooks/kaggle_run_benchmark.ipynb` | about 30 GPU hours |
-| Confirmatory runs | `notebooks/kaggle_confirmatory.ipynb`, then `scripts/confirmatory_analysis.py` and `scripts/confirmatory_amendment.py` | about 22 GPU hours |
+| Confirmatory runs | `notebooks/kaggle_confirmatory.ipynb`, then `scripts/confirmatory_analysis.py` and `scripts/confirmatory_amendment.py` | OCR job done; the unseen jobs need about 18.5 GPU hours |
 
 Logs of all benchmark runs are on the branch [`results`](https://github.com/sachin-44/sage-doc/tree/results). `python scripts/run_demo.py` runs the whole pipeline with
 simulated models. It tests the plumbing, and its numbers are not results.

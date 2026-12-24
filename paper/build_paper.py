@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 J = lambda n: json.loads((ROOT / "results" / n).read_text())  # noqa: E731
+H3, OB = J("confirmatory_ocr.json"), J("ocr_breakdown.json")
 M, C, S, Z = J("matched_looks.json"), J("coverage_study/coverage_study.json"), J("page_search.json"), J("sanity_simulation.json")
 Y, K = J("why_no_yield.json"), J("supporting_counts.json")
 MM, LD, LJ = M["MMLongBench-Doc"], M["LongDocURL"], M["LongDocURL, judged labels"]
@@ -24,6 +25,7 @@ rc = lambda k, a="0.1", w="document": k["recalibrated"][f"{w}|{a}"]  # noqa: E73
 sh = lambda k: rc(k)["share_of_right_real_answers_shown"]  # noqa: E731
 ce = lambda k, a="0.1": k["certified"][a]  # noqa: E731
 inj, lp = K["injection"], K["logged_page_hit"]["no_text_layer"]
+h3 = [H3["H3"][k] for k in ("point", "lo", "hi")]
 lg = K["learned_score_gain_same_questions"]
 
 
@@ -74,7 +76,7 @@ refs = [
 T2 = YL["transitions"]
 body = f"""
 <h1>Accuracy Is Not Yield: What Looking Again Buys One Risk-Controlled Document Question-Answering System</h1>
-<p class="by">Sachin<br>Working draft, 23 December 2026. All results are exploratory; the confirmatory run is specified but not yet done.</p>
+<p class="by">Sachin<br>Working draft, 24 December 2026. Results are exploratory except H3 (Section 5.5). The run on unseen documents is specified but not yet done.</p>
 <div class="abs"><b>Abstract.</b> Document question-answering agents often look at the evidence again before they answer: they zoom, switch
 from page image to page text, or fetch more pages. This is usually judged by accuracy. A system that must keep its wrong answers under a limit
 should also be judged by how many right answers it may still show. We compare one look with up to four looks on the same questions,
@@ -84,7 +86,7 @@ at a 10% risk limit change by {pt(rc(YL)['yield_gain'][0])} points ({pt(rc(YL)['
 {T2['refusal_to_answer']['right_after']} were right. Among the {T2['answer_to_answer']['n']} questions answered at both looks, the number of right answers went from {T2['answer_to_answer']['right_before']} to {T2['answer_to_answer']['right_after']}. The many wrong attempts use up the risk
 budget. With judged labels, which cover {LJ['questions']} questions, looking again does add yield at a 5% limit. On {MM['questions']:,} MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
 less reliable, clearly so under rule-based labels and not conclusively under judged labels. Separately, 29 of the 135 MMLongBench-Doc PDFs have no text layer, so text search
-cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from {pc(hy['hit@4 blind'][0],0)} to {pc(ho['hit@4 blind'][0],0)}.</div>
+cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from {pc(hy['hit@4 blind'][0],0)} to {pc(ho['hit@4 blind'][0],0)}. A pre-specified GPU run with OCR on these PDFs did not show higher accuracy ({ci(h3)} points): the system answered more answerable questions correctly but refused fewer unanswerable ones.</div>
 
 <h2>1. Introduction</h2>
 <p>Consider a question about a travel guide: how many days are recommended for the “top itineraries”? Our system first drafts “4”, which is right, with a
@@ -140,7 +142,7 @@ extracts a short answer that is matched by rule. LongDocURL uses rule matching o
 <p><b>Statistics.</b> Thresholds are calibrated on a random half of the documents and applied to the other half. Points average 400 splits. For intervals we resample whole documents {Y['boots']:,} times and recompute the thresholds
 inside each resample over 20 splits, so the uncertainty of calibration is included. The splits are not treated as independent experiments. The guarantee weights documents equally, while accuracy and yield weight questions equally, so we also repeat the main comparison with risk matched per question.
 “Right real answers” leaves out correct “Not answerable” drafts, which this verifier never scores high enough to show.</p>
-<p><b>Status.</b> These logs were read while the questions were being formed, so every result here is exploratory. A protocol, a document list and an analysis script were fixed before any confirmatory run (Section 7).</p>
+<p><b>Status.</b> These logs were read while the questions were being formed, so every result here is exploratory, except H3 in Section 5.5. A protocol, a document list and an analysis script were fixed before any confirmatory run (Section 7).</p>
 
 <h2>5. Results</h2>
 <h3>5.1 More right drafts, no detectable gain in yield</h3>
@@ -191,8 +193,11 @@ an evidence page retrieved.</p>
 {fig("search", "<b>Figure 4.</b> Page search on MMLongBench-Doc, with bge-small in place of bge-m3 in all arms.")}
 <p>{S['pages_without_text']:,} of {S['pages']:,} MMLongBench-Doc pages have fewer than 50 characters in their text layer, and in 29 PDFs almost every page does. Our runs read the text layer only, so for those PDFs keyword and embedding search ranked empty strings. In the logged runs an evidence page was among the first four for {pc(lp['first_four'])} of their {lp['n']} answerable questions.</p>
 <p>We repeated the search on a CPU with bge-small in place of bge-m3, once as before and once with OCR on exactly those pages. An evidence page is now in the top four for {pc(ho['hit@4'][0])} of all answerable questions against {pc(hy['hit@4'][0])} without OCR, a gain of {ci(S['paired']['hybrid|ocr minus hybrid|text']['all'])} points, and for {pc(ho['hit@4 blind'][0])} against {pc(hy['hit@4 blind'][0])} in the affected PDFs. A small
-cross-encoder that reorders the top ten adds {ci(S['paired']['rerank|ocr minus hybrid|ocr']['all'])}. This is page search only, scored with the benchmark&#8217;s own page labels, some of which are known to be wrong [24]. Whether answers improve is hypothesis H3 of the protocol. That OCR matters for text search is not new [23, 24]. What we add is the count for this benchmark: a pipeline that reads
+cross-encoder that reorders the top ten adds {ci(S['paired']['rerank|ocr minus hybrid|ocr']['all'])}. This is page search only, scored with the benchmark&#8217;s own page labels, some of which are known to be wrong [24]. That OCR matters for text search is not new [23, 24]. What we add is the count for this benchmark: a pipeline that reads
 only the text layer is blind on a fifth of its PDFs, and a comparison with visual search on it should say whether the text arm used OCR.</p>
+<p><b>Answers with OCR (H3).</b> We then ran the full system with OCR on all {OB['all']['looking_again']['n']} questions of these PDFs, with the frozen analysis script. H3 is <b>not supported</b>: accuracy goes from {pc(OB['all']['looking_again']['without'])} to {pc(OB['all']['looking_again']['with'])}, {ci(h3)} points, although an evidence page is found for {100*H3['page_hit_gain']['point']:.1f} points more of the answerable questions. We therefore claim
+no accuracy benefit. A breakdown chosen after seeing this result suggests why. On the {OB['answerable']['looking_again']['n']} answerable questions accuracy goes from {pc(OB['answerable']['looking_again']['without'])} to {pc(OB['answerable']['looking_again']['with'])} ({ci(OB['answerable']['looking_again']['gain'])}). On the {OB['unanswerable']['looking_again']['n']} unanswerable ones it goes from {pc(OB['unanswerable']['looking_again']['without'])} to {pc(OB['unanswerable']['looking_again']['with'])} ({ci(OB['unanswerable']['looking_again']['gain'])}), because the
+system no longer refuses almost everything. With OCR, looking again changes accuracy by {ci(OB['looking_again_inside_ocr_arm']['gain'])}. This is the pattern of Section 5.2 again: more evidence turns refusals into attempts, and correct refusals are lost with the wrong ones. The two arms ran in different weeks and the older one stored no library versions, so part of the difference may come from there.</p>
 <h3>5.6 Two things that did not work</h3>
 <p><b>A learned acceptance score.</b> A logistic model on ten observable features (both scores, agreement between drafts, refusals, answer shape), fitted on separate documents, raises LongDocURL yield by {ci(P('LongDocURL','learned_score-minus-last_look','correct_answered'))} points under rule-based labels. Under judged labels, on the
 questions that have them, the gain is {ci(lg['judged_labels'])}, while rule-based labels on the same questions still show {ci(lg['rule_labels'])}. The model had learned which answer formats the matcher accepts. On MMLongBench-Doc it loses {ci(P('MMLongBench-Doc','learned_score-minus-last_look','correct_answered'))}, because it uses up calibration documents.</p>
@@ -206,13 +211,13 @@ questions that have them, the gain is {ci(lg['judged_labels'])}, while rule-base
 attacked pages was {inj['right'][1]} of {inj['pairs']} with the guard and {inj['right'][0]} without (p = {inj['p_right']:.2f}). The attacks were fixed strings that did not adapt to the guard, and its prompt and cut-off were tuned on 60 page pairs that overlap with these questions. We therefore make no claim about protecting final answers. The guard was on during the benchmark runs and removed evidence on {pc(K['guard_blocked_evidence_mmlb'],0)} of MMLongBench-Doc questions, none of which contain a planted instruction.</p>
 
 <h2>6. Limitations</h2>
-<p><b>Exploratory data.</b> No result here has been confirmed on unseen documents. <b>One weak system.</b> One reader, one verifier and one tool order. Accuracy is far below current systems, and a stronger verifier could
+<p><b>Exploratory data.</b> No result here has been confirmed on unseen documents. H3 was specified in advance, but its documents had been seen before. <b>One weak system.</b> One reader, one verifier and one tool order. Accuracy is far below current systems, and a stronger verifier could
 turn extra looks into yield. <b>No redraft control.</b> We have no arm that drafts again on unchanged evidence, so we cannot say how much is due to new evidence and how much to a second attempt. <b>One stopping level.</b> The loop stops at 0.9. On LongDocURL most first-look answers that are shown stopped there at once and are identical in both arms. <b>Labels.</b> The rule-based LongDocURL labels are noisy, the judged labels cover {pc(LJ['questions']/LD['questions'],0)} of questions and that part is not a random sample, and no person has checked either. <b>First and last look only.</b> Which tool causes the effect is unknown. <b>Refusals.</b> The
 verifier cannot score “Not answerable” drafts, so the system never earns credit for recognising an unanswerable question. <b>Scope.</b> English PDFs from two benchmarks. The guarantee does not carry over to other document types.</p>
 
 <h2>7. Confirmatory protocol</h2>
 <p>The repository fixes, before any run, the 236 LongDocURL PDFs that were never used (1,287 questions), the label rule, seeds and analysis scripts. The first version named H1 (a score of at least 0.9 is worth less when reached only after looking again), H2 (yield gains less than accuracy) and H3 (OCR raises accuracy on the 29 PDFs without text).
-Before any run we added, with dates: H2b, that less than half of the accuracy gain becomes yield, because H2 is likely to hold whenever accuracy rises; H4, that the rule of Section 5.3 raises yield; and H5, that questions answered at both looks do not change by more than 3 points on balance. The title rests on H2b. If it fails, the title changes. On the present 160 documents the quantity in H2b is {ci(YL['yield_gain_minus_half_accuracy_gain'])} points, and {ci(YJ['yield_gain_minus_half_accuracy_gain'])} with judged labels. H4 is borderline. Either outcome is possible. The margin in H5 and the plan to test H2b on its own at 5%, with a Holm correction only over H4 and H5, were set after a dry run of these tests on the same 160 documents. We will also report the correction over all three. The estimated cost is 22 GPU hours.</p>
+Before any run we added, with dates: H2b, that less than half of the accuracy gain becomes yield, because H2 is likely to hold whenever accuracy rises; H4, that the rule of Section 5.3 raises yield; and H5, that questions answered at both looks do not change by more than 3 points on balance. The title rests on H2b. If it fails, the title changes. On the present 160 documents the quantity in H2b is {ci(YL['yield_gain_minus_half_accuracy_gain'])} points, and {ci(YJ['yield_gain_minus_half_accuracy_gain'])} with judged labels. H4 is borderline. Either outcome is possible. The margin in H5 and the plan to test H2b on its own at 5%, with a Holm correction only over H4 and H5, were set after a dry run of these tests on the same 160 documents. We will also report the correction over all three. H3 has been run and is not supported (Section 5.5). H1, H2 and the added tests are still open; they need about 18.5 GPU hours.</p>
 
 <h2>8. Ethics and reproducibility</h2>
 <p>The benchmarks are public and no personal data was collected. Planted instructions are harmless strings on local copies. A user who reads “10% risk” as “90% right” would be misled, so the demo states the difference next to every limit. Code, logs,

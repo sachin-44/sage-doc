@@ -94,3 +94,10 @@ p-values, so a reader can apply the stricter correction (0.0167 for the smallest
    those completed records and gives no verdicts if more than 5% of the questions have no record.
 8. **Versions.** Each session now stores the code commit, package versions and model revisions in `run_info.json`. The December
    runs did not, so H3 compares runs whose library versions may differ. If GPU time allows, the 29 PDFs are also rerun without OCR.
+
+## Results log
+
+- **24 December, H3:** complete, 262 of 262 questions, code commit `aafcc23`, frozen script unchanged. Accuracy +4.2 points, 95% interval
+  −1.5 to +10.4. **Not supported.** As stated above, OCR stays because it repairs page search, and no accuracy benefit is claimed. The run
+  without OCR on the same library versions has not been done.
+- H1, H2, H2b, H4 and H5: not run.

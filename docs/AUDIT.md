@@ -31,7 +31,7 @@ Written as a demanding reviewer would. Scores are out of 10, for the project **a
 3. **Page search is blind on 29 of 135 MMLongBench-Doc PDFs.** They have no text layer, OCR was off, and an evidence page
    was found for 20% of their answerable questions against 72% for PDFs with text. This affects 262 of 1,091 questions.
    *Fix:* OCR on such pages (done, tested). *Cost:* CPU only, plus 3.5 GPU hours to measure accuracy.
-   *Check:* hypothesis H3 in the protocol.
+   *Check:* hypothesis H3 in the protocol. Run on 24 December: not supported (+4.2 points [−1.5, +10.4]).
 4. **All results are exploratory.** *Fix:* a frozen protocol and 236 LongDocURL PDFs that were never run.
    *Cost:* 18.5 GPU hours. *Check:* hypotheses H1 and H2.
 5. **The reader is weak.** At α = 0.10, 74% of all MMLongBench-Doc questions are out of reach of any threshold on this verifier's
