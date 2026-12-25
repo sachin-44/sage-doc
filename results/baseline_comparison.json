@@ -92,11 +92,27 @@
     0.0132
    ]
   },
+  "trained trigger, same number of looks (cross-fitted)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3034,
+   "yield": 0.0937,
+   "yield_minus_one_look": [
+    0.0052,
+    -0.0085,
+    0.0164
+   ],
+   "accuracy_minus_always": [
+    -0.0018,
+    -0.0133,
+    0.0091
+   ]
+  },
   "random questions, same number of looks (mean of 20)": {
    "extra_looks": 0.696,
    "accuracy": 0.3073,
    "yield": 0.0939
   },
+  "trained_trigger_agrees_with_refusal_rule": 0.503,
   "groups": {
    "stopped at the first look": {
     "questions": 95,
@@ -252,11 +268,27 @@
     0.0313
    ]
   },
+  "trained trigger, same number of looks (cross-fitted)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.4085,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0013,
+    -0.0194,
+    0.025
+   ],
+   "accuracy_minus_always": [
+    0.0077,
+    -0.0135,
+    0.0298
+   ]
+  },
   "random questions, same number of looks (mean of 20)": {
    "extra_looks": 0.382,
    "accuracy": 0.3667,
    "yield": 0.1356
   },
+  "trained_trigger_agrees_with_refusal_rule": 0.99,
   "groups": {
    "stopped at the first look": {
     "questions": 223,

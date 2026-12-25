@@ -14,7 +14,7 @@
 | 6 | *That retrieval hurts abstention is known (DeclineCraft, Over-Searching).* | Yes. | Cited. No priority claimed. |
 | 7 | *The theory is one line of algebra.* | Yes. | Called an identity with elementary consequences. No theorem claimed. |
 | 8 | *One weak system at 30 to 40% accuracy. A better verifier could remove the effect.* | Possible. | A second, unrelated system (Gemma 4) runs on unseen documents. It is also small, uses keyword search only, and has the same kind of weak self-confidence. A strong commercial system was not run because of cost. |
-| 9 | *You do not run published systems.* | Yes. | Only our versions of their ideas, on our records. The table says so. Trained triggers (SIM-RAG, Stop-RAG) are missing. |
+| 9 | *You do not run published systems.* | Yes. | Only our versions of their ideas, on our records. The table says so. A small trained trigger was added after this objection. On LongDocURL it learns the refusal rule (99% the same choices) and does not beat it. The published SIM-RAG and Stop-RAG models were not run. |
 | 10 | *Labels are automatic and noisy.* | Yes. 78 of 627 checked answers differ between two methods. H2b passes with rule labels and not clearly with judged labels on old data. | Blinded package for two annotators is ready. No human label exists. This is the largest open threat to validity. |
 | 11 | *You saw the accuracy of one unseen shard.* | Yes. | Disclosed in both protocols and the paper. Tests H1 to H5 were fixed before. R1 to R3 were not blind to those numbers. |
 | 12 | *Many tests at 5% each.* | Yes. | Every test is listed with its p-value; the family structure is written down before the run. The chance of one false positive over all of them is above 5%, and we say so. |

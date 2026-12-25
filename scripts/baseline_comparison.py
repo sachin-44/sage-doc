@@ -19,6 +19,27 @@ from why_no_yield import ci, norm, recalibrated  # noqa: E402
 ALPHA, RANDOM = 0.10, 20
 
 
+def trained_trigger(D, s0, na0, target, budget, steps, folds=10):
+    """A trained critic in the spirit of SIM-RAG and Stop-RAG: predicts from the first look how much another look would help. Every
+    document is scored by a model fitted on the other documents. Questions with the largest predicted gain get looks until the budget is spent."""
+    q = [r["question"].lower() for r in D["rows"]]
+    X = np.c_[np.ones(len(s0)), s0, na0, s0 * na0, [np.log1p(len(r["draft0"].split())) for r in D["rows"]], [r["draft0"].count(",") for r in D["rows"]],
+              [np.log1p(len(x.split())) for x in q], [any(w in x for w in ("list", "names", "what are")) for x in q], ["how many" in x for x in q], ["which" in x for x in q],
+              [any(w in x for w in ("table", "figure", "chart")) for x in q], [any(c.isdigit() for c in r["draft0"]) for r in D["rows"]]].astype(float)
+    mu, sd = X[:, 1:].mean(0), X[:, 1:].std(0) + 1e-9
+    X[:, 1:] = (X[:, 1:] - mu) / sd
+    d = D["docs"]
+    fold, pred = np.random.default_rng(0).permutation(d.max() + 1)[d] % folds, np.zeros(len(s0))
+    for f in range(folds):
+        a = fold != f
+        w = np.linalg.solve(X[a].T @ X[a] + 10 * np.diag([0] + [1] * (X.shape[1] - 1)), X[a].T @ target[a])
+        pred[~a] = X[~a] @ w
+    o = np.argsort(-pred, kind="stable")
+    g = np.zeros(len(s0), bool)
+    g[o[: np.searchsorted(np.cumsum(steps[o]), budget) + 1]] = True
+    return g
+
+
 def change_groups(d, s0, s1, y0, y1, steps, na0, na1, same, boots):
     """How often the last answer is right, by what the extra looks did to the first one."""
     nd = d.max() + 1
@@ -63,14 +84,15 @@ def main():
         R = rules(s0, y0, na0, s1, y1, steps)
         use = lambda g: (np.where(g, s1, s0), np.where(g, y1, y0))  # noqa: E731
         low, ref = R["lowest scores, same number of looks"], R["only after a refusal"]
-        best = s1 >= s0
+        best, trig = s1 >= s0, trained_trigger(D, s0, na0, y1 - y0, steps[na0].sum(), steps)
         arms = {
             "one look (selective prediction with risk control)": ((s0, y0), 0),
             "always look again (our loop)": ((s1, y1), 1),
             "look again on low scores (targeted acquisition, as in BCEA)": (use(low), steps[low].sum() / steps.sum()),
             "keep the higher-scored of the two answers": (use(best), 1),
             "show only if both looks agree (self-consistency)": ((np.where(same, s1, 0), y1), 1),
-            "look again only after a refusal (ours)": (use(ref), steps[ref].sum() / steps.sum())}
+            "look again only after a refusal (ours)": (use(ref), steps[ref].sum() / steps.sum()),
+            "trained trigger, same number of looks (cross-fitted)": (use(trig), steps[trig].sum() / steps.sum())}
         rng = np.random.default_rng(0)
         picks = []
         for _ in range(RANDOM):
@@ -85,12 +107,13 @@ def main():
                for i, (k, v) in enumerate(arms.items())}
         out["random questions, same number of looks (mean of 20)"] = {"extra_looks": round(float(steps[ref].sum() / steps.sum()), 3), "accuracy": round(float(np.mean(ra)), 4),
                                                                     "yield": round(float(np.mean(rp)), 4)}
+        out["trained_trigger_agrees_with_refusal_rule"] = round(float((trig == ref).mean()), 3)
         out["groups"] = change_groups(d, s0, s1, y0, y1, steps, na0, D["refusal"], same, a.boots)
-        out["honest_choice"] = honest_choice(d, [v[0] for v in arms.values()])
+        out["honest_choice"] = honest_choice(d, [v[0] for v in list(arms.values())[:6]])
         res[name] = out
         print(name)
         print("  ", out["honest_choice"], out["groups"])
-        for k, v in list(out.items())[:7]:
+        for k, v in list(out.items())[:8]:
             print(f"  {k:62s} {v['extra_looks']:.2f} acc {v['accuracy']:.3f} yield {v['yield']:.3f} {v.get('yield_minus_one_look', '')} {v.get('accuracy_minus_always', '')}")
     a.out.write_text(json.dumps(res, indent=1))
 

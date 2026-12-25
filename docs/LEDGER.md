@@ -85,5 +85,5 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 | 3 | Second system on unseen documents (part B) | one system | free tier, one night | medium: about 5 points can be detected | running |
 | 4 | Ablation of single looks from the unseen records, which keep every look | which tool matters? | none | medium | 1 |
 | 5 | Judged labels for the unseen records | label sensitivity | free daily limit, 3 to 5 days | medium | 1 |
-| 6 | Trained trigger (SIM-RAG style) fitted on old documents | weak baselines | CPU | medium: few training questions | 1 |
+| 6 | The authors' own SIM-RAG or Stop-RAG models on our questions | weak baselines (a small trained trigger is done) | about 10 GPU h | medium | 1 |
 | 7 | One stronger reader on the same questions | weak system | GPU beyond the free limit, or money | high for a main conference | the author's decision |
