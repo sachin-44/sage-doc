@@ -98,7 +98,25 @@ if FIRST.exists():
 VERSION = "26 December 2026"
 STATUS = "The main run on unseen documents is two thirds complete and sealed. Results on old documents are exploratory, except H3 (Section 5.5)."
 ABSTRACT_NEW = "Their tests on 236 unseen documents were fixed before that run was complete."
+SECOND_READING = ""  # written after the result
 SECOND_TEXT = ""
+if G:
+    ok = lambda k: "<b>supported</b>" if G[k]["supported"] else "<b>not supported</b>"  # noqa: E731
+    pv = lambda k: f"p = {G[k]['p']:.3f}"  # noqa: E731
+    A = G["arms"]
+    names = (("One look", "never"), ("Redraft on the same pages", "redraft, no new evidence"), ("Look 2, always", "always (the system's loop)"), ("Look 2 after a refusal", "only after a refusal"),
+             ("Check: show if a redraft agrees", "show only if a redraft agrees"), ("Check: show if look 2 agrees", "show only if both looks agree"))
+    curve = lambda c: "; ".join(f"{int(float(a) * 100)}%: {ci(v['gain'])}" for a, v in G[c].items())  # noqa: E731
+    SECOND_TEXT = f"""<h3>5.8 A second system on unseen documents</h3>
+<p><b>Design.</b> To see whether this is a quirk of one reader and one verifier, we built a system that shares no model with the first. Gemma 4 26B reads page images found by keyword search and states three candidate answers with their chances; the stated chance is the score. Every question gets a first look at four pages, a redraft on the same four pages, and a second look at those and two more. The design, the
+document order, the stopping time and four tests were fixed before it saw any unseen document (docs/PROTOCOL_2.md, part B). The run covers {G['questions']:,} questions on {G['documents']} of the 236 unseen PDFs. The clock ended it, not a result.</p>
+{table(["Rule, α = 0.10", "accuracy", "certified yield"], [[n, pc(A[k]['accuracy']), pc(A[k]['yield'])] for n, k in names], "<b>Table 6.</b> The second system on unseen documents. Automatic labels.")}
+{table(["Test, fixed in advance", "estimate, points", "Holm-corrected verdict"], [
+ ["G1. Accuracy rises, and yield by less than half of it", f"accuracy {ci(G['G1']['accuracy_gain'])}; yield minus half {ci(G['G1']['yield_gain_minus_half_accuracy_gain'])}", f"{ok('G1')} ({pv('G1')})"],
+ ["G2. Look 2 as a check raises yield over one look", ci(G['G2']['difference']), f"{ok('G2')} ({pv('G2')})"],
+ ["G3. Looking again only after a refusal loses under 2 points of accuracy, with under 60% of the looks", f"{ci(G['G3']['accuracy_minus_always'])}; {pc(G['G3']['share_of_extra_looks'][0], 0)} of looks", f"{ok('G3')} ({pv('G3')})"],
+ ["G4. Agreement after new pages beats agreement after a redraft", ci(G['G4']['difference']), f"{ok('G4')} ({pv('G4')})"]], "<b>Table 7.</b> Pre-specified tests. A failed test here is weak evidence of no effect, because effects under about 5 points are hard to detect with this many documents.")}
+{SECOND_READING}"""
 body = f"""
 <h1>Accuracy Is Not Yield: Second Looks in Risk-Controlled Document Question Answering</h1>
 <p class="by">Sachin<br>Research version, {VERSION}. {STATUS}</p>
@@ -258,7 +276,7 @@ questions that have them, the gain is {ci(lg['judged_labels'])}, while rule-base
 {table(["Rule, α = 0.10", "MMLB risk", "coverage", "right if shown", "LDU risk", "coverage", "right if shown"],
  [[n, *(x for k in ("MMLongBench-Doc", "LongDocURL") for x in (f"{R(k, r)['doc_risk']:.3f}", pc(R(k, r)['coverage']), pc(R(k, r)['selective_accuracy'])))] for n, r in (
   ("One look", "first_look_only"), ("Looking again", "last_look"), ("Stop early (Prop. 1)", "stop_early_envelope"), ("Question-weighted (Prop. 2)", "stop_early_pooled"), ("First-look threshold reused", "first_look_threshold_reused"))],
- "<b>Table 6.</b> Validity over 200 splits. The last row applies a threshold to scores it was not calibrated on. It breaks the limit, as [1] found for images. Prop. 2 uses caps of 20 and 40 questions per document.")}
+ f"<b>Table {8 if G else 6}.</b> Validity over 200 splits. The last row applies a threshold to scores it was not calibrated on. It breaks the limit, as [1] found for images. Prop. 2 uses caps of 20 and 40 questions per document.")}
 <p><b>Planted instructions.</b> In {inj['pairs']} paired tests on benchmark pages with a planted instruction, a guard that paints over the instruction, next to data markers in the style of [20], cut hijacked first drafts from {inj['first_draft_hijacked'][0]} to {inj['first_draft_hijacked'][1]} (exact McNemar p = {inj['p_first_draft']:.4f}). No final answer was hijacked in either arm, and accuracy on
 attacked pages was {inj['right'][1]} of {inj['pairs']} with the guard and {inj['right'][0]} without (p = {inj['p_right']:.2f}). The attacks were fixed strings that did not adapt to the guard, and its prompt and cut-off were tuned on 60 page pairs that overlap with these questions. We therefore make no claim about protecting final answers. The guard was on during the benchmark runs and removed evidence on {pc(K['guard_blocked_evidence_mmlb'],0)} of MMLongBench-Doc questions, none of which contain a planted instruction.</p>
 
@@ -286,7 +304,7 @@ and ℓ<sub>n+1</sub>(λ̂) ≤ ℓ<sub>n+1</sub>(λ*). λ* is a symmetric funct
 no larger than max<sub>t</sub> 1[<i>S<sub>ijt</sub></i> ≥ λ̂] <i>W<sub>ijt</sub></i>. Averaging over questions gives the claim. ∎</p>
 <p><b>Proposition 2.</b> <i>Z<sub>i</sub></i> is non-increasing, at most (1 − α)<i>m</i><sub>max</sub>, and equals −α<i>m<sub>i</sub></i> ≤ 0 at λ = +∞. The same argument with target 0 and bound (1 − α)<i>m</i><sub>max</sub> gives E[<i>Z</i><sub>n+1</sub>(λ̂)] ≤ 0, which is the claim. ∎</p>
 <p><b>Proposition 3.</b> P(<i>A</i>) = P(<i>A</i> and right) + P(<i>A</i> and wrong) ≤ <i>a</i> + α. For a rule that always shows the last draft, <i>a</i> is its accuracy. A rule that may pick among looks can reach the share of questions with any right look, {pc(CM['either_look_correct'])} and {pc(CL['either_look_correct'])} for our first and last looks. ∎</p>
-<p><b>Why the split half matters.</b> The bound needs 1/(<i>n</i> + 1) ≤ α, so nothing can be shown at α = 2% with fewer than 49 calibration documents. Proposition 2 pays (1 − α)<i>m</i><sub>max</sub> instead of 1, which is why it is far more cautious in Table 6.</p>
+<p><b>Why the split half matters.</b> The bound needs 1/(<i>n</i> + 1) ≤ α, so nothing can be shown at α = 2% with fewer than 49 calibration documents. Proposition 2 pays (1 − α)<i>m</i><sub>max</sub> instead of 1, which is why it is far more cautious in Table {8 if G else 6}.</p>
 
 <h2>References</h2><ol class="refs">{"".join(f"<li>{html.escape(r)}</li>" for r in refs)}</ol>
 """
