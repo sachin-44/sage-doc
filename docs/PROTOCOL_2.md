@@ -39,6 +39,8 @@ of each question, and questions do not influence each other, so the rule is repl
 - Yields, and the full loop against one look at risk limits of 2, 5, 10, 15 and 20%, are described with intervals and carry no verdict. 10% stays the primary limit.
 - If R1 fails, the paper does not recommend the rule. If only R2 fails, the paper says that the rule is no better than spending the same looks on low scores.
 
+**Note, 25 December, 21:50 UTC, after part A was fixed.** The judged labels of the old documents were completed. With them the check gains +4.1 points (+1.7 to +6.6) at 10%, and R1 and R2 also hold. No test was changed.
+
 ## Part B. A second system on unseen documents
 
 Fixed on 25 December 2026, 21:05 UTC, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.

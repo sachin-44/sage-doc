@@ -18,42 +18,52 @@ plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 8.5, "axes.s
 SETS = [("MMLongBench-Doc", "MMLongBench-Doc\n1,091 questions"), ("LongDocURL", "LongDocURL\n1,038 questions"),
         ("LongDocURL, judged labels", "LongDocURL, judged\nlabels, 627 questions")]
 
+
 # 1. accuracy gain against gain at equal certified risk
-fig, ax = plt.subplots(figsize=(6.4, 2.35))
-for i, (k, lab) in enumerate(SETS):
-    for dy, v, c, n in ((.17, Y[k]["recalibrated"]["document|0.1"]["real_answer_gain"], GREY, "right answers in all drafts"),
-                        (-.17, Y[k]["recalibrated"]["document|0.1"]["yield_gain"], BLUE, "right answers it may show at a 10% risk limit")):
-        p, lo, hi = (100 * x for x in v)
-        y = 2 - i + dy
-        c2 = "#7b807c" if c == GREY else c
-        ax.plot([lo, hi], [y, y], c=c2, lw=2, solid_capstyle="round")
-        ax.plot(p, y, "o", c=c2, ms=7, label=n if i == 0 else None)
-        ax.text(hi + .35, y, f"{p:+.1f}".replace("-", "−"), va="center", fontsize=8.5, color=INK)
-ax.axvline(0, c="#9a9a9a", lw=.8)
-ax.set_yticks([2, 1, 0], [s[1] for s in SETS])
-ax.set_ylim(-.5, 2.5)
-ax.set_xlabel("Gain from looking again, percentage points (95% interval)")
-ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.42, 1.0), ncol=2, handletextpad=.3)
-fig.tight_layout()
-fig.savefig(OUT / "gain.png")
+def gain(Y, SETS, name="gain"):
+    fig, ax = plt.subplots(figsize=(6.4, 2.35))
+    for i, (k, lab) in enumerate(SETS):
+        for dy, v, c, n in ((.17, Y[k]["recalibrated"]["document|0.1"]["real_answer_gain"], GREY, "right answers in all drafts"),
+                            (-.17, Y[k]["recalibrated"]["document|0.1"]["yield_gain"], BLUE, "right answers it may show at a 10% risk limit")):
+            p, lo, hi = (100 * x for x in v)
+            y = 2 - i + dy
+            c2 = "#7b807c" if c == GREY else c
+            ax.plot([lo, hi], [y, y], c=c2, lw=2, solid_capstyle="round")
+            ax.plot(p, y, "o", c=c2, ms=7, label=n if i == 0 else None)
+            ax.text(hi + .35, y, f"{p:+.1f}".replace("-", "−"), va="center", fontsize=8.5, color=INK)
+    ax.axvline(0, c="#9a9a9a", lw=.8)
+    ax.set_yticks([2, 1, 0], [s[1] for s in SETS])
+    ax.set_ylim(-.5, 2.5)
+    ax.set_xlabel("Gain from looking again, percentage points (95% interval)")
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.42, 1.0), ncol=2, handletextpad=.3)
+    fig.tight_layout()
+    fig.savefig(OUT / f"{name}.png")
+
+
+gain(Y, SETS)
+
 
 # 2. what a high score is worth
-fig, ax = plt.subplots(figsize=(6.4, 2.1))
-for i, (k, lab) in enumerate(SETS):
-    h = M[k]["high_score"]
-    for dy, v, c, n in ((.17, h["first_look"], BLUE, "score reached at the first look"), (-.17, h["after_looking_again"], ORANGE, "score reached only after looking again")):
-        nq, p, lo, hi = v[0], *(100 * x for x in v[1:])
-        y = 2 - i + dy
-        ax.plot([lo, hi], [y, y], c=c, lw=2, solid_capstyle="round")
-        ax.plot(p, y, "o", c=c, ms=7, label=n if i == 0 else None)
-        ax.text(hi + 1, y, f"{p:.0f}% of {nq}", va="center", fontsize=8.5, color=INK)
-ax.set_yticks([2, 1, 0], [s[1] for s in SETS])
-ax.set_ylim(-.5, 2.5)
-ax.set_xlim(20, 90)
-ax.set_xlabel("Accuracy of answers with a verifier score of at least 0.9 (95% interval)")
-ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.42, 1.0), ncol=2, handletextpad=.3)
-fig.tight_layout()
-fig.savefig(OUT / "score.png")
+def score(M, SETS, name="score"):
+    fig, ax = plt.subplots(figsize=(6.4, 2.1))
+    for i, (k, lab) in enumerate(SETS):
+        h = M[k]["high_score"]
+        for dy, v, c, n in ((.17, h["first_look"], BLUE, "score reached at the first look"), (-.17, h["after_looking_again"], ORANGE, "score reached only after looking again")):
+            nq, p, lo, hi = v[0], *(100 * x for x in v[1:])
+            y = 2 - i + dy
+            ax.plot([lo, hi], [y, y], c=c, lw=2, solid_capstyle="round")
+            ax.plot(p, y, "o", c=c, ms=7, label=n if i == 0 else None)
+            ax.text(hi + 1, y, f"{p:.0f}% of {nq}", va="center", fontsize=8.5, color=INK)
+    ax.set_yticks([2, 1, 0], [s[1] for s in SETS])
+    ax.set_ylim(-.5, 2.5)
+    ax.set_xlim(20, 90)
+    ax.set_xlabel("Accuracy of answers with a verifier score of at least 0.9 (95% interval)")
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.42, 1.0), ncol=2, handletextpad=.3)
+    fig.tight_layout()
+    fig.savefig(OUT / f"{name}.png")
+
+
+score(M, SETS)
 
 # 3. where the coverage goes
 fig, ax = plt.subplots(figsize=(6.4, 1.85))

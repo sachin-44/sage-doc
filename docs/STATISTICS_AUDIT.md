@@ -10,7 +10,7 @@
 | **Does the limit hold on held-out documents?** | Average share of wrong answers shown is 9.9% (LongDocURL) and 10.1% (MMLongBench-Doc) with the plain threshold used here. The paper's rule adds the finite-sample term. | This plain version is for diagnosis only. The guarantee holds on average over draws of documents, not for one given set. |
 | **Leakage.** | Splits are by document. The score was chosen on MMLongBench-Doc and earlier LongDocURL logs, so all old numbers are exploratory. | Only the unseen documents can confirm. |
 | **Multiplicity.** | H1 then H2 in order; H2b alone at 5%; H4 and H5 with Holm; R1 then R2 in order; G1 to G3 with Holm. These are separate claims, each at 5%. **Over all of them the chance of some false positive is above 5%.** | The paper lists every test, passed or not, with its p-value. |
-| **Labels.** | Two automatic methods disagree on 78 of 627 checked LongDocURL answers. On MMLongBench-Doc, a 2026 revision corrected 64 answers. | Human labels are needed (`annotation/`). Until then "right" means "right by the automatic rule". |
+| **Labels.** | Two automatic methods disagree on 120 of 1,038 LongDocURL answers. **The main contrast (H2b) depends on the method:** −3.3 [−5.9, −0.5] with rules, −2.1 [−5.3, +0.8] with model-judged labels. On MMLongBench-Doc, a 2026 revision corrected 64 answers. | Human labels are needed (`annotation/`). Until then "right" means "right by the automatic rule". |
 
 ## What the data could and could not show
 
@@ -40,4 +40,4 @@ LongDocURL, full loop against one look:
 | 20% | 22.5 | 23.3 | +0.8 [−3.3, +4.5] | −1.8 [−5.5, +1.5] |
 
 The finding holds from 2 to 15% and fades at 20%, where the limit stops binding tightly. At a loose limit nearly all answers may be shown, and yield must
-then follow accuracy. With judged labels yield did rise at 5% risk (+2.5 points, already in the paper). On MMLongBench-Doc accuracy did not rise, so the question does not arise there.
+then follow accuracy. With all 1,038 judged labels (completed on 25 December) the yield gain is +1.5 [−1.8, +4.0] at 5%, +1.4 [−2.2, +4.7] at 10% and +4.6 [+0.7, +8.1] at 20%. The rise at 5% in the course paper came from the first 627 labels and is no longer clear. On MMLongBench-Doc accuracy did not rise, so the question does not arise there.

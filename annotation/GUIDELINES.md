@@ -7,7 +7,7 @@
 - Two annotators who read English well, working alone. They do not see each other's labels, the automatic label, the score, or which look
   the answer came from. A third person settles disagreements.
 - 239 answers: the first 20 are practice, the other 219 count. About one minute each, so about four hours a person. Take breaks.
-- Why this many: with a label error rate near 12% (the two automatic methods disagree on 78 of 627 answers), the 95% interval on the error rate is
+- Why this many: with a label error rate near 12% (the two automatic methods disagree on 120 of 1,038 answers), the 95% interval on the error rate is
   about ±4 points for a simple random sample. The sample is stratified, and `analyse_annotations.py` weights it back.
 
 ## What to do for each answer

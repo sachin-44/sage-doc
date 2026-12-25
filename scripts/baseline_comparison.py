@@ -5,6 +5,7 @@
 These are re-implementations of the idea in each paper on our records, not runs of the authors' code or data.
 """
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -72,12 +73,16 @@ def honest_choice(d, arms, reps=60):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--logs", type=Path, required=True)
+    ap.add_argument("--judged", type=Path, default=Path("results/labels/longdocurl_judged_full.csv"))
     ap.add_argument("--boots", type=int, default=2000)
     ap.add_argument("--out", type=Path, default=Path("results/baseline_comparison.json"))
     a = ap.parse_args()
     res = {"risk_limit": ALPHA, "status": "exploratory"}
-    for name in FILES:
-        D = load(a.logs, name)
+    sets = {n: load(a.logs, n) for n in FILES}
+    if a.judged:  # LongDocURL again with model-judged labels, a CSV with qid, correct0, correct
+        lab, D = {r["qid"]: r for r in csv.DictReader(open(a.judged))}, sets["LongDocURL"]
+        sets["LongDocURL, judged labels"] = D | {"W": np.array([[1 - int(lab[r["qid"]][c]) for c in ("correct0", "correct")] for r in D["rows"]])}
+    for name, D in sets.items():
         d, (s0, s1), steps, na0 = D["docs"], D["S"].T, D["steps"], D["refusal0"]
         y0, y1 = (1 - D["W"]).T
         same = np.array([norm(r["draft0"]) == norm(r["draft"]) for r in D["rows"]])

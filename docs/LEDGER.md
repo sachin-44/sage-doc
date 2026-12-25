@@ -18,6 +18,7 @@ and dry-run with stand-in models only.
 | Live demo with a hosted model on a sample report | executed, two questions; a demonstration, not an evaluation | `app/research_demo.py` |
 | Six uses of the same looks, with our versions of published ideas | executed on logs, exploratory. The check rule gains +2.1 [+0.4, +5.4] on LongDocURL, +0.1 on MMLongBench-Doc; +1.5 and 0.0 when the rule is chosen on other documents | `results/baseline_comparison.json` |
 | Who should get the extra looks; right answers gained and given back | executed on logs, exploratory | `results/look_again_rules.json` |
+| Judged labels for all 1,038 old LongDocURL questions | executed 25 December; `results/labels/longdocurl_judged_full.csv`, results in `results/judged_full/` | used by the research version only; the course paper keeps its 627 |
 | Statistics audit: clustering, detectable effects, five risk limits | executed on logs | `docs/STATISTICS_AUDIT.md` |
 | Where answerable questions end | executed on logs | `results/failure_analysis.json` |
 | Paper numbers recomputed from raw logs in a clean checkout, 25 December | executed: `why_no_yield`, `matched_looks`, `supporting_counts` and `coverage_study` files identical | |
@@ -54,7 +55,6 @@ and dry-run with stand-in models only.
 | Ablation of single tools | the logs keep the first and last look only; new runs log every look |
 | Stronger reader or verifier | GPU time |
 | Published systems run as baselines | GPU time; compared by reported numbers only |
-| Judged labels for the other 411 LongDocURL questions | free daily limit of the labelling model |
 
 ## Risks
 
@@ -63,7 +63,7 @@ and dry-run with stand-in models only.
    says what is withdrawn in that case.
 2. The confirmatory documents come from the same benchmark, so success would not show transfer.
 3. A stronger verifier may remove the effect. The claim is about what to measure, not about every system.
-4. Rule-based labels are noisy: 78 of 627 final drafts are labelled differently by the two methods.
+4. Labels: 120 of 1,038 final drafts are labelled differently by the two methods, and H2b passes on old data only with rule-based labels.
 
 ## Readiness by venue
 
