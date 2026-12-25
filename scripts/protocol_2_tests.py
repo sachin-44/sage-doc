@@ -1,6 +1,6 @@
 """The tests fixed in docs/PROTOCOL_2.md.
 
-    python scripts/protocol_2_tests.py first  <unseen shard 0> <shard 1> <shard 2>     # R1, R2: the Qwen system, all three shards
+    python scripts/protocol_2_tests.py first  <unseen shard 0> <shard 1> <shard 2>     # R1, R2, R3: the Qwen system, all three shards
     python scripts/protocol_2_tests.py second <gemma results.jsonl> --docs protocol/second_system_docs.txt     # G1, G2, G3: the Gemma system
 """
 import argparse
@@ -16,11 +16,12 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 from confirmatory_amendment import complete, two_sided  # noqa: E402
 from look_again_rules import rules  # noqa: E402
 from sagedoc.agent.loop import is_not_answerable as refused  # noqa: E402
-from why_no_yield import ci, recalibrated  # noqa: E402
+from why_no_yield import ci, norm, recalibrated  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ALPHA, MARGIN, MOST_LOOKS, LIMITS = 0.10, 0.02, 0.60, (0.02, 0.05, 0.10, 0.15, 0.20)
 REFUSAL, ALWAYS, NEVER, LOWEST = "only after a refusal", "always (the system's loop)", "never", "lowest scores, same number of looks"
+CHECK, R3_LIMITS = "show only if both looks agree", (0.05, 0.10, 0.15, 0.20)
 
 
 def second_score(look):
@@ -49,6 +50,22 @@ def looks_share(d, g, steps, boots):
     mult = np.stack([np.bincount(x, minlength=nd) for x in np.random.default_rng(0).integers(0, nd, (boots, nd))])
     used, tot = np.bincount(d, steps * g, minlength=nd), np.bincount(d, steps, minlength=nd)
     return ci(used.sum() / tot.sum(), (mult @ used) / (mult @ tot))
+
+
+def agreement_test(d, one, last, same, boots):
+    """R3: the last answer may be shown only if it equals the first. Yield against one look, at 10% and averaged over four limits. Holm over the two."""
+    gains = {}
+    for alpha in R3_LIMITS:
+        pt, dr, _, _ = recalibrated(d, [one, (np.where(same, last[0], 0.0), last[1]), last], alpha, "document", boots)
+        gains[alpha] = (pt[1] - pt[0], dr[1] - dr[0], pt[1] - pt[2], dr[1] - dr[2])
+    out = {"by_limit": {f"{k:.2f}": {"minus_one_look": ci(g[0], g[1]), "minus_last_look": ci(g[2], g[3])} for k, g in gains.items()}}
+    tests = {"R3_at_10": gains[ALPHA][:2], "R3_average_of_limits": (np.mean([g[0] for g in gains.values()]), np.mean([g[1] for g in gains.values()], 0))}
+    alive = True
+    for i, k in enumerate(sorted(tests, key=lambda k: two_sided(tests[k][1]))):
+        c, p = ci(*tests[k]), two_sided(tests[k][1])
+        alive = alive and p <= 0.05 / (2 - i)
+        out[k] = {"gain": c, "p": p, "supported": bool(alive and c[1] > 0)}
+    return out
 
 
 def lower_p(draws, null):
@@ -90,6 +107,11 @@ def first(rows, boots=2000, verdicts=True):
     out = {"system": "first", "questions": len(d), "documents": int(d.max() + 1), "arms": describe(M),
            "R1": rule_test(M, looks_share(d, R[REFUSAL], steps, boots)), "R2": above_zero(M, REFUSAL, LOWEST),
            "yield_refusal_rule_minus_always": ci(*diff(M, REFUSAL, ALWAYS, "yield")), "risk_curve_always_minus_never": risk_curve(d, arms, ALWAYS, NEVER, boots)}
+    same = np.array([norm(r["draft0"]) == norm(r["draft"]) for r in rows])
+    out["R3"] = agreement_test(d, (col("score0"), col("correct0")), (col("score"), col("correct")), same, boots)
+    if not verdicts:
+        for k in ("R3_at_10", "R3_average_of_limits"):
+            out["R3"][k]["supported"] = None
     out["R1"]["supported"] = out["R1"].pop("passes") if verdicts else None
     out["R2"]["supported"] = bool(out["R2"].pop("passes") and out["R1"]["supported"]) if verdicts else None  # fixed order: R2 counts only after R1
     return out

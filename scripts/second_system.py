@@ -4,9 +4,10 @@
 
 Three recorded steps for every question, whatever the scores say, so that any stopping rule can be replayed offline:
   look 1    the four best pages by keyword search, one image each            -> answer, check
-  redraft   the same four pages, the same prompt, sampled again              -> answer, check   (control: no new evidence)
+  redraft   the same four pages, the same prompt, sampled again              -> answer   (control: no new evidence)
   look 2    those pages again, cut in two halves at twice the resolution,
             plus the next two pages                                          -> answer, check
+A refusal is not checked: it is never shown.
 Uses the free Gemini API tier only. Rerun the same command to resume.
 """
 import argparse
@@ -28,6 +29,7 @@ from rank_bm25 import BM25Okapi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from sagedoc.agent.loop import is_not_answerable as refused  # noqa: E402
 from sagedoc.eval.datasets import load_longdocurl  # noqa: E402
 from sagedoc.eval.metrics import is_correct  # noqa: E402
 from sagedoc.retrieval.bm25 import tokenize  # noqa: E402
@@ -64,11 +66,11 @@ class Limiter:
             time.sleep(0.5)
 
     def refund(self, tokens):
-        """A call the busy service turned away used no tokens."""
+        """A call the busy service turned away used no quota."""
         with self.lock:
             k = next((i for i in range(len(self.log) - 1, -1, -1) if self.log[i][1] == tokens), None)
             if k is not None:
-                self.log[k] = (self.log[k][0], 0)
+                del self.log[k]
 
 
 LIMIT = {READER: Limiter()}
@@ -141,11 +143,11 @@ def evidence(item, cache):
     return top, one, two
 
 
-def answer(images, item, temperature):
+def answer(images, item, temperature, check=True):
     j, raw = ask(READER, images, READ.format(q=item.question), temperature, "confidence")
     a = j.get("answer", "Not answerable")
     a = ", ".join(map(str, a)) if isinstance(a, list) else str(a)
-    c, _ = ask(CHECKER, images, CHECK.format(q=item.question, a=a), 0.0, "probability")
+    c = ask(CHECKER, images, CHECK.format(q=item.question, a=a), 0.0, "probability")[0] if check and not refused(a) else {}
     return {"draft": a, "said": float(j.get("confidence", 0)), "checked": float(c.get("probability", 0)), "seen": str(c.get("evidence", ""))[:200],
             "correct": int(is_correct(a, item.answer)), "raw": "" if j else raw[:300]}
 
@@ -153,7 +155,7 @@ def answer(images, item, temperature):
 def run(item, cache):
     t = time.time()
     top, one, two = evidence(item, cache)
-    looks = {"look1": answer(one, item, 0.0), "redraft": answer(one, item, 1.0), "look2": answer(two, item, 0.0)}
+    looks = {"look1": answer(one, item, 0.0), "redraft": answer(one, item, 1.0, check=False), "look2": answer(two, item, 0.0)}
     return {"qid": item.qid, "doc_id": item.doc_id, "question": item.question, "gold": item.answer, "pages": top,
             "evidence_pages": item.meta["evidence_pages"], "answer_format": item.meta["answer_format"], **looks, "seconds": round(time.time() - t, 1)}
 

@@ -48,13 +48,30 @@ MMLongBench-Doc, NeurIPS 2024. LongDocURL, ACL 2025.
 | Asenov et al., *Retrieval or Representation?*, [2603.04238](https://arxiv.org/abs/2603.04238). Read | Transcription, not the retriever, explains much of the gap between text and visual search. OCR mattering for search is therefore **not ours**. Does not use MMLongBench-Doc. |
 | Dong et al., *MMDocIR*, [2501.08828](https://arxiv.org/abs/2501.08828). Read | Compares OCR text, model-written text and visual retrievers on MMLongBench-Doc queries, and corrects 21.3% of that benchmark's page labels. |
 
+## Added on 25 December 2026
+
+| Paper | What it does | What this means for us |
+|---|---|---|
+| Thakur, Saparov & Ribeiro, *DeclineCraft*, [2610.28340](https://arxiv.org/abs/2610.28340), 2026. Read | Iterative text retrieval lowers correct abstention in 30 of 40 settings (about 56 to 46%) while accuracy hardly changes (68.5 to 69.3%). | **Closest threat.** "Accuracy is the wrong measure of extra retrieval" is theirs too, for text and without a risk limit. We may only claim the certified-risk version on long visual documents. |
+| Yang et al., *Knowing You Don't Know* (SIM-RAG), [2505.02811](https://arxiv.org/abs/2505.02811), SIGIR 2025. Read | A trained critic rejects an answer and starts another search round. | Conditional search after a failed attempt is **not new**. Our refusal rule is an untrained special case. What we add is a paired test against always looking and against the same number of looks spent on low scores. |
+| Park, Cho & Lee, *Stop-RAG*, [2510.14337](https://arxiv.org/abs/2510.14337), NeurIPS 2025 workshop. Read | A learned value function decides when to stop. | A stronger trained baseline that we did not run. No abstention or risk reported. |
+| Wei et al., *Skill-RAG*, [2604.15771](https://arxiv.org/abs/2604.15771), 2026. Read | A probe on hidden states detects failure, then picks a repair. | Same family. Needs hidden states and training. |
+| *SURE-RAG*, [2605.03534](https://arxiv.org/abs/2605.03534), 2026. Read | Better ranking helps at low coverage; strict thresholds collapse coverage. | Our low coverage at 10% risk is a known effect. |
+| Franc, Prusa & Voracek, *Optimal Strategies for Reject Option Classifiers*, [JMLR 24(11), 2023](https://jmlr.org/papers/v24/21-0048.html). Read | The same optimal rule solves the cost, bounded-risk and bounded-coverage problems. | Our maths note uses this setting. Nothing in it is a new theorem. |
+| *MMLongBench-Doc-V2*, [2608.03397](https://arxiv.org/abs/2608.03397), 2026. Read | Corrects 106 of 1,082 annotations, 64 of them answers. | About 6% of our reference answers on that benchmark may be wrong. We have not rescored with it. A limitation to state. |
+
+BCEA already shows that *targeted* acquisition beats full acquisition at equal risk (coverage 0.32 against 0.22 on single images). "Spend looks selectively" is therefore
+not our idea either.
+
 ## What we can still claim
 
 Comparing extra steps at equal certified risk is **not new** (BCEA, BalanceRAG). To our knowledge, after this search, these parts are:
 
 1. The comparison on long visual documents, with documents as the calibration unit, set against the gain in accuracy.
 2. The account of why the two differ: the accuracy gain is made of refusals that became attempts, and the lower share of right answers shown is
-   the size that this dilution alone predicts.
+   the size that this dilution alone predicts. The accounting identity in `THEORY.md` splits any such change into right answers gained and right answers given back.
 3. The count of MMLongBench-Doc PDFs that text-layer search cannot see (29 of 135).
 
-This is an empirical contribution from one system. The theorems are not ours.
+4. If `PROTOCOL_2.md` part A passes on unseen documents: the simplest trigger, a refusal, keeps the accuracy of the full loop with well under 60% of its extra looks.
+
+This is an empirical contribution. A small second system is tested in `PROTOCOL_2.md` part B. The theorems are not ours.

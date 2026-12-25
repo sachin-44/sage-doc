@@ -1,0 +1,198 @@
+{
+ "risk_limit": 0.1,
+ "status": "exploratory",
+ "MMLongBench-Doc": {
+  "one look (selective prediction with risk control)": {
+   "extra_looks": 0.0,
+   "accuracy": 0.3071,
+   "yield": 0.0885,
+   "yield_minus_one_look": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy_minus_always": [
+    0.0018,
+    -0.0192,
+    0.0229
+   ]
+  },
+  "always look again (our loop)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3052,
+   "yield": 0.0969,
+   "yield_minus_one_look": [
+    0.0084,
+    -0.0067,
+    0.0204
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again on low scores (targeted acquisition, as in BCEA)": {
+   "extra_looks": 0.697,
+   "accuracy": 0.2988,
+   "yield": 0.0893,
+   "yield_minus_one_look": [
+    0.0009,
+    -0.0098,
+    0.0102
+   ],
+   "accuracy_minus_always": [
+    -0.0064,
+    -0.0204,
+    0.0072
+   ]
+  },
+  "keep the higher-scored of the two answers": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3116,
+   "yield": 0.0968,
+   "yield_minus_one_look": [
+    0.0083,
+    -0.0066,
+    0.0208
+   ],
+   "accuracy_minus_always": [
+    0.0064,
+    -0.0046,
+    0.0177
+   ]
+  },
+  "show only if both looks agree (self-consistency)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3052,
+   "yield": 0.0899,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0082,
+    0.0095
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again only after a refusal (ours)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3034,
+   "yield": 0.0936,
+   "yield_minus_one_look": [
+    0.0051,
+    -0.0052,
+    0.0157
+   ],
+   "accuracy_minus_always": [
+    -0.0018,
+    -0.0166,
+    0.0132
+   ]
+  },
+  "random questions, same number of looks (mean of 20)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3073,
+   "yield": 0.0939
+  }
+ },
+ "LongDocURL": {
+  "one look (selective prediction with risk control)": {
+   "extra_looks": 0.0,
+   "accuracy": 0.3478,
+   "yield": 0.1484,
+   "yield_minus_one_look": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy_minus_always": [
+    -0.053,
+    -0.08,
+    -0.0251
+   ]
+  },
+  "always look again (our loop)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4008,
+   "yield": 0.1419,
+   "yield_minus_one_look": [
+    -0.0065,
+    -0.0352,
+    0.0234
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again on low scores (targeted acquisition, as in BCEA)": {
+   "extra_looks": 0.383,
+   "accuracy": 0.3796,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0127,
+    0.0189
+   ],
+   "accuracy_minus_always": [
+    -0.0212,
+    -0.0412,
+    0.0
+   ]
+  },
+  "keep the higher-scored of the two answers": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4143,
+   "yield": 0.1419,
+   "yield_minus_one_look": [
+    -0.0065,
+    -0.0352,
+    0.0234
+   ],
+   "accuracy_minus_always": [
+    0.0135,
+    0.0018,
+    0.0252
+   ]
+  },
+  "show only if both looks agree (self-consistency)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4008,
+   "yield": 0.169,
+   "yield_minus_one_look": [
+    0.0206,
+    0.0044,
+    0.0541
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again only after a refusal (ours)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.4104,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0194,
+    0.025
+   ],
+   "accuracy_minus_always": [
+    0.0096,
+    -0.0116,
+    0.0313
+   ]
+  },
+  "random questions, same number of looks (mean of 20)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.3667,
+   "yield": 0.1356
+  }
+ }
+}

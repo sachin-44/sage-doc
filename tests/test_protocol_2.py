@@ -57,3 +57,11 @@ def test_second_system_tells_new_evidence_from_a_second_try():
 def test_only_whole_documents_count():
     want = [{"qid": str(i), "doc_id": "ab"[i % 2]} for i in range(6)]
     assert {r["doc_id"] for r in p.whole_documents([w for w in want if w["qid"] != "0"], want, ["a", "b"])} == {"b"}
+
+
+def test_agreement_raises_yield_only_when_it_carries_information():
+    rng, n = np.random.default_rng(1), 900
+    d, right, u = np.repeat(np.arange(150), 6), (rng.random(n) < .4).astype(float), rng.random(n)
+    good, blind = np.where(right == 1, rng.random(n) < .9, rng.random(n) < .2), rng.random(n) < .5
+    a, b = (p.agreement_test(d, (u, right), (u, right), s, 300) for s in (good, blind))
+    assert a["R3_at_10"]["supported"] and not b["R3_at_10"]["supported"]
