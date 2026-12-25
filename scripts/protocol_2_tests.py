@@ -14,7 +14,6 @@ import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 from confirmatory_amendment import complete, two_sided  # noqa: E402
-from fit_second_score import features, predict  # noqa: E402
 from look_again_rules import rules  # noqa: E402
 from sagedoc.agent.loop import is_not_answerable as refused  # noqa: E402
 from why_no_yield import ci, norm, recalibrated  # noqa: E402
@@ -27,11 +26,8 @@ REDRAFT_CHECK, SECOND_TESTS = "show only if a redraft agrees", ("G1", "G2", "G3"
 
 
 def second_score(look):
-    """Score of a Gemma answer, between 0 and 1, with weights fitted on the old documents. A refusal is never shown."""
-    if refused(look["draft"]):
-        return 0.0
-    w = json.loads((ROOT / "protocol/second_system_score.json").read_text())["weights"]
-    return float(predict(np.array(list(w.values())), features(look))[0])
+    """Score of a Gemma answer, between 0 and 1: its stated chance. Ties are broken by the share of its words found on one page. A refusal is never shown."""
+    return 0.0 if refused(look["draft"]) else (look["said"] + look["words_on_page"] / 2) / 100.5
 
 
 def arms_of(s0, y0, na0, s1, y1, steps, rank):

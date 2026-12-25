@@ -41,21 +41,27 @@ of each question, and questions do not influence each other, so the rule is repl
 
 ## Part B. A second system on unseen documents
 
-Fixed on @@DATE@@, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.
+Fixed on 25 December 2026, 21:05 UTC, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.
 
 **System** (`scripts/second_system.py`). It shares no model with the first one. Gemma 4 26B reads page images and states three candidate answers with their chances. Page
 search is keyword search only. Every question gets three recorded steps, whatever the score:
 
 1. *look 1*: the four best pages;
 2. *redraft*: the same pages and prompt, sampled again at temperature 1 (no new evidence);
-3. *look 2*: the same pages cut in halves at twice the resolution, plus the next two pages.
+3. *look 2*: the same pages together with the next two pages.
 
-**Score.** A logistic model of five facts about the answer (stated chance, answer text found on a page, share of its words on a page, number of items, whether the question asks for a list).
-Fitted on @@FIT@@ of the 160 old documents. Weights: `protocol/second_system_score.json`. Held-out documents: AUROC @@AUC@@, against @@AUC0@@ for the stated chance alone. A refusal is never shown.
-A separate check by the same model was tried first and dropped, because it said 100% for every answer.
+Every question gets look 2, so "always looking again" costs one extra look per question.
 
-**Data.** The 236 unseen documents in the seeded order of `protocol/second_system_docs.txt`. The run goes through them in that order and stops at the clock, not at a result: at the latest at
-@@STOP@@, or when the free daily limit is used up. Only documents with a record for every question count. The run prints counts and never accuracy. The test script is run once, after the stop.
+**Score.** The stated chance of the best answer. Ties are broken by the share of the answer's words found on one of the pages. A refusal scores 0 and is never shown. Nothing is trained.
+
+**Choices made on old documents** (34 questions from 34 documents, `results/second_system/pilot_old_documents.jsonl`, and a few early trials):
+- A separate check by the same model was dropped, because it said 100% for every answer. Three candidate answers with chances give more spread (AUROC 0.82 on 70 answers).
+- A small trained score was dropped: 0.61 on held-out documents.
+- Two versions of look 2 were tried. Halves of pages at twice the resolution gave 11 right answers of 34, the version kept here gave 14, the first look 13. This choice favours look 2 slightly, and only the unseen run counts.
+- In the pilot, look 2 repeated 14 real answers, 11 of them right, and changed 8, of which 2 had been right and 3 were right afterwards. The redraft changed only 2 of 22. That is why G4 is a test.
+
+**Data.** The 236 unseen documents in the seeded order of `protocol/second_system_docs.txt`. The run goes through them in that order and stops at the clock, not at a result: at
+02:30 UTC on 26 December, or earlier if the free daily limit is used up. Only documents with a record for every question count. The run prints counts and never accuracy. The test script is run once, after the stop.
 
 **Tests** (`scripts/protocol_2_tests.py second`), 2,000 document resamples, Holm correction over the four, 10% risk limit:
 
@@ -67,5 +73,5 @@ A separate check by the same model was tried first and dropped, because it said 
 
 Everything else in the output is description: accuracy of look 2 against the redraft, risk limits from 2 to 20%, and the refusal rule against the lowest scores.
 
-**Power.** With about 100 documents the smallest effects found 80% of the time are near 5 points for yield and accuracy. These tests can support a large effect. **A failed test here will say little**,
+**Power.** With about 120 documents the smallest effects found 80% of the time are near 5 points for yield and accuracy. These tests can support a large effect. **A failed test here will say little**,
 and will not be reported as "no effect".

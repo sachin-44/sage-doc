@@ -5,9 +5,9 @@
 Three recorded steps for every question, whatever the scores say, so that any stopping rule can be replayed offline:
   look 1    the four best pages by keyword search, one image each
   redraft   the same four pages, the same prompt, sampled at temperature 1      (control: no new evidence)
-  look 2    those pages again, cut in two halves at twice the resolution, plus the next two pages
-Each step stores the answer, the stated chance and a few facts about how well the page text supports the answer. The score is a small logistic
-model of these facts (`score`), fitted on old documents only. There is no separate verifier: a check by the same model always said 100%.
+  look 2    those pages again together with the next two pages
+Each step stores the answer, the stated chance and a few facts about how well the page text supports the answer. The score is the stated chance,
+with ties broken by the page text (`protocol_2_tests.second_score`). There is no separate verifier: a check by the same model always said 100%.
 Uses the free Gemini API tier only. Rerun the same command to resume.
 """
 import argparse
@@ -15,6 +15,7 @@ import base64
 import io
 import json
 import os
+import random
 import re
 import sys
 import threading
@@ -123,14 +124,9 @@ def ask(model, images, text, temperature):
     raise RuntimeError("the service stayed busy")
 
 
-def jpeg(page, px, half=None):
-    im = page.render(scale=px / max(page.get_size())).to_pil().convert("RGB")
-    if half is not None:
-        w, h = im.size
-        im = im.crop((0, 0, w, int(h * .53)) if half == 0 else (0, int(h * .47), w, h)) if h >= w else im.crop(
-            (0, 0, int(w * .53), h) if half == 0 else (int(w * .47), 0, w, h))
+def jpeg(page, px):
     b = io.BytesIO()
-    im.save(b, "JPEG", quality=85)
+    page.render(scale=px / max(page.get_size())).to_pil().convert("RGB").save(b, "JPEG", quality=85)
     return base64.b64encode(b.getvalue()).decode()
 
 
@@ -146,7 +142,7 @@ def evidence(item, cache):
         s = bm25.get_scores(tokenize(item.question))
         top = [pages[i] for i in sorted(range(len(pages)), key=lambda i: (-s[i], i))[:6]]
         one = [jpeg(pdf[p], 1024) for p in top[:4]]
-        two = [jpeg(pdf[p], 2048, h) for p in top[:4] for h in (0, 1)] + [jpeg(pdf[p], 1024) for p in top[4:6]]
+        two = one + [jpeg(pdf[p], 1024) for p in top[4:6]]
     return top, one, two, {p: words[p] for p in top}, sorted(map(float, s), reverse=True)[:6]
 
 
@@ -182,11 +178,18 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--hours", type=float, default=6)
     ap.add_argument("--limit", type=int, default=10**9, help="stop after this many questions (pilots)")
+    ap.add_argument("--per_doc", type=int, default=10**9, help="questions per document, picked at random (pilots)")
     ap.add_argument("--workers", type=int, default=6)
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     order = {d: i for i, d in enumerate(a.docs.read_text().split())}
-    items = sorted((x for x in load_longdocurl(a.root) if x.doc_id in order), key=lambda x: (order[x.doc_id], x.qid))[: a.limit]
+    items = sorted((x for x in load_longdocurl(a.root) if x.doc_id in order), key=lambda x: (order[x.doc_id], x.qid))
+    if a.per_doc < 10**9:
+        by = {}
+        for x in items:
+            by.setdefault(x.doc_id, []).append(x)
+        items = [x for v in by.values() for x in random.Random(v[0].doc_id).sample(v, min(a.per_doc, len(v)))]
+    items = items[: a.limit]
     done = {json.loads(x)["qid"] for x in a.out.open()} if a.out.exists() else set()
     todo, end, cache, lock, stop = [x for x in items if x.qid not in done], time.time() + 3600 * a.hours, {}, threading.Lock(), []
 

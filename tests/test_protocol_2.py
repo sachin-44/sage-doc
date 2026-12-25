@@ -67,11 +67,6 @@ def test_agreement_raises_yield_only_when_it_carries_information():
     assert a["R3_at_10"]["supported"] and not b["R3_at_10"]["supported"]
 
 
-def test_score_model_learns_and_a_refusal_scores_zero():
-    from fit_second_score import auroc, fit, predict
-    rng = np.random.default_rng(0)
-    X = rng.random((400, 5))
-    y = (rng.random(400) < 1 / (1 + np.exp(4 - 8 * X[:, 0]))).astype(float)
-    w = fit(X, y)
-    assert auroc(predict(w, X), y) > .8 and w[1] > 1
-    assert p.second_score({"draft": NA}) == 0
+def test_second_score_orders_by_stated_chance_then_page_text():
+    f = lambda said, words, draft="x": p.second_score({"draft": draft, "said": said, "words_on_page": words})  # noqa: E731
+    assert f(100, 1) == 1 > f(100, 0) > f(99, 1) > f(99, 0) > f(100, 1, NA) == 0
