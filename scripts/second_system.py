@@ -1,12 +1,12 @@
-"""A second system that shares no model with the first: Gemma 4 31B reads page images, Gemma 4 26B checks the answer.
+"""A second system that shares no model with the first: Gemma 4 26B reads page images and, in a separate call, checks the answer.
 
     python scripts/second_system.py --root data/longdocurl --docs <file with document ids> --out runs/gemma/results.jsonl [--hours 6]
 
-Four recorded steps for every question, whatever the scores say, so that any stopping rule can be replayed offline:
+Three recorded steps for every question, whatever the scores say, so that any stopping rule can be replayed offline:
   look 1    the four best pages by keyword search, one image each            -> answer, check
   redraft   the same four pages, the same prompt, sampled again              -> answer, check   (control: no new evidence)
   look 2    those pages again, cut in two halves at twice the resolution,
-            plus the next four pages                                         -> answer, check
+            plus the next two pages                                          -> answer, check
 Uses the free Gemini API tier only. Rerun the same command to resume.
 """
 import argparse
@@ -32,7 +32,7 @@ from sagedoc.eval.datasets import load_longdocurl  # noqa: E402
 from sagedoc.eval.metrics import is_correct  # noqa: E402
 from sagedoc.retrieval.bm25 import tokenize  # noqa: E402
 
-READER, CHECKER = "gemma-4-31b-it", "gemma-4-26b-a4b-it"
+READER = CHECKER = "gemma-4-26b-a4b-it"  # 31B was tried first and was too slow on the free tier
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 PDF_LOCK = threading.Lock()  # PDFium is not thread-safe
 
@@ -63,8 +63,15 @@ class Limiter:
                     return
             time.sleep(0.5)
 
+    def refund(self, tokens):
+        """A call the busy service turned away used no tokens."""
+        with self.lock:
+            k = next((i for i in range(len(self.log) - 1, -1, -1) if self.log[i][1] == tokens), None)
+            if k is not None:
+                self.log[k] = (self.log[k][0], 0)
 
-LIMIT = {READER: Limiter(), CHECKER: Limiter()}
+
+LIMIT = {READER: Limiter()}
 COUNT = {}
 
 
@@ -77,8 +84,9 @@ def ask(model, images, text, temperature, field):
     body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": i}} for i in images] + [{"text": text}]}],
             "generationConfig": {"temperature": temperature, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
     data, raw, bad = json.dumps(body).encode(), "", 0
-    for attempt in range(60):
-        LIMIT[model].wait(270 * len(images) + 200)
+    need = 270 * len(images) + 200
+    for attempt in range(120):
+        LIMIT[model].wait(need)
         req = urllib.request.Request(API.format(model), data, {"content-type": "application/json",
                                                                "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "set-by-proxy")})
         try:
@@ -96,7 +104,9 @@ def ask(model, images, text, temperature, field):
                 raise QuotaGone(msg[:600]) from None
             if e.code not in (429, 500, 502, 503, 504):
                 raise RuntimeError(f"{e.code} {msg[:300]}") from None
-            time.sleep(min(2 + attempt, 20))
+            if e.code != 429:
+                LIMIT[model].refund(need)
+            time.sleep(min(1 + attempt / 2, 10) if e.code != 429 else min(5 + attempt, 20))
         except (AttributeError, KeyError, TypeError, ValueError):  # unreadable reply
             bad += 1
             if bad == 3:
@@ -125,9 +135,9 @@ def evidence(item, cache):
         if key not in cache:
             cache[key] = BM25Okapi([tokenize(pdf[p].get_textpage().get_text_range()) or ["<empty>"] for p in pages])
         s = cache[key].get_scores(tokenize(item.question))
-        top = [pages[i] for i in sorted(range(len(pages)), key=lambda i: (-s[i], i))[:8]]
+        top = [pages[i] for i in sorted(range(len(pages)), key=lambda i: (-s[i], i))[:6]]
         one = [jpeg(pdf[p], 1024) for p in top[:4]]
-        two = [jpeg(pdf[p], 2048, h) for p in top[:4] for h in (0, 1)] + [jpeg(pdf[p], 1024) for p in top[4:]]
+        two = [jpeg(pdf[p], 2048, h) for p in top[:4] for h in (0, 1)] + [jpeg(pdf[p], 1024) for p in top[4:6]]
     return top, one, two
 
 
@@ -177,9 +187,13 @@ def main():
         with lock, a.out.open("a") as f:
             f.write(json.dumps(r) + "\n")
             done.add(item.qid)
-            if len(done) % 10 == 0:
-                print(f"{len(done)}/{len(items)} {COUNT}", flush=True)  # counts only, never accuracy
 
+    def status():
+        while not stop:
+            time.sleep(60)
+            print(time.strftime("%H:%M"), f"{len(done)}/{len(items)} saved, calls {COUNT}", flush=True)  # counts only, never accuracy
+
+    threading.Thread(target=status, daemon=True).start()
     with ThreadPoolExecutor(a.workers) as pool:
         list(pool.map(work, todo))
     print(f"SAVED {len(done)} of {len(items)}", COUNT, *stop, flush=True)

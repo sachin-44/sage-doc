@@ -100,4 +100,11 @@ p-values, so a reader can apply the stricter correction (0.0167 for the smallest
 - **24 December, H3:** complete, 262 of 262 questions, code commit `aafcc23`, frozen script unchanged. Accuracy +4.2 points, 95% interval
   −1.5 to +10.4. **Not supported.** As stated above, OCR stays because it repairs page search, and no accuracy benefit is claimed. The run
   without OCR on the same library versions has not been done.
-- H1, H2, H2b, H4 and H5: not run.
+- **25 and 26 December, unseen documents:** shards 0 and 1 complete (447 and 475 of 1,287 questions, 158 of 236 documents, no failed questions). Shard 2 is still to
+  run. H1, H2, H2b, H4 and H5: not run.
+- **Seal broken in part, 26 December (Indian time):** the run script prints a summary when a shard ends. The summary of shard 1 (first and last accuracy, area under
+  the risk curve at both looks, mean number of steps) was seen by the author and by the AI assistant that writes the code. No yield, risk or per-question
+  outcome was seen, and shard 0 was not summarised. All tests above were fixed before this and stay as they are. The tests in `PROTOCOL_2.md` were written
+  afterwards, so for the first system they are **not** blind to the shard 1 accuracies. They compare rules that the summary does not report on.
+- **Sessions:** shard 1 was finished over five resumed sessions, and part of it ran on another Kaggle account of the author. Each session stored the same code commit, package versions
+  and model revisions.
