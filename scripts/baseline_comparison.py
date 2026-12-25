@@ -19,6 +19,35 @@ from why_no_yield import ci, norm, recalibrated  # noqa: E402
 ALPHA, RANDOM = 0.10, 20
 
 
+def change_groups(d, s0, s1, y0, y1, steps, na0, na1, same, boots):
+    """How often the last answer is right, by what the extra looks did to the first one."""
+    nd = d.max() + 1
+    mult = np.stack([np.bincount(x, minlength=nd) for x in np.random.default_rng(0).integers(0, nd, (boots, nd))])
+    groups = {"stopped at the first look": (steps == 0) & ~na0, "same answer after more looks": same & ~na0 & (steps > 0),
+              "another answer after more looks": ~same & ~na0 & ~na1, "refusal became an answer": na0 & ~na1}
+    share = lambda g: (y1[g].mean(), (mult @ np.bincount(d[g], y1[g], minlength=nd)) / (mult @ np.bincount(d[g], minlength=nd)))  # noqa: E731
+    out = {k: {"questions": int(g.sum()), "right_first": round(float(y0[g].mean()), 4), "right_last": ci(*share(g)), "median_first_score": round(float(np.median(s0[g])), 3),
+               "median_last_score": round(float(np.median(s1[g])), 3)} for k, g in groups.items()}
+    a, b = share(groups["same answer after more looks"]), share(groups["another answer after more looks"])
+    out["same_minus_another"] = ci(a[0] - b[0], a[1] - b[1])
+    return out
+
+
+def honest_choice(d, arms, reps=60):
+    """Pick the best rule on half of the documents, then measure it on the other half. Removes the reward for having tried several."""
+    rng, nd, gain, chosen = np.random.default_rng(0), d.max() + 1, [], np.zeros(len(arms), int)
+    for _ in range(reps):
+        c, out = rng.permutation(nd) < nd // 2, []
+        for side in (c, ~c):
+            k = side[d]
+            dd = np.unique(d[k], return_inverse=True)[1]
+            out.append([recalibrated(dd, [(a[k], b[k])], ALPHA, "document", 2)[0][0] for a, b in arms])
+        j = int(np.argmax(out[0]))
+        chosen[j] += 1
+        gain.append(out[1][j] - out[1][0])
+    return {"times_chosen": chosen.tolist(), "yield_gain_on_the_other_half": round(float(np.mean(gain)), 4), "spread_over_splits": round(float(np.std(gain)), 4)}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--logs", type=Path, required=True)
@@ -56,9 +85,12 @@ def main():
                for i, (k, v) in enumerate(arms.items())}
         out["random questions, same number of looks (mean of 20)"] = {"extra_looks": round(float(steps[ref].sum() / steps.sum()), 3), "accuracy": round(float(np.mean(ra)), 4),
                                                                     "yield": round(float(np.mean(rp)), 4)}
+        out["groups"] = change_groups(d, s0, s1, y0, y1, steps, na0, D["refusal"], same, a.boots)
+        out["honest_choice"] = honest_choice(d, [v[0] for v in arms.values()])
         res[name] = out
         print(name)
-        for k, v in out.items():
+        print("  ", out["honest_choice"], out["groups"])
+        for k, v in list(out.items())[:7]:
             print(f"  {k:62s} {v['extra_looks']:.2f} acc {v['accuracy']:.3f} yield {v['yield']:.3f} {v.get('yield_minus_one_look', '')} {v.get('accuracy_minus_always', '')}")
     a.out.write_text(json.dumps(res, indent=1))
 

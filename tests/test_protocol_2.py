@@ -40,7 +40,7 @@ def test_rule_fails_when_answers_gain_too():
 def second_world(redraft_same, seed=0):
     rows = []
     for r in world(.4, .05, seed=seed):
-        look = lambda d, c, s: {"draft": d, "correct": c, "said": 100 * s, "checked": 100 * s, "seen": "", "raw": ""}  # noqa: E731
+        look = lambda d, c, s: {"draft": d, "correct": c, "said": 100 * s, "seen": "", "raw": ""}  # noqa: E731
         last = look(r["draft"], r["correct"], r["score"])
         rows.append({"qid": r["qid"], "doc_id": r["doc_id"], "look1": look(r["draft0"], r["correct0"], r["score0"]), "look2": last,
                      "redraft": last if redraft_same else look(r["draft0"], r["correct0"], r["score0"])})
@@ -50,8 +50,8 @@ def second_world(redraft_same, seed=0):
 def test_second_system_tells_new_evidence_from_a_second_try():
     plain = lambda x: 0.0 if x["draft"] == NA else x["said"] / 100  # noqa: E731
     a, b = (p.second(second_world(same), 300, score=plain) for same in (False, True))
-    assert a["G2"]["supported"] and not b["G2"]["supported"]
-    assert a["G1"]["accuracy_gain"][1] > 0
+    assert a["accuracy_look2_minus_redraft"][1] > 0 and b["accuracy_look2_minus_redraft"] == [0, 0, 0]
+    assert a["G1"]["accuracy_gain"][1] > 0 and not b["G4"]["supported"]
 
 
 def test_only_whole_documents_count():
@@ -65,3 +65,13 @@ def test_agreement_raises_yield_only_when_it_carries_information():
     good, blind = np.where(right == 1, rng.random(n) < .9, rng.random(n) < .2), rng.random(n) < .5
     a, b = (p.agreement_test(d, (u, right), (u, right), s, 300) for s in (good, blind))
     assert a["R3_at_10"]["supported"] and not b["R3_at_10"]["supported"]
+
+
+def test_score_model_learns_and_a_refusal_scores_zero():
+    from fit_second_score import auroc, fit, predict
+    rng = np.random.default_rng(0)
+    X = rng.random((400, 5))
+    y = (rng.random(400) < 1 / (1 + np.exp(4 - 8 * X[:, 0]))).astype(float)
+    w = fit(X, y)
+    assert auroc(predict(w, X), y) > .8 and w[1] > 1
+    assert p.second_score({"draft": NA}) == 0

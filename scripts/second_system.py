@@ -1,13 +1,13 @@
-"""A second system that shares no model with the first: Gemma 4 26B reads page images and, in a separate call, checks the answer.
+"""A second system that shares no model with the first: Gemma 4 26B reads page images and states three candidate answers with their chances.
 
     python scripts/second_system.py --root data/longdocurl --docs <file with document ids> --out runs/gemma/results.jsonl [--hours 6]
 
 Three recorded steps for every question, whatever the scores say, so that any stopping rule can be replayed offline:
-  look 1    the four best pages by keyword search, one image each            -> answer, check
-  redraft   the same four pages, the same prompt, sampled again              -> answer   (control: no new evidence)
-  look 2    those pages again, cut in two halves at twice the resolution,
-            plus the next two pages                                          -> answer, check
-A refusal is not checked: it is never shown.
+  look 1    the four best pages by keyword search, one image each
+  redraft   the same four pages, the same prompt, sampled at temperature 1      (control: no new evidence)
+  look 2    those pages again, cut in two halves at twice the resolution, plus the next two pages
+Each step stores the answer, the stated chance and a few facts about how well the page text supports the answer. The score is a small logistic
+model of these facts (`score`), fitted on old documents only. There is no separate verifier: a check by the same model always said 100%.
 Uses the free Gemini API tier only. Rerun the same command to resume.
 """
 import argparse
@@ -29,24 +29,19 @@ from rank_bm25 import BM25Okapi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sagedoc.agent.loop import is_not_answerable as refused  # noqa: E402
 from sagedoc.eval.datasets import load_longdocurl  # noqa: E402
 from sagedoc.eval.metrics import is_correct  # noqa: E402
 from sagedoc.retrieval.bm25 import tokenize  # noqa: E402
 
-READER = CHECKER = "gemma-4-26b-a4b-it"  # 31B was tried first and was too slow on the free tier
+READER = "gemma-4-26b-a4b-it"  # 31B was tried first and was too slow on the free tier
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 PDF_LOCK = threading.Lock()  # PDFium is not thread-safe
 
 READ = """You see pages of a PDF document. Answer the question from these pages only.
 Question: {q}
 Give the shortest exact answer: a word, number, name, title, or a comma-separated list. If the pages do not contain the answer, write Not answerable.
-Reply with JSON only: {{"answer": "...", "confidence": <0-100, the chance that the answer is exactly right>}}"""
-CHECK = """You see pages of a PDF document. Another system answered a question about it. About half of its answers are wrong.
-Question: {q}
-Proposed answer: {a}
-Look for the evidence yourself. Is the proposed answer complete and exactly right?
-Reply with JSON only: {{"evidence": "<at most 20 words that you read on the page, or none>", "probability": <0-100, the chance that the answer is exactly right>}}"""
+Give your best answer, then your second and third best different answers. For each give the chance (0-100) that it is exactly right and complete. The three chances add up to at most 100. Be honest about doubt: the question may ask for more than one item, the page may be hard to read, or the right page may be missing. On such questions about half of all answers are wrong.
+Reply with JSON only: {{"answers": [{{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}]}}"""
 
 
 class Limiter:
@@ -77,27 +72,33 @@ LIMIT = {READER: Limiter()}
 COUNT = {}
 
 
+def flat(a):
+    return ", ".join(map(str, a)) if isinstance(a, list) else str(a)
+
+
 class QuotaGone(Exception):
     pass
 
 
-def ask(model, images, text, temperature, field):
-    """One call. Returns (parsed JSON, raw text). Busy and rate errors are retried; bad JSON is retried twice."""
+def ask(model, images, text, temperature):
+    """One call. Returns (list of {answer, chance}, raw text). Busy and rate errors are retried; bad JSON is retried twice."""
     body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": i}} for i in images] + [{"text": text}]}],
             "generationConfig": {"temperature": temperature, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
     data, raw, bad = json.dumps(body).encode(), "", 0
-    need = 270 * len(images) + 200
+    need = 270 * len(images) + 350
     for attempt in range(120):
         LIMIT[model].wait(need)
         req = urllib.request.Request(API.format(model), data, {"content-type": "application/json",
                                                                "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "set-by-proxy")})
+        t = time.time()
         try:
             out = json.load(urllib.request.urlopen(req, timeout=120))
+            COUNT["seconds in good calls"] = round(COUNT.get("seconds in good calls", 0) + time.time() - t)
             COUNT[model, 200] = COUNT.get((model, 200), 0) + 1
             raw = "".join(p.get("text", "") for p in out["candidates"][0].get("content", {}).get("parts", []) if not p.get("thought"))
             m = re.search(r"\{.*\}", raw, re.S)
-            j = json.loads(m.group(0))
-            float(j[field])
+            j = [{"answer": flat(x["answer"]), "chance": float(x["chance"])} for x in json.loads(m.group(0))["answers"]]
+            j[0]  # at least one answer
             return j, raw
         except urllib.error.HTTPError as e:
             msg = e.read().decode()
@@ -109,10 +110,10 @@ def ask(model, images, text, temperature, field):
             if e.code != 429:
                 LIMIT[model].refund(need)
             time.sleep(min(1 + attempt / 2, 10) if e.code != 429 else min(5 + attempt, 20))
-        except (AttributeError, KeyError, TypeError, ValueError):  # unreadable reply
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):  # unreadable reply
             bad += 1
             if bad == 3:
-                return {}, raw
+                return [], raw
         except OSError:  # time-out or dropped connection
             COUNT[model, 0] = COUNT.get((model, 0), 0) + 1
     raise RuntimeError("the service stayed busy")
@@ -135,28 +136,38 @@ def evidence(item, cache):
         pages = [p for p in item.meta["page_window"] if p < len(pdf)] or list(range(len(pdf)))
         key = (item.doc_id, tuple(pages))
         if key not in cache:
-            cache[key] = BM25Okapi([tokenize(pdf[p].get_textpage().get_text_range()) or ["<empty>"] for p in pages])
-        s = cache[key].get_scores(tokenize(item.question))
+            words = [tokenize(pdf[p].get_textpage().get_text_range()) or ["<empty>"] for p in pages]
+            cache[key] = BM25Okapi(words), dict(zip(pages, words))
+        bm25, words = cache[key]
+        s = bm25.get_scores(tokenize(item.question))
         top = [pages[i] for i in sorted(range(len(pages)), key=lambda i: (-s[i], i))[:6]]
         one = [jpeg(pdf[p], 1024) for p in top[:4]]
         two = [jpeg(pdf[p], 2048, h) for p in top[:4] for h in (0, 1)] + [jpeg(pdf[p], 1024) for p in top[4:6]]
-    return top, one, two
+    return top, one, two, {p: words[p] for p in top}, sorted(map(float, s), reverse=True)[:6]
 
 
-def answer(images, item, temperature, check=True):
-    j, raw = ask(READER, images, READ.format(q=item.question), temperature, "confidence")
-    a = j.get("answer", "Not answerable")
-    a = ", ".join(map(str, a)) if isinstance(a, list) else str(a)
-    c = ask(CHECKER, images, CHECK.format(q=item.question, a=a), 0.0, "probability")[0] if check and not refused(a) else {}
-    return {"draft": a, "said": float(j.get("confidence", 0)), "checked": float(c.get("probability", 0)), "seen": str(c.get("evidence", ""))[:200],
-            "correct": int(is_correct(a, item.answer)), "raw": "" if j else raw[:300]}
+def support(a, question, words):
+    """How well the text of the pages supports the answer. Pages without text support nothing."""
+    t = tokenize(a)
+    runs = [" " + " ".join(w) + " " for w in words]
+    return {"on_page": int(bool(t) and any(" " + " ".join(t) + " " in r for r in runs)),
+            "words_on_page": round(max((sum(x in set(w) for x in t) / len(t) for w in words), default=0) if t else 0, 3),
+            "n_words": len(t), "n_items": a.count(",") + 1, "asks_list": int(bool(re.search(r"\b(list|names|which .*s|what are|enumerate)\b", question.lower())))}
+
+
+def answer(images, item, temperature, words):
+    j, raw = ask(READER, images, READ.format(q=item.question), temperature)
+    a = j[0]["answer"] if j else "Not answerable"
+    return {"draft": a, "said": j[0]["chance"] if j else 0.0, "others": [[x["answer"][:200], x["chance"]] for x in j[1:3]],
+            **support(a, item.question, words), "correct": int(is_correct(a, item.answer)), "raw": "" if j else raw[:300]}
 
 
 def run(item, cache):
     t = time.time()
-    top, one, two = evidence(item, cache)
-    looks = {"look1": answer(one, item, 0.0), "redraft": answer(one, item, 1.0, check=False), "look2": answer(two, item, 0.0)}
-    return {"qid": item.qid, "doc_id": item.doc_id, "question": item.question, "gold": item.answer, "pages": top,
+    top, one, two, words, scores = evidence(item, cache)
+    first, both = [words[p] for p in top[:4]], [words[p] for p in top]
+    looks = {"look1": answer(one, item, 0.0, first), "redraft": answer(one, item, 1.0, first), "look2": answer(two, item, 0.0, both)}
+    return {"qid": item.qid, "doc_id": item.doc_id, "question": item.question, "gold": item.answer, "pages": top, "search_scores": [round(x, 2) for x in scores],
             "evidence_pages": item.meta["evidence_pages"], "answer_format": item.meta["answer_format"], **looks, "seconds": round(time.time() - t, 1)}
 
 

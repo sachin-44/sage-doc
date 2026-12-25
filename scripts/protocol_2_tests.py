@@ -1,7 +1,7 @@
 """The tests fixed in docs/PROTOCOL_2.md.
 
     python scripts/protocol_2_tests.py first  <unseen shard 0> <shard 1> <shard 2>     # R1, R2, R3: the Qwen system, all three shards
-    python scripts/protocol_2_tests.py second <gemma results.jsonl> --docs protocol/second_system_docs.txt     # G1, G2, G3: the Gemma system
+    python scripts/protocol_2_tests.py second <gemma results.jsonl> --docs protocol/second_system_docs.txt     # G1 to G4: the Gemma system
 """
 import argparse
 import csv
@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 from confirmatory_amendment import complete, two_sided  # noqa: E402
+from fit_second_score import features, predict  # noqa: E402
 from look_again_rules import rules  # noqa: E402
 from sagedoc.agent.loop import is_not_answerable as refused  # noqa: E402
 from why_no_yield import ci, norm, recalibrated  # noqa: E402
@@ -22,11 +23,15 @@ ROOT = Path(__file__).resolve().parents[1]
 ALPHA, MARGIN, MOST_LOOKS, LIMITS = 0.10, 0.02, 0.60, (0.02, 0.05, 0.10, 0.15, 0.20)
 REFUSAL, ALWAYS, NEVER, LOWEST = "only after a refusal", "always (the system's loop)", "never", "lowest scores, same number of looks"
 CHECK, R3_LIMITS = "show only if both looks agree", (0.05, 0.10, 0.15, 0.20)
+REDRAFT_CHECK, SECOND_TESTS = "show only if a redraft agrees", ("G1", "G2", "G3", "G4")
 
 
 def second_score(look):
-    """Score of a Gemma answer, between 0 and 1. Fixed on the old documents. A refusal is never shown."""
-    return 0.0 if refused(look["draft"]) else (look["checked"] + look["said"]) / 200
+    """Score of a Gemma answer, between 0 and 1, with weights fitted on the old documents. A refusal is never shown."""
+    if refused(look["draft"]):
+        return 0.0
+    w = json.loads((ROOT / "protocol/second_system_score.json").read_text())["weights"]
+    return float(predict(np.array(list(w.values())), features(look))[0])
 
 
 def arms_of(s0, y0, na0, s1, y1, steps, rank):
@@ -92,8 +97,8 @@ def rule_test(M, share):
     return {"accuracy_minus_always": c, "share_of_extra_looks": share, "p": lower_p(dr, -MARGIN), "passes": bool(c[1] > -MARGIN and share[2] < MOST_LOOKS)}
 
 
-def above_zero(M, a, b):
-    p, dr = diff(M, a, b)
+def above_zero(M, a, b, what="acc"):
+    p, dr = diff(M, a, b, what)
     c = ci(p, dr)
     return {"difference": c, "p": lower_p(dr, 0), "passes": bool(c[1] > 0)}
 
@@ -129,20 +134,26 @@ def second(rows, boots=2000, score=second_score, verdicts=True):
     s0, s1, sr = (np.array([score(r[k]) for r in rows]) for k in ("look1", "look2", "redraft"))
     y0, y1, yr = (np.array([r[k]["correct"] for r in rows], float) for k in ("look1", "look2", "redraft"))
     na0, steps = np.array([refused(r["look1"]["draft"]) for r in rows]), np.ones(len(rows), int)
-    rank = np.array([r["look1"]["checked"] + r["look1"]["said"] for r in rows])
+    rank = np.where(na0, [r["look1"]["said"] / 100 for r in rows], s0)  # a refusal is ranked by its stated chance
     R, arms = arms_of(s0, y0, na0, s1, y1, steps, rank)
-    arms["redraft, no new evidence"] = (sr, yr)
+    text = {k: [norm(r[k]["draft"]) for r in rows] for k in ("look1", "look2", "redraft")}
+    same = {k: np.array([x == y for x, y in zip(text["look1"], text[k])]) for k in ("look2", "redraft")}
+    arms |= {"redraft, no new evidence": (sr, yr), CHECK: (np.where(same["look2"], s1, 0), y1), REDRAFT_CHECK: (np.where(same["redraft"], sr, 0), yr)}
     M = compare(d, arms, boots)
     yg, ag = diff(M, ALWAYS, NEVER, "yield"), diff(M, ALWAYS, NEVER)
     half = yg[1] - ag[1] / 2
-    g1 = {"accuracy_gain": ci(*ag), "yield_gain": ci(*yg), "yield_gain_minus_half_accuracy_gain": ci(yg[0] - ag[0] / 2, half), "p": two_sided(half)}
+    g1 = {"accuracy_gain": ci(*ag), "yield_gain": ci(*yg), "yield_gain_minus_half_accuracy_gain": ci(yg[0] - ag[0] / 2, half), "p": max(two_sided(half), two_sided(ag[1]))}
     g1["passes"] = bool(g1["yield_gain_minus_half_accuracy_gain"][2] < 0 and g1["accuracy_gain"][1] > 0)
-    out = {"system": "second", "questions": len(d), "documents": int(d.max() + 1), "arms": describe(M), "G1": g1, "G2": above_zero(M, ALWAYS, "redraft, no new evidence"),
-           "G3": rule_test(M, looks_share(d, R[REFUSAL], steps, boots)), "refusal_rule_minus_lowest_scores": ci(*diff(M, REFUSAL, LOWEST)),
-           "yield_refusal_rule_minus_always": ci(*diff(M, REFUSAL, ALWAYS, "yield")), "risk_curve_always_minus_never": risk_curve(d, arms, ALWAYS, NEVER, boots)}
+    out = {"system": "second", "questions": len(d), "documents": int(d.max() + 1), "refused_at_first_look": round(float(na0.mean()), 4), "arms": describe(M),
+           "G1": g1, "G2": above_zero(M, CHECK, NEVER, "yield"), "G3": rule_test(M, looks_share(d, R[REFUSAL], steps, boots)),
+           "G4": above_zero(M, CHECK, REDRAFT_CHECK, "yield"),
+           "accuracy_look2_minus_redraft": ci(*diff(M, ALWAYS, "redraft, no new evidence")), "accuracy_redraft_minus_one_look": ci(*diff(M, "redraft, no new evidence", NEVER)),
+           "accuracy_refusal_rule_minus_lowest_scores": ci(*diff(M, REFUSAL, LOWEST)), "yield_refusal_rule_minus_always": ci(*diff(M, REFUSAL, ALWAYS, "yield")),
+           "yield_check_minus_always": ci(*diff(M, CHECK, ALWAYS, "yield")),
+           "risk_curve_always_minus_never": risk_curve(d, arms, ALWAYS, NEVER, boots), "risk_curve_check_minus_never": risk_curve(d, arms, CHECK, NEVER, boots)}
     alive = True
-    for i, k in enumerate(sorted(("G1", "G2", "G3"), key=lambda k: out[k]["p"])):  # Holm
-        alive = alive and out[k]["p"] <= 0.05 / (3 - i)
+    for i, k in enumerate(sorted(SECOND_TESTS, key=lambda k: out[k]["p"])):  # Holm
+        alive = alive and out[k]["p"] <= 0.05 / (len(SECOND_TESTS) - i)
         out[k]["supported"] = bool(alive and out[k].pop("passes")) if verdicts else None
     return out
 

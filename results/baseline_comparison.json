@@ -96,6 +96,69 @@
    "extra_looks": 0.696,
    "accuracy": 0.3073,
    "yield": 0.0939
+  },
+  "groups": {
+   "stopped at the first look": {
+    "questions": 95,
+    "right_first": 0.6632,
+    "right_last": [
+     0.6632,
+     0.5556,
+     0.7556
+    ],
+    "median_first_score": 0.947,
+    "median_last_score": 0.947
+   },
+   "same answer after more looks": {
+    "questions": 137,
+    "right_first": 0.3139,
+    "right_last": [
+     0.3139,
+     0.2397,
+     0.3909
+    ],
+    "median_first_score": 0.74,
+    "median_last_score": 0.808
+   },
+   "another answer after more looks": {
+    "questions": 149,
+    "right_first": 0.2483,
+    "right_last": [
+     0.2148,
+     0.1393,
+     0.2893
+    ],
+    "median_first_score": 0.676,
+    "median_last_score": 0.731
+   },
+   "refusal became an answer": {
+    "questions": 174,
+    "right_first": 0.2414,
+    "right_last": [
+     0.2184,
+     0.1591,
+     0.2805
+    ],
+    "median_first_score": 0.442,
+    "median_last_score": 0.686
+   },
+   "same_minus_another": [
+    0.0991,
+    -0.0015,
+    0.2004
+   ]
+  },
+  "honest_choice": {
+   "times_chosen": [
+    3,
+    9,
+    1,
+    15,
+    9,
+    23
+   ],
+   "yield_gain_on_the_other_half": 0.0,
+   "spread_over_splits": 0.005
   }
  },
  "LongDocURL": {
@@ -193,6 +256,69 @@
    "extra_looks": 0.382,
    "accuracy": 0.3667,
    "yield": 0.1356
+  },
+  "groups": {
+   "stopped at the first look": {
+    "questions": 223,
+    "right_first": 0.6143,
+    "right_last": [
+     0.6143,
+     0.5337,
+     0.6889
+    ],
+    "median_first_score": 0.94,
+    "median_last_score": 0.94
+   },
+   "same answer after more looks": {
+    "questions": 241,
+    "right_first": 0.5851,
+    "right_last": [
+     0.5851,
+     0.5141,
+     0.6638
+    ],
+    "median_first_score": 0.783,
+    "median_last_score": 0.858
+   },
+   "another answer after more looks": {
+    "questions": 255,
+    "right_first": 0.2784,
+    "right_last": [
+     0.2745,
+     0.2111,
+     0.3383
+    ],
+    "median_first_score": 0.731,
+    "median_last_score": 0.831
+   },
+   "refusal became an answer": {
+    "questions": 188,
+    "right_first": 0.0106,
+    "right_last": [
+     0.3564,
+     0.2919,
+     0.4161
+    ],
+    "median_first_score": 0.447,
+    "median_last_score": 0.755
+   },
+   "same_minus_another": [
+    0.3106,
+    0.2158,
+    0.4118
+   ]
+  },
+  "honest_choice": {
+   "times_chosen": [
+    0,
+    4,
+    0,
+    0,
+    54,
+    2
+   ],
+   "yield_gain_on_the_other_half": 0.015,
+   "spread_over_splits": 0.0134
   }
  }
 }
