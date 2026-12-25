@@ -16,3 +16,20 @@ jobs:
       - run: python scripts/ci_gate.py runs/ci
       - uses: actions/upload-artifact@v4
         with: {name: demo-report, path: runs/ci/REPORT.md}
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build demo
+      - run: docker compose up -d demo && docker compose --profile api up -d api
+      - name: Demo, API and tests answer inside the image
+        run: |
+          for port in 8000 8001; do
+            for i in $(seq 40); do curl -fs localhost:$port/health && break || sleep 3; done
+            curl -fs localhost:$port/health
+          done
+          docker compose exec -T demo tesseract --version
+          docker compose exec -T demo python scripts/run_demo.py --docs 16 --out /tmp/ci
+          docker compose exec -T demo python scripts/ci_gate.py /tmp/ci
+      - if: failure()
+        run: docker compose logs
