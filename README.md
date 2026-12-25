@@ -10,13 +10,16 @@ On LongDocURL, looking again raised accuracy by 5.3 points (95% interval 2.5 to 
 may show at a certified 10% risk: −0.7 points (−3.5 to +2.3). The accuracy came from 188 refusals that turned into attempts, 67 of them right.
 Among 719 questions answered both times, 42 became right and 43 became wrong. With model-assisted labels on 627 questions, looking again did add
 right answers at a 5% limit. These results come from data that was read while the question
-was being formed, so they are **exploratory**. A test on 236 unseen PDFs is [fixed in advance](docs/PROTOCOL.md) and has not been run.
+was being formed, so they are **exploratory**. A test on 236 unseen PDFs is [fixed in advance](docs/PROTOCOL.md). Two of its three parts have run and stay sealed until the last one is done.
 
 ## Read first
 
 | | |
 |---|---|
-| [Paper draft](paper/SAGE-Doc_paper_v2.pdf) | the study, with proofs in the appendix |
+| [Paper draft](paper/SAGE-Doc_paper_v2.pdf) | the course version of the study, with proofs in the appendix |
+| [Research version](paper/SAGE-Doc_research_v3.pdf) | adds what to do with a second look, a failure breakdown and more related work |
+| [Second protocol](docs/PROTOCOL_2.md), [statistics audit](docs/STATISTICS_AUDIT.md), [theory note](docs/THEORY.md), [hostile review](docs/HOSTILE_REVIEW.md) | tests fixed in advance, and what the data can and cannot show |
+| [Annotation kit](annotation/GUIDELINES.md) | blinded label check for two people |
 | [Ledger](docs/LEDGER.md) | what was executed, what is only coded, what failed |
 | [Audit](docs/AUDIT.md) | weaknesses, scored |
 | [Literature matrix](docs/LITERATURE_MATRIX.md) | closest published work and what it takes away from our claims |

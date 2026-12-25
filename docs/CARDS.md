@@ -27,3 +27,7 @@ The exact revisions of the model weights were not recorded in the December runs.
 | Labels | model-extracted (MMLongBench-Doc), rules (LongDocURL), model-extracted for 627 | annotated evidence pages | string match for hijacking, rules for accuracy | rules, fixed in advance |
 | Status | exploratory | exploratory | supporting; filter tuned on 60 of the pairs | frozen protocol |
 | Output | branch `results` | `results/page_search.json` | branch `results` | to be written |
+
+## Dependency check, 25 December 2026
+
+`pip-audit` on `requirements.txt` and `requirements.lock`: one known issue, CVE-2026-137940 in Pillow 13.0.0 (a crash in `ImageMath` division). No fixed release exists yet. This code does not use `ImageMath`.

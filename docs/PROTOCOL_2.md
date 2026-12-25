@@ -38,3 +38,34 @@ of each question, and questions do not influence each other, so the rule is repl
   - Agreement between answers is a known confidence signal (self-consistency). The claim would be only that the same extra looks raise yield as a check and not as new answers.
 - Yields, and the full loop against one look at risk limits of 2, 5, 10, 15 and 20%, are described with intervals and carry no verdict. 10% stays the primary limit.
 - If R1 fails, the paper does not recommend the rule. If only R2 fails, the paper says that the rule is no better than spending the same looks on low scores.
+
+## Part B. A second system on unseen documents
+
+Fixed on @@DATE@@, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.
+
+**System** (`scripts/second_system.py`). It shares no model with the first one. Gemma 4 26B reads page images and states three candidate answers with their chances. Page
+search is keyword search only. Every question gets three recorded steps, whatever the score:
+
+1. *look 1*: the four best pages;
+2. *redraft*: the same pages and prompt, sampled again at temperature 1 (no new evidence);
+3. *look 2*: the same pages cut in halves at twice the resolution, plus the next two pages.
+
+**Score.** A logistic model of five facts about the answer (stated chance, answer text found on a page, share of its words on a page, number of items, whether the question asks for a list).
+Fitted on @@FIT@@ of the 160 old documents. Weights: `protocol/second_system_score.json`. Held-out documents: AUROC @@AUC@@, against @@AUC0@@ for the stated chance alone. A refusal is never shown.
+A separate check by the same model was tried first and dropped, because it said 100% for every answer.
+
+**Data.** The 236 unseen documents in the seeded order of `protocol/second_system_docs.txt`. The run goes through them in that order and stops at the clock, not at a result: at the latest at
+@@STOP@@, or when the free daily limit is used up. Only documents with a record for every question count. The run prints counts and never accuracy. The test script is run once, after the stop.
+
+**Tests** (`scripts/protocol_2_tests.py second`), 2,000 document resamples, Holm correction over the four, 10% risk limit:
+
+- **G1. Accuracy is not yield.** Look 2 raises accuracy (lower end above 0) **and** the yield gain minus half of the accuracy gain is below 0 (upper end). If accuracy does not rise, G1 fails and
+  the question does not arise for this system.
+- **G2. The second look as a check** (as R3): yield when an answer is shown only if look 2 repeats look 1, minus yield of look 1, is above 0.
+- **G3. Look again only after a refusal** (as R1): accuracy minus always looking again, lower end above −2 points, and under 60% of the extra looks.
+- **G4. New evidence or just a second try?** Yield of the check with look 2 minus yield of the same check with the redraft is above 0.
+
+Everything else in the output is description: accuracy of look 2 against the redraft, risk limits from 2 to 20%, and the refusal rule against the lowest scores.
+
+**Power.** With about 100 documents the smallest effects found 80% of the time are near 5 points for yield and accuracy. These tests can support a large effect. **A failed test here will say little**,
+and will not be reported as "no effect".

@@ -1,6 +1,6 @@
 # Research ledger
 
-Updated 24 December 2026. "Executed" means the code ran on real benchmark data or real models. "Coded" means it was written
+Updated 26 December 2026 (Indian time). "Executed" means the code ran on real benchmark data or real models. "Coded" means it was written
 and dry-run with stand-in models only.
 
 ## Results
@@ -16,6 +16,13 @@ and dry-run with stand-in models only.
 | Where H3 gained and lost | executed, exploratory, chosen after the result | `results/ocr_breakdown.json` |
 | Simulation of the guarantees | executed, synthetic data | `results/sanity_simulation.json` |
 | Live demo with a hosted model on a sample report | executed, two questions; a demonstration, not an evaluation | `app/research_demo.py` |
+| Six uses of the same looks, with our versions of published ideas | executed on logs, exploratory. The check rule gains +2.1 [+0.4, +5.4] on LongDocURL, +0.1 on MMLongBench-Doc; +1.5 and 0.0 when the rule is chosen on other documents | `results/baseline_comparison.json` |
+| Who should get the extra looks; right answers gained and given back | executed on logs, exploratory | `results/look_again_rules.json` |
+| Statistics audit: clustering, detectable effects, five risk limits | executed on logs | `docs/STATISTICS_AUDIT.md` |
+| Where answerable questions end | executed on logs | `results/failure_analysis.json` |
+| Paper numbers recomputed from raw logs in a clean checkout, 25 December | executed: `why_no_yield`, `matched_looks`, `supporting_counts` and `coverage_study` files identical | |
+| Full Docker image and both services | built and tested on GitHub's machines, 25 December | `.github/workflows/ci.yml`, job `docker` |
+| Unseen documents, shards 0 and 1 of 3 (922 of 1,287 questions) | executed, **sealed** | branches `results/confirm_ldu_unseen_s0`, `_s1` |
 | Planted-instruction test, 119 pairs | executed 21 December, supporting only | branch `results` |
 
 ## Negative or withdrawn
@@ -35,8 +42,10 @@ and dry-run with stand-in models only.
 
 | Item | Needs |
 |---|---|
-| Confirmatory run H1 and H2, 236 unseen PDFs, 1,287 questions | about 18.5 GPU hours, `notebooks/kaggle_confirmatory.ipynb` |
+| Last unseen shard, 365 questions, then H1 and H2 | about 5 GPU hours, `notebooks/kaggle_confirmatory.ipynb` |
 | Added tests H2b, H4, H5 | same records, `scripts/confirmatory_amendment.py`, tested on synthetic records |
+| R1, R2, R3 (`docs/PROTOCOL_2.md`) | same records, `scripts/protocol_2_tests.py first` |
+| Human check of labels, 219 answers and 20 for practice | two people and a third for disagreements, `annotation/` |
 
 ## Not done
 
@@ -45,7 +54,6 @@ and dry-run with stand-in models only.
 | Ablation of single tools | the logs keep the first and last look only; new runs log every look |
 | Stronger reader or verifier | GPU time |
 | Published systems run as baselines | GPU time; compared by reported numbers only |
-| Human check of labels | needs a person |
 | Judged labels for the other 411 LongDocURL questions | free daily limit of the labelling model |
 
 ## Risks
@@ -68,7 +76,14 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 | Workshop on trustworthy or agentic retrieval | borderline | realistic | a redraft control would help |
 | Main conference or journal | no | unlikely | a second, stronger system, published baselines run on the same questions, labels checked by people |
 
-## Next action
+## What to run next, in order
 
-Run the notebook jobs `unseen 0`, `1` and `2`, then `scripts/confirmatory_analysis.py` and
-`scripts/confirmatory_amendment.py`.
+| # | Experiment | Objection it answers | Cost | Chance of a useful result | Waits for |
+|---|---|---|---|---|---|
+| 1 | Last unseen shard, then the frozen tests once | everything is exploratory | 5 GPU h, free | high: either outcome is informative | the author's Kaggle sign-in |
+| 2 | Two people label 219 answers | labels are automatic | 4 h a person | high | two people |
+| 3 | Second system on unseen documents (part B) | one system | free tier, one night | medium: about 5 points can be detected | running |
+| 4 | Ablation of single looks from the unseen records, which keep every look | which tool matters? | none | medium | 1 |
+| 5 | Judged labels for the unseen records | label sensitivity | free daily limit, 3 to 5 days | medium | 1 |
+| 6 | Trained trigger (SIM-RAG style) fitted on old documents | weak baselines | CPU | medium: few training questions | 1 |
+| 7 | One stronger reader on the same questions | weak system | GPU beyond the free limit, or money | high for a main conference | the author's decision |

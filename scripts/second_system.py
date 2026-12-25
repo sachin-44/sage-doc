@@ -48,9 +48,13 @@ class Limiter:
     """Free tier: 30 requests and 16,000 input tokens a minute for each model."""
 
     def __init__(self, rpm=27, tpm=15000):
-        self.rpm, self.tpm, self.log, self.lock = rpm, tpm, [], threading.Lock()
+        self.rpm, self.tpm, self.log, self.lock, self.turn = rpm, tpm, [], threading.Lock(), threading.Lock()
 
     def wait(self, tokens):
+        with self.turn:  # one caller at a time, or small calls keep pushing large ones back
+            self._wait(tokens)
+
+    def _wait(self, tokens):
         while True:
             with self.lock:
                 now = time.time()
@@ -178,7 +182,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--hours", type=float, default=6)
     ap.add_argument("--limit", type=int, default=10**9, help="stop after this many questions (pilots)")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=6)
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     order = {d: i for i, d in enumerate(a.docs.read_text().split())}
