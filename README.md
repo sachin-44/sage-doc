@@ -66,7 +66,7 @@ an offline simulator and says so. With a real model it answers or stays silent a
 
 | Configuration | Model | Needs | Calibrated on |
 |---|---|---|---|
-| `configs/live_gemma.yaml` | Gemma 4 26B, free Gemini API tier | `GEMINI_API_KEY`; page images go to Google | 745 questions, 132 documents |
+| `configs/live_gemma.yaml` | Gemma 4 26B, free Gemini API tier | `GEMINI_API_KEY`; page images go to Google | 1,266 questions, 235 documents |
 | `configs/live_qwen.yaml` | Qwen2.5-VL 7B and 3B | two 16 GB GPUs and `requirements-full.txt`; nothing leaves the machine | 1,287 questions, 236 documents |
 
 ```bash

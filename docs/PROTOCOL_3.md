@@ -40,3 +40,21 @@ Intervals: 95%, 10,000 document resamples. Each test counts only if the one befo
 A1 is a loose check: with 103 documents the interval is about ±3 points, so it cannot show that the risk is at most 10%. The measured value is reported too.
 A2 can pass although more wrong answers are shown, as long as they stay within the limit. Wrong answers are therefore reported beside right ones.
 Labels are rule-based, as in the earlier tests.
+
+## Result (26 December 2026, 17:10 UTC)
+
+All 521 questions were answered. The raw records were committed before the test script ran, and the script ran once. Output: `results/agreement/test.json`.
+
+| Test | Estimate, points | Verdict |
+|---|---|---|
+| A1, risk at 10% | 12.6 [8.5, 17.3], needed an upper end below 15 | **not passed** |
+| A2, right answers shown at 10% | +11.9 [+8.4, +15.4] | does not count, because A1 failed |
+| A3, average of four limits | +3.7 [+2.0, +5.5] | does not count |
+
+**The app keeps the live rule.** The agreement rule showed far more right answers at 10% (40.9% against 29.0%), but also twice as many wrong ones (12.9% against 6.5%). At 15% and 20% it had no gain.
+
+Description, after the test: with all 1,266 Gemma questions as calibration data, the agreement rule needs a threshold of 0.951 instead of 0.947 at the 10% limit, and then shows 29.1% right answers against
+28.6% for the live rule. The gain came from one group of answers that share a stated chance of 95%, which sits just at the border of the 10% limit. It was not a better way to tell right from wrong answers.
+
+The live rule kept near its limits on the new documents: measured risk 5.8, 7.1, 16.6 and 22.4% at limits of 5, 10, 15 and 20%. The app is now calibrated on all 1,266 questions. The 10% threshold did not change. At 5% it
+now shows no answers, because even the surest answers are wrong slightly too often.

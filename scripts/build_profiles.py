@@ -36,8 +36,9 @@ def qwen():
 def gemma():
     want = list(csv.DictReader(open(ROOT / "protocol/longdocurl_unseen_questions.csv")))
     rows = whole_documents(lines("results/second_system/unseen_documents.jsonl"), want, (ROOT / "protocol/second_system_docs.txt").read_text().split())
+    rows += lines("results/agreement/new_documents.jsonl")  # the other 103 documents, from docs/PROTOCOL_3.md
     look = [r["look2"] if is_not_answerable(r["look1"]["draft"]) else r["look1"] for r in rows]
-    return [second_score(x) for x in look], [x["correct"] for x in look], [r["doc_id"] for r in rows], "results/second_system/unseen_documents.jsonl"
+    return [second_score(x) for x in look], [x["correct"] for x in look], [r["doc_id"] for r in rows], "results/second_system/unseen_documents.jsonl and results/agreement/new_documents.jsonl"
 
 
 def main():

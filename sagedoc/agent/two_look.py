@@ -1,9 +1,10 @@
 """One hosted model, at most two looks: four pages first, and six pages if the first answer is a refusal.
 
 The score is the chance that the model states, with ties broken by how many of the answer's words stand on one page.
-The steps, prompt and score are those of scripts/second_system.py, whose 745 scored questions calibrate this agent.
+The steps, prompt and score are those of scripts/second_system.py, whose output format all 1,266 calibration records share.
 With `agent.confirm`, a first answer is asked for again on the same pages. If the second draft differs, or the answer only came
 after a refusal, the score is 0, so the answer is never approved. Otherwise the score is the mean of both drafts.
+This option is off and has no calibration: it did not pass its test (docs/PROTOCOL_3.md).
 """
 
 from __future__ import annotations
