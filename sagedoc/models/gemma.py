@@ -38,7 +38,13 @@ class Limiter:
     def __init__(self, rpm: int = 27, tpm: int = 15000):
         self.rpm, self.tpm, self.log, self.lock = rpm, tpm, deque(), threading.Lock()
 
-    def wait(self, tokens: int, until: float) -> None:
+    def refund(self, entry: tuple) -> None:
+        """A call that the busy service turned away used no quota."""
+        with self.lock:
+            if entry in self.log:
+                self.log.remove(entry)
+
+    def wait(self, tokens: int, until: float) -> tuple:
         while True:
             with self.lock:
                 now = time.time()
@@ -46,7 +52,7 @@ class Limiter:
                     self.log.popleft()
                 if len(self.log) < self.rpm and sum(x[1] for x in self.log) + tokens <= self.tpm:
                     self.log.append((now, tokens))
-                    return
+                    return self.log[-1]
             if time.time() > until:
                 raise ServiceBusy("The free limit of requests a minute is reached. Try again in a minute.")
             time.sleep(0.5)
@@ -80,9 +86,9 @@ class GemmaReader:
         body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": jpeg(i)}} for i in images]
                                        + [{"text": PROMPT.format(q=question)}]}],
                 "generationConfig": {"temperature": 0.0, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
-        data, until, bad, pause = json.dumps(body).encode(), time.time() + self.patience, 0, 1.0
+        data, until, bad, pause = json.dumps(body).encode(), time.time() + self.patience, 0, 0.5
         while bad < 3:
-            self.limit.wait(270 * len(images) + 350, until)
+            entry = self.limit.wait(270 * len(images) + 350, until)
             try:
                 raw = self._post(data, max(5.0, until - time.time()))
                 self.calls += 1
@@ -95,10 +101,12 @@ class GemmaReader:
                     raise ServiceBusy("Today's free quota for this model is used up.") from None
                 if e.code not in (429, 500, 502, 503, 504):
                     raise RuntimeError(f"The model service refused the request ({e.code}).") from None
-                self._pause(pause, until)
+                if e.code != 429:
+                    self.limit.refund(entry)
+                self._pause(10 if e.code == 429 else pause, until)
             except OSError:  # time-out or dropped connection
                 self._pause(pause, until)
-            pause = min(pause * 1.5, 10)
+            pause = min(pause * 1.3, 3)  # at busy times about one call in eight gets through, and refusals come back at once
         return []
 
     @staticmethod

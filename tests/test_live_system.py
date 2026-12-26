@@ -1,7 +1,9 @@
 """The live system: calibration profiles, the two-look agent against its own records, the refusal rule, LangGraph, uploads, API and demo."""
+import io
 import json
 import math
 import sys
+import urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -128,6 +130,13 @@ def test_reader_errors(monkeypatch):
     reader(monkeypatch, "{}", OSError(), say("x", 5))
     monkeypatch.setattr(gemma.time, "sleep", lambda s: None)
     assert gemma.GemmaReader("m").answers("q", img)[0]["answer"] == "x"
+    busy = [urllib.error.HTTPError("", 503, "", {}, io.BytesIO(b"busy")) for _ in range(40)]
+    reader(monkeypatch, *busy, say("x", 5))
+    r = gemma.GemmaReader("m")
+    assert r.answers("q", img)[0]["answer"] == "x" and len(r.limit.log) == 1  # calls that were turned away do not use up our own limit
+    reader(monkeypatch, urllib.error.HTTPError("", 429, "", {}, io.BytesIO(b"GenerateRequestsPerDay")))
+    with pytest.raises(gemma.ServiceBusy, match="quota"):
+        r.answers("q", img)
 
 
 def test_uploads_are_checked_stored_and_deleted(live, tmp_path):
