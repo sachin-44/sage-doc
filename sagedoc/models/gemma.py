@@ -81,11 +81,11 @@ class GemmaReader:
     def __init__(self, model: str, patience: float = 150):
         self.model, self.patience, self.limit, self.calls = model, patience, Limiter(), 0
 
-    def answers(self, question: str, images: list[Image.Image]) -> list[dict]:
+    def answers(self, question: str, images: list[Image.Image], temperature: float = 0.0) -> list[dict]:
         """Best three answers. An empty list means that the model's reply could not be read three times."""
         body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": jpeg(i)}} for i in images]
                                        + [{"text": PROMPT.format(q=question)}]}],
-                "generationConfig": {"temperature": 0.0, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
+                "generationConfig": {"temperature": temperature, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
         data, until, bad, pause = json.dumps(body).encode(), time.time() + self.patience, 0, 0.5
         while bad < 3:
             entry = self.limit.wait(270 * len(images) + 350, until)

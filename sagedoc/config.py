@@ -54,6 +54,8 @@ class AgentConfig(BaseModel):
     # Which questions get extra looks. "low_score": refusals and drafts under stop_score (all benchmark runs).
     # "refusal": only drafts that refuse. On 1,287 unseen questions it kept the accuracy with 41% of the looks (test R1).
     look_when: Literal["low_score", "refusal"] = "low_score"
+    # two_look only: ask again with the same pages and approve an answer only if the second draft agrees (docs/PROTOCOL_3.md)
+    confirm: bool = False
     zoom_scale: float = 2.0
     start_modality: Literal["image", "text"] = "image"  # how retrieved pages are first shown to the reader
     # Final scoring pass for black-box APIs without logprobs (0 = off, use the plain verifier score).

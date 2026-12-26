@@ -28,6 +28,7 @@ class Action(str, Enum):
     ZOOM = "zoom"
     SWITCH_MODALITY = "switch_modality"
     RETRIEVE_MORE = "retrieve_more"
+    CONFIRM = "confirm"
 
 
 @dataclass

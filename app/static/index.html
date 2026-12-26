@@ -58,7 +58,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:
 </main>
 <script>
 const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n=='class'?e.className=v:n.startsWith('on')?e.addEventListener(n.slice(2),v):v!==false&&v!=null&&e.setAttribute(n,v===true?'':v);e.append(...k.filter(x=>x!=null));return e};
-const pct=(x,d=0)=>(100*x).toFixed(d)+'%',ACT={zoom:'Zoomed in on part of a page',switch_modality:'Switched between page picture and page text',retrieve_more:'Searched for two more pages',answer:'First look'};
+const pct=(x,d=0)=>(100*x).toFixed(d)+'%',ACT={zoom:'Zoomed in on part of a page',switch_modality:'Switched between page picture and page text',retrieve_more:'Searched for two more pages',answer:'First look',confirm:'Asked again on the same pages'};
 let S,cur,ai=2,doc=null;
 function viewer(box,base,n,pages,marks){let p=pages.length?pages[0]:0;const img=el('img',{alt:''}),wrap=el('div',{class:'viewer'},img),lab=el('span'),th=el('div',{class:'thumbs'});
  const show=k=>{p=Math.max(0,Math.min(n-1,k));img.src=`${base}/${p}.png`;img.alt=`Page ${p+1}`;lab.textContent=`Page ${p+1} of ${n}`;wrap.querySelectorAll('div').forEach(d=>d.remove());

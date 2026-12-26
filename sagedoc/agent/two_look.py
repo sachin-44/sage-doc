@@ -2,6 +2,8 @@
 
 The score is the chance that the model states, with ties broken by how many of the answer's words stand on one page.
 The steps, prompt and score are those of scripts/second_system.py, whose 745 scored questions calibrate this agent.
+With `agent.confirm`, a first answer is asked for again on the same pages. If the second draft differs, or the answer only came
+after a refusal, the score is 0, so the answer is never approved. Otherwise the score is the mean of both drafts.
 """
 
 from __future__ import annotations
@@ -69,8 +71,8 @@ class TwoLookAgent:
             img.thumbnail((px, px))
         return _paint(img, item.mask_boxes, None)
 
-    def _look(self, question: str, top: list[int], E: list[EvidenceItem]) -> tuple[str, float, int]:
-        got = self.reader.answers(question, [self._image(e) for e in E])
+    def _look(self, question: str, top: list[int], E: list[EvidenceItem], temperature: float = 0.0) -> tuple[str, float, int]:
+        got = self.reader.answers(question, [self._image(e) for e in E], temperature)
         draft, chance = (got[0]["answer"], got[0]["chance"]) if got else ("Not answerable", 0.0)
         shares = [words_on_page(draft, self.index.words[i]) for i in top]
         best = max(range(len(top)), key=shares.__getitem__)
@@ -81,8 +83,8 @@ class TwoLookAgent:
         top = self.index.best(question, r.top_k + r.more_k)
         E = [self._evidence(i) for i in top[: r.top_k]]
 
-        def look(action: Action, detail: str):
-            draft, score, best = self._look(question, top[: len(E)], E)
+        def look(action: Action, detail: str, temperature: float = 0.0):
+            draft, score, best = self._look(question, top[: len(E)], E, temperature)
             steps.append(Step(action, detail, score, draft))
             if on_step:
                 on_step(steps[-1])
@@ -93,6 +95,11 @@ class TwoLookAgent:
             new = [self._evidence(i) for i in top[len(E):]]
             E += new
             draft, score, best = look(Action.RETRIEVE_MORE, f"retrieved {[e.page.uid for e in new]}")
+            if self.cfg.agent.confirm:
+                score = 0.0
+        elif self.cfg.agent.confirm and not is_not_answerable(draft):
+            again, second, _ = look(Action.CONFIRM, "second draft from the same pages", 1.0)
+            score = (score + second) / 2 if again.strip().lower() == draft.strip().lower() else 0.0
         cites = [] if is_not_answerable(draft) else [Claim(draft, score, E[best].uid, locate_text(E[best].page, draft))]
         return AgentResult(question=question, answer=None, draft=draft, score=score, answered=False, steps=steps, evidence=E,
                            citations=cites, blocked_injections=[e.uid for e in E if e.removed_text], notes=self.notes)

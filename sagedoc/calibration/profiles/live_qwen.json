@@ -40,6 +40,7 @@
    ],
    "stop_score": 0.9,
    "look_when": "refusal",
+   "confirm": false,
    "zoom_scale": 2.0,
    "start_modality": "image",
    "final_reader_samples": 0,
