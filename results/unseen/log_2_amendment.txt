@@ -1,0 +1,4 @@
+1287 records, 0 questions without a record counted as wrong and never shown
+H2b: -0.0419 [-0.0745, -0.0114] p=0.0070 SUPPORTED
+H5: +0.0023 [-0.0127, +0.0171] p=0.0010 SUPPORTED
+H4: +0.0247 [+0.0022, +0.0502] p=0.0300 SUPPORTED
