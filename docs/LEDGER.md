@@ -23,7 +23,7 @@ and dry-run with stand-in models only.
 | Where answerable questions end | executed on logs | `results/failure_analysis.json` |
 | Paper numbers recomputed from raw logs in a clean checkout, 25 December | executed: `why_no_yield`, `matched_looks`, `supporting_counts` and `coverage_study` files identical | |
 | Full Docker image and both services | built and tested on GitHub's machines, 25 December | `.github/workflows/ci.yml`, job `docker` |
-| Unseen documents, shards 0 and 1 of 3 (922 of 1,287 questions) | executed, **sealed** | branches `results/confirm_ldu_unseen_s0`, `_s1` |
+| **Unseen documents, 1,287 questions, 236 PDFs** | executed 24 to 26 December, tests run once: H1, H2, H2b, H4, H5, R1 and R2 **supported**, R3 (the check) **not supported** | `results/unseen/`, `results/confirmatory_unseen.json`, `confirmatory_amendment.json`, `protocol_2_first.json` |
 | Planted-instruction test, 119 pairs | executed 21 December, supporting only | branch `results` |
 
 ## Negative or withdrawn
@@ -37,15 +37,14 @@ and dry-run with stand-in models only.
 | Stopping at the calibrated threshold | valid, saves 0.02 looks per question at α = 0.10 |
 | "Calibrate after the loop" as our contribution | withdrawn, already in BCEA |
 | Whole runs or documents as calibration units as our contribution | withdrawn, already published |
+| The second look as a check raises yield (R3) | +2.1 on old documents, +1.2 [−1.5, +3.5] on unseen ones: not supported, no longer recommended |
 | Guard protects final answers | withdrawn, no final answer was hijacked with or without it |
 
 ## Coded, not executed
 
 | Item | Needs |
 |---|---|
-| Last unseen shard, 365 questions, then H1 and H2 | about 5 GPU hours, `notebooks/kaggle_confirmatory.ipynb` |
-| Added tests H2b, H4, H5 | same records, `scripts/confirmatory_amendment.py`, tested on synthetic records |
-| R1, R2, R3 (`docs/PROTOCOL_2.md`) | same records, `scripts/protocol_2_tests.py first` |
+| Second label set for the unseen records | about 1,350 free Gemini calls over three days, `scripts/judge_unseen.py` |
 | Human check of labels, 219 answers and 20 for practice | two people and a third for disagreements, `annotation/` |
 
 ## Not done
@@ -58,10 +57,9 @@ and dry-run with stand-in models only.
 
 ## Risks
 
-1. On the present 160 documents H4 is borderline and H2b, on which the title rests, passes with rule-based labels but not with judged
-   ones. Its test plan was changed after that dry run, which the protocol discloses. Either may fail on the unseen documents. The protocol
-   says what is withdrawn in that case.
-2. The confirmatory documents come from the same benchmark, so success would not show transfer.
+1. H2b, on which the title rests, holds on the unseen documents with rule-based labels. On the old documents it held with those labels and not with judged ones. If the
+   judged labels of the unseen records disagree, the paper must say so in the abstract.
+2. The confirmatory documents come from the same benchmark, so the result does not show transfer.
 3. A stronger verifier may remove the effect. The claim is about what to measure, not about every system.
 4. Labels: 120 of 1,038 final drafts are labelled differently by the two methods, and H2b passes on old data only with rule-based labels.
 
@@ -69,7 +67,7 @@ and dry-run with stand-in models only.
 
 This is our own judgement, informed by the simulated reviews. It is not a prediction by any venue.
 
-| Venue type | Now | After the unseen run, if H2b holds | What would still be missing |
+| Venue type | Before the unseen run | Now, with H2b supported | What is still missing |
 |---|---|---|---|
 | Course project and viva | ready | ready | author details |
 | Preprint | possible, as an exploratory report | good | author details |
@@ -80,10 +78,9 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 
 | # | Experiment | Objection it answers | Cost | Chance of a useful result | Waits for |
 |---|---|---|---|---|---|
-| 1 | Last unseen shard, then the frozen tests once | everything is exploratory | 5 GPU h, free | high: either outcome is informative | the author's Kaggle sign-in |
+| 1 | Second label set for the unseen records | the title test held on old documents with one label set only | free daily limit, about 3 days | high | running |
 | 2 | Two people label 219 answers, then the comparison is repeated with a limit on the share of **shown** answers that are wrong. The present sample measures label errors; more shown answers must be added for a direct estimate of that share | labels are automatic; "10% risk" can mean 40% wrong among shown answers (outside review, 26 December) | 4 h a person, more with the added answers | high | two people |
 | 3 | Redraft arm for the first system on the unseen documents | is it new evidence or a second try? The second system found no advantage for new evidence | about 5 GPU h | medium | 1 |
 | 4 | Ablation of single looks from the unseen records, which keep every look | which tool matters? | none | medium | 1 |
-| 5 | Judged labels for the unseen records | label sensitivity | free daily limit, 3 to 5 days | medium | 1 |
-| 6 | The authors' own SIM-RAG or Stop-RAG models on our questions | weak baselines (a small trained trigger is done) | about 10 GPU h | medium | 1 |
-| 7 | One stronger reader on the same questions | weak system | GPU beyond the free limit, or money | high for a main conference | the author's decision |
+| 5 | The authors' own SIM-RAG or Stop-RAG models on our questions | weak baselines (a small trained trigger is done) | about 10 GPU h | medium | 1 |
+| 6 | One stronger reader on the same questions | weak system | GPU beyond the free limit, or money | high for a main conference | the author's decision |

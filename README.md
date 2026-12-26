@@ -10,7 +10,10 @@ On LongDocURL, looking again raised accuracy by 5.3 points (95% interval 2.5 to 
 may show at a certified 10% risk: −0.7 points (−3.5 to +2.3). The accuracy came from 188 refusals that turned into attempts, 67 of them right.
 Among 719 questions answered both times, 42 became right and 43 became wrong. With model-assisted labels on 627 questions, looking again did add
 right answers at a 5% limit. These results come from data that was read while the question
-was being formed, so they are **exploratory**. A test on 236 unseen PDFs is [fixed in advance](docs/PROTOCOL.md). Two of its three parts have run and stay sealed until the last one is done.
+was being formed, so they are **exploratory**.
+
+**Confirmed on 26 December 2026** on 1,287 questions from 236 unseen PDFs, with tests [fixed in advance](docs/PROTOCOL.md): accuracy +5.2 points (+3.1 to +7.4), right answers it may show −1.6 points
+(−4.9 to +1.7). Less than half of the accuracy gain becomes usable answers (H2b, p = 0.007). The newest idea, using the second look as a check, was **not** confirmed. Labels are rule-based; a second label set is in progress.
 
 ## Read first
 
@@ -81,7 +84,7 @@ Or `docker compose up` for the demo in a container (`--profile api` adds the RES
 | OCR and answers (H3) | `python scripts/confirmatory_analysis.py ocr logs/confirm_mmlb_ocr.jsonl logs/mmlongbench_judged_all.jsonl`, then `python scripts/ocr_breakdown.py` with the same two files | CPU |
 | Figures and paper | `python paper/figures.py && python paper/build_paper.py` | Chromium |
 | Benchmark runs | `notebooks/kaggle_run_benchmark.ipynb` | about 30 GPU hours |
-| Confirmatory runs | `notebooks/kaggle_confirmatory.ipynb`, then `scripts/confirmatory_analysis.py` and `scripts/confirmatory_amendment.py` | OCR job done; the unseen jobs need about 18.5 GPU hours |
+| Confirmatory runs | `notebooks/kaggle_confirmatory.ipynb`, then `scripts/confirmatory_analysis.py` and `scripts/confirmatory_amendment.py` | all done; records in `results/unseen/`, results in `results/confirmatory_unseen.json`, `confirmatory_amendment.json` and `protocol_2_first.json` |
 
 Logs of all benchmark runs are on the branch [`results`](https://github.com/sachin-44/sage-doc/tree/results). `python scripts/run_demo.py` runs the whole pipeline with
 simulated models. It tests the plumbing, and its numbers are not results.

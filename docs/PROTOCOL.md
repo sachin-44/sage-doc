@@ -109,3 +109,9 @@ p-values, so a reader can apply the stricter correction (0.0167 for the smallest
 - **Shard 2, 26 December:** run in several resumed sessions (see its `run_info.json`). A session seen in a screenshot, which resumed at 306 of 365 questions, was on a second Kaggle account of the author. Its outcomes stay closed.
 - **Sessions:** shard 1 was finished over five resumed sessions, and part of it ran on another Kaggle account of the author. Each session stored the same code commit, package versions
   and model revisions.
+- **26 December, H1, H2, H2b, H4, H5: complete.** 1,287 of 1,287 questions, no failed questions, ids match the fixed list. Records were committed (56e58f2) before any test; the frozen script and the amendment were each run once.
+  - H1 −13.7 points [−23.3, −4.3], **supported**. H2 −6.8 [−9.0, −4.7], **supported** (−6.8 [−10.1, −3.6] with thresholds recomputed in every resample).
+  - H2b −4.2 [−7.4, −1.1], p = 0.007, **supported**. H4 +2.5 [+0.2, +5.0], p = 0.030, **supported**. H5 +0.2 [−1.3, +1.7], p = 0.001, **supported**. The stricter correction over all three gives the same verdicts.
+  - Accuracy +5.2 [+3.1, +7.4]. Yield −1.6: [−3.1, −0.1] in the frozen script, whose intervals are too narrow (item 6 above), and [−4.9, +1.7] with thresholds recomputed. The paper uses the wider one and does not claim that yield falls.
+  - Shard 2 took three sessions (commits bb40e5c, 74e9852, b7b99dc). The pipeline code, packages and model revisions are identical in all nine sessions of the three shards.
+- **Robustness labels:** extraction by Gemini started on 26 December (`scripts/judge_unseen.py`). It takes about three days on the free limit and is scored only when complete.

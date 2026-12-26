@@ -1,0 +1,421 @@
+{
+ "status": "description of the unseen records, computed after the fixed tests",
+ "LongDocURL unseen": {
+  "questions": 1287,
+  "refusals": [
+   0.3092,
+   0.1772
+  ],
+  "transitions": {
+   "refusal_to_answer": {
+    "n": 202,
+    "right_before": 1,
+    "right_after": 75
+   },
+   "answer_to_answer": {
+    "n": 857,
+    "right_before": 430,
+    "right_after": 433
+   },
+   "answer_to_refusal": {
+    "n": 32,
+    "right_before": 10,
+    "right_after": 0
+   },
+   "refusal_to_refusal": {
+    "n": 196,
+    "right_before": 3,
+    "right_after": 3
+   }
+  },
+  "late_high_score": {
+   "same_answer": {
+    "n": 119,
+    "right": 0.6134
+   },
+   "answer_replaced": {
+    "n": 83,
+    "right": 0.3253
+   },
+   "was_a_refusal": {
+    "n": 63,
+    "right": 0.5556
+   }
+  },
+  "parts": {
+   "only_refusals_that_became_answers": {
+    "accuracy_gain": [
+     0.0575,
+     0.0425,
+     0.0743
+    ],
+    "yield_gain": [
+     0.0011,
+     -0.0222,
+     0.0183
+    ]
+   },
+   "everything_else": {
+    "accuracy_gain": [
+     -0.0054,
+     -0.0202,
+     0.01
+    ],
+    "yield_gain": [
+     -0.0175,
+     -0.0474,
+     0.0119
+    ]
+   }
+  },
+  "recalibrated": {
+   "document|0.05": {
+    "yield_first": [
+     0.0846,
+     0.0584,
+     0.1284
+    ],
+    "yield_final": [
+     0.0793,
+     0.0515,
+     0.1109
+    ],
+    "yield_gain": [
+     -0.0053,
+     -0.0385,
+     0.0124
+    ],
+    "accuracy_gain": [
+     0.0521,
+     0.0304,
+     0.0736
+    ],
+    "real_answer_gain": [
+     0.0528,
+     0.0312,
+     0.074
+    ],
+    "yield_minus_real_answer_gain": [
+     -0.0581,
+     -0.0967,
+     -0.0344
+    ],
+    "share_of_right_real_answers_shown": {
+     "first": [
+      0.2475,
+      0.1765,
+      0.3593
+     ],
+     "final": [
+      0.201,
+      0.1345,
+      0.2704
+     ],
+     "gain": [
+      -0.0465,
+      -0.14,
+      0.0007
+     ]
+    }
+   },
+   "document|0.1": {
+    "yield_first": [
+     0.1632,
+     0.1246,
+     0.2128
+    ],
+    "yield_final": [
+     0.1473,
+     0.1087,
+     0.1971
+    ],
+    "yield_gain": [
+     -0.0159,
+     -0.049,
+     0.0168
+    ],
+    "accuracy_gain": [
+     0.0521,
+     0.0304,
+     0.0736
+    ],
+    "real_answer_gain": [
+     0.0528,
+     0.0312,
+     0.074
+    ],
+    "yield_minus_real_answer_gain": [
+     -0.0688,
+     -0.1019,
+     -0.0362
+    ],
+    "share_of_right_real_answers_shown": {
+     "first": [
+      0.4774,
+      0.3769,
+      0.5933
+     ],
+     "final": [
+      0.3732,
+      0.2886,
+      0.4804
+     ],
+     "gain": [
+      -0.1042,
+      -0.1924,
+      -0.0237
+     ]
+    }
+   },
+   "document|0.15": {
+    "yield_first": [
+     0.2207,
+     0.1804,
+     0.2703
+    ],
+    "yield_final": [
+     0.2134,
+     0.1658,
+     0.2707
+    ],
+    "yield_gain": [
+     -0.0073,
+     -0.0374,
+     0.024
+    ],
+    "accuracy_gain": [
+     0.0521,
+     0.0304,
+     0.0736
+    ],
+    "real_answer_gain": [
+     0.0528,
+     0.0312,
+     0.074
+    ],
+    "yield_minus_real_answer_gain": [
+     -0.0601,
+     -0.09,
+     -0.0308
+    ],
+    "share_of_right_real_answers_shown": {
+     "first": [
+      0.6456,
+      0.552,
+      0.7439
+     ],
+     "final": [
+      0.5407,
+      0.4402,
+      0.6501
+     ],
+     "gain": [
+      -0.1048,
+      -0.1773,
+      -0.0308
+     ]
+    }
+   },
+   "document|0.2": {
+    "yield_first": [
+     0.2681,
+     0.2211,
+     0.3184
+    ],
+    "yield_final": [
+     0.2697,
+     0.2204,
+     0.3232
+    ],
+    "yield_gain": [
+     0.0016,
+     -0.0265,
+     0.032
+    ],
+    "accuracy_gain": [
+     0.0521,
+     0.0304,
+     0.0736
+    ],
+    "real_answer_gain": [
+     0.0528,
+     0.0312,
+     0.074
+    ],
+    "yield_minus_real_answer_gain": [
+     -0.0512,
+     -0.0772,
+     -0.0263
+    ],
+    "share_of_right_real_answers_shown": {
+     "first": [
+      0.7843,
+      0.6841,
+      0.8772
+     ],
+     "final": [
+      0.6833,
+      0.5858,
+      0.7753
+     ],
+     "gain": [
+      -0.1009,
+      -0.1668,
+      -0.0319
+     ]
+    }
+   },
+   "question|0.1": {
+    "yield_first": [
+     0.1614,
+     0.1279,
+     0.2043
+    ],
+    "yield_final": [
+     0.1448,
+     0.1073,
+     0.1969
+    ],
+    "yield_gain": [
+     -0.0166,
+     -0.0461,
+     0.014
+    ],
+    "accuracy_gain": [
+     0.0521,
+     0.0304,
+     0.0736
+    ],
+    "real_answer_gain": [
+     0.0528,
+     0.0312,
+     0.074
+    ],
+    "yield_minus_real_answer_gain": [
+     -0.0694,
+     -0.0999,
+     -0.0399
+    ],
+    "share_of_right_real_answers_shown": {
+     "first": [
+      0.4721,
+      0.3925,
+      0.5711
+     ],
+     "final": [
+      0.3669,
+      0.285,
+      0.4756
+     ],
+     "gain": [
+      -0.1052,
+      -0.1804,
+      -0.0358
+     ]
+    }
+   }
+  },
+  "discount": {
+   "replaced": 258,
+   "document|0.05": {
+    "yield": [
+     0.0839,
+     0.0566,
+     0.1216
+    ],
+    "gain_over_last_look": [
+     0.0046,
+     -0.0038,
+     0.0205
+    ],
+    "gain_over_one_look": [
+     -0.0007,
+     -0.0285,
+     0.0164
+    ]
+   },
+   "document|0.1": {
+    "yield": [
+     0.172,
+     0.1249,
+     0.2249
+    ],
+    "gain_over_last_look": [
+     0.0247,
+     0.0022,
+     0.0502
+    ],
+    "gain_over_one_look": [
+     0.0088,
+     -0.021,
+     0.035
+    ]
+   },
+   "document|0.15": {
+    "yield": [
+     0.2366,
+     0.1897,
+     0.2879
+    ],
+    "gain_over_last_look": [
+     0.0232,
+     0.001,
+     0.0451
+    ],
+    "gain_over_one_look": [
+     0.0159,
+     -0.0109,
+     0.039
+    ]
+   },
+   "document|0.2": {
+    "yield": [
+     0.2839,
+     0.2357,
+     0.3312
+    ],
+    "gain_over_last_look": [
+     0.0141,
+     -0.0014,
+     0.0298
+    ],
+    "gain_over_one_look": [
+     0.0157,
+     -0.0113,
+     0.0406
+    ]
+   },
+   "question|0.1": {
+    "yield": [
+     0.1722,
+     0.1265,
+     0.2237
+    ],
+    "gain_over_last_look": [
+     0.0274,
+     0.0068,
+     0.0497
+    ],
+    "gain_over_one_look": [
+     0.0108,
+     -0.016,
+     0.0347
+    ]
+   }
+  },
+  "dilution_share": [
+   0.4037,
+   0.3663,
+   0.4368
+  ],
+  "flips_among_answered_twice": {
+   "wrong_to_right": 39,
+   "right_to_wrong": 36
+  },
+  "yield_gain_minus_half_accuracy_gain": [
+   -0.0419,
+   -0.0745,
+   -0.0114
+  ]
+ }
+}

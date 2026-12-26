@@ -9,6 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unseen_section as unseen  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 J = lambda n: json.loads((ROOT / "results" / n).read_text())  # noqa: E731
 H3, OB = J("confirmatory_ocr.json"), J("ocr_breakdown.json")
@@ -76,7 +79,7 @@ refs = [
 T2 = YL["transitions"]
 body = f"""
 <h1>Accuracy Is Not Yield: What Looking Again Buys One Risk-Controlled Document Question-Answering System</h1>
-<p class="by">Sachin<br>Working draft, 24 December 2026. Results are exploratory except H3 (Section 5.5). The run on unseen documents is specified but not yet done.</p>
+<p class="by">Sachin<br>26 December 2026. The tests on unseen documents are complete (Section 7). Other results are exploratory except H3 (Section 5.5).</p>
 <div class="abs"><b>Abstract.</b> Document question-answering agents often look at the evidence again before they answer: they zoom, switch
 from page image to page text, or fetch more pages. This is usually judged by accuracy. A system that must keep its wrong answers under a limit
 should also be judged by how many right answers it may still show. We compare one look with up to four looks on the same questions,
@@ -84,7 +87,7 @@ models and first pages, with the answer-or-abstain threshold calibrated for each
 {LD['questions']:,} LongDocURL questions, looking again raises accuracy by {100*rc(YL)['accuracy_gain'][0]:.1f} points (95% interval {100*rc(YL)['accuracy_gain'][1]:.1f} to {100*rc(YL)['accuracy_gain'][2]:.1f}), while the right answers the system may show
 at a 10% risk limit change by {pt(rc(YL)['yield_gain'][0])} points ({pt(rc(YL)['yield_gain'][1])} to {pt(rc(YL)['yield_gain'][2])}). The logs show why. The net gain comes from {T2['refusal_to_answer']['n']} refusals that became attempts, of which
 {T2['refusal_to_answer']['right_after']} were right. Among the {T2['answer_to_answer']['n']} questions answered at both looks, the number of right answers went from {T2['answer_to_answer']['right_before']} to {T2['answer_to_answer']['right_after']}. The many wrong attempts use up the risk
-budget. With judged labels, which cover {LJ['questions']} questions, looking again does add yield at a 5% limit. On {MM['questions']:,} MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
+budget. {unseen.ABSTRACT} On the old documents with judged labels, which cover {LJ['questions']} questions, looking again does add yield at a 5% limit. On {MM['questions']:,} MMLongBench-Doc questions accuracy does not move, but only because more right answers are offset by fewer correct refusals. High scores reached late are also
 less reliable, clearly so under rule-based labels and not conclusively under judged labels. Separately, 29 of the 135 MMLongBench-Doc PDFs have no text layer, so text search
 cannot see them. In a CPU re-run with a smaller embedding model, OCR raises the share of their questions with an evidence page in the top four from {pc(hy['hit@4 blind'][0],0)} to {pc(ho['hit@4 blind'][0],0)}. A pre-specified GPU run with OCR on these PDFs did not show higher accuracy ({ci(h3)} points): the system answered more answerable questions correctly but refused fewer unanswerable ones.</div>
 
@@ -99,7 +102,7 @@ scores separate them well enough. We count the right answers it may show at a ca
 <ol><li>A comparison of one look and several looks at equal certified risk on long visual documents, on two benchmarks and {MM['questions'] + LD['questions']:,} questions, with documents as the unit of calibration and of uncertainty. Extra looks add right drafts, and we detect no gain in yield at a 10% limit (Section 5.1).</li>
 <li>An account of why. The net gain comes from refusals that turn into attempts, and the fall in the share of right answers that can be shown is about the size that this dilution would cause (Section 5.2).</li>
 <li>A breakdown of lost coverage into calibration, score and drafts (Section 5.4), and a page-search failure on PDFs without a text layer (Section 5.5).</li>
-<li>One candidate rule for the confirmatory run, and two negative results: a learned acceptance score whose clear gain disappears under better labels, and early stopping that is valid but saves little (Sections 5.3 and 5.6).</li></ol>
+<li>A test on 236 unseen documents, fixed in advance, in which looking again raised accuracy and less than half of that gain became certified yield (Section 7). One rule for late answers that passed the same test, and two negative results: a learned acceptance score whose clear gain disappears under better labels, and early stopping that is valid but saves little (Sections 5.3 and 5.6).</li></ol>
 <p>We do not claim new theory. Section 3 states the guarantees we use and where they come from.</p>
 
 <h2>2. Related work</h2>
@@ -142,7 +145,7 @@ extracts a short answer that is matched by rule. LongDocURL uses rule matching o
 <p><b>Statistics.</b> Thresholds are calibrated on a random half of the documents and applied to the other half. Points average 400 splits. For intervals we resample whole documents {Y['boots']:,} times and recompute the thresholds
 inside each resample over 20 splits, so the uncertainty of calibration is included. The splits are not treated as independent experiments. The guarantee weights documents equally, while accuracy and yield weight questions equally, so we also repeat the main comparison with risk matched per question.
 “Right real answers” leaves out correct “Not answerable” drafts, which this verifier never scores high enough to show.</p>
-<p><b>Status.</b> These logs were read while the questions were being formed, so every result here is exploratory, except H3 in Section 5.5. A protocol, a document list and an analysis script were fixed before any confirmatory run (Section 7).</p>
+<p><b>Status.</b> These logs were read while the questions were being formed, so every result from them is exploratory, except H3 in Section 5.5. The tests on unseen documents are in Section 7.</p>
 
 <h2>5. Results</h2>
 <h3>5.1 More right drafts, no detectable gain in yield</h3>
@@ -182,7 +185,7 @@ Late questions are by design those that failed the first check, so they are hard
   ("same answer as at first", "same_answer"), ("replaced a refusal", "was_a_refusal"), ("replaced a different answer", "answer_replaced"))],
  "<b>Table 4.</b> Share right among late high scores, by what the answer replaced. Small groups.")}
 <p>The low accuracy sits mostly in one group: answers that replaced a different answer. This suggests a rule that costs no model calls: <i>an answer that replaced a different answer keeps the lower of its two scores</i>. The rule reads only the run itself, so Proposition 1 still applies. On these logs it changes yield at a 10% limit
-by {ci(YM['discount']['document|0.1']['gain_over_last_look'])}, {ci(YL['discount']['document|0.1']['gain_over_last_look'])} and {ci(YJ['discount']['document|0.1']['gain_over_last_look'])} points in the order of Table 4. We found it by trying four such rules on these same logs, so the numbers are optimistic. It is a hypothesis for the unseen documents, not a result.</p>
+by {ci(YM['discount']['document|0.1']['gain_over_last_look'])}, {ci(YL['discount']['document|0.1']['gain_over_last_look'])} and {ci(YJ['discount']['document|0.1']['gain_over_last_look'])} points in the order of Table 4. We found it by trying four such rules on these same logs, so the numbers are optimistic. On the unseen documents it passed its test (H4, Section 7), with a gain of {ci(unseen.tri(unseen.A["H4"]))} over the last look.</p>
 <h3>5.4 Where the coverage goes</h3>
 {fig("budget", "<b>Figure 3.</b> All questions at a 10% limit. Orange could be recovered by a perfect score, violet by unlimited calibration data, grey only by better drafts (or, for correct refusals, by a verifier that can score them).")}
 <p>“Not answerable” drafts never score high enough to be shown at this limit, so the ceiling that applies to this verifier counts real answers only: {pc(bm['ceiling_real_answers'])} on MMLongBench-Doc and {pc(bl['ceiling_real_answers'])} on LongDocURL. A verifier that could also vouch for correct refusals would have a ceiling of {pc(bm['ceiling_any_draft'])} on MMLongBench-Doc. With last drafts only, {pc(bm['lost_to_reader_and_retrieval'],0)} of its questions are out of reach if refusals earn no credit and {pc(1-bm['ceiling_any_draft'],0)} if they do. The two benchmarks fail differently. On MMLongBench-Doc a perfect
@@ -211,20 +214,18 @@ questions that have them, the gain is {ci(lg['judged_labels'])}, while rule-base
 attacked pages was {inj['right'][1]} of {inj['pairs']} with the guard and {inj['right'][0]} without (p = {inj['p_right']:.2f}). The attacks were fixed strings that did not adapt to the guard, and its prompt and cut-off were tuned on 60 page pairs that overlap with these questions. We therefore make no claim about protecting final answers. The guard was on during the benchmark runs and removed evidence on {pc(K['guard_blocked_evidence_mmlb'],0)} of MMLongBench-Doc questions, none of which contain a planted instruction.</p>
 
 <h2>6. Limitations</h2>
-<p><b>Exploratory data.</b> No result here has been confirmed on unseen documents. H3 was specified in advance, but its documents had been seen before. <b>One weak system.</b> One reader, one verifier and one tool order. Accuracy is far below current systems, and a stronger verifier could
+<p><b>What is confirmed.</b> Only the tests in Section 7 were run on unseen documents, for one system and one benchmark. The rest is exploratory, except H3, whose documents had been seen before. <b>One weak system.</b> One reader, one verifier and one tool order. Accuracy is far below current systems, and a stronger verifier could
 turn extra looks into yield. <b>No redraft control.</b> We have no arm that drafts again on unchanged evidence, so we cannot say how much is due to new evidence and how much to a second attempt. <b>One stopping level.</b> The loop stops at 0.9. On LongDocURL most first-look answers that are shown stopped there at once and are identical in both arms. <b>Labels.</b> The rule-based LongDocURL labels are noisy, the judged labels cover {pc(LJ['questions']/LD['questions'],0)} of questions and that part is not a random sample, and no person has checked either. <b>First and last look only.</b> Which tool causes the effect is unknown. <b>Refusals.</b> The
 verifier cannot score “Not answerable” drafts, so the system never earns credit for recognising an unanswerable question. <b>Scope.</b> English PDFs from two benchmarks. The guarantee does not carry over to other document types.</p>
 
-<h2>7. Confirmatory protocol</h2>
-<p>The repository fixes, before any run, the 236 LongDocURL PDFs that were never used (1,287 questions), the label rule, seeds and analysis scripts. The first version named H1 (a score of at least 0.9 is worth less when reached only after looking again), H2 (yield gains less than accuracy) and H3 (OCR raises accuracy on the 29 PDFs without text).
-Before any run we added, with dates: H2b, that less than half of the accuracy gain becomes yield, because H2 is likely to hold whenever accuracy rises; H4, that the rule of Section 5.3 raises yield; and H5, that questions answered at both looks do not change by more than 3 points on balance. The title rests on H2b. If it fails, the title changes. On the present 160 documents the quantity in H2b is {ci(YL['yield_gain_minus_half_accuracy_gain'])} points, and {ci(YJ['yield_gain_minus_half_accuracy_gain'])} with judged labels. H4 is borderline. Either outcome is possible. The margin in H5 and the plan to test H2b on its own at 5%, with a Holm correction only over H4 and H5, were set after a dry run of these tests on the same 160 documents. We will also report the correction over all three. H3 has been run and is not supported (Section 5.5). H1, H2 and the added tests are still open; they need about 18.5 GPU hours.</p>
+{unseen.section(table, 6, False)}
 
 <h2>8. Ethics and reproducibility</h2>
 <p>The benchmarks are public and no personal data was collected. Planted instructions are harmless strings on local copies. A user who reads “10% risk” as “90% right” would be misled, so the demo states the difference next to every limit. Code, logs,
 protocol and the scripts that produce the reported results are at github.com/sachin-44/sage-doc. Compute was free Kaggle GPUs and a CPU. AI assistance (Claude) was used for code, analysis and drafting.</p>
 
 <h2>9. Conclusion</h2>
-<p>In this system, the net gain from looking again came from refusals that became attempts. That raises the number of right drafts, but most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
+<p>In this system, the net gain from looking again came from refusals that became attempts. That raises the number of right drafts, but most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. This held on unseen documents. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
 questions the agent used to refuse.</p>
 
 <h2>Appendix: proofs</h2>

@@ -50,6 +50,19 @@ of each question, and questions do not influence each other, so the rule is repl
 
 No test was changed.
 
+### Result of part A (26 December 2026)
+
+Run once, after the two scripts of `PROTOCOL.md`. Output: `results/protocol_2_first.json`.
+
+| Test | Estimate, points | Verdict |
+|---|---|---|
+| R1 | +0.5 [−1.0, +2.0] accuracy, with 41% [36, 46] of the extra looks | **supported** |
+| R2 | +2.0 [+0.9, +3.1] | **supported** |
+| R3 at 10% | +1.2 [−1.5, +3.5], p = 0.36 | **not supported** |
+| R3, average of four limits | +1.5 [−0.2, +2.6], p = 0.08 | **not supported** |
+
+The paper recommends the refusal rule for accuracy and no longer recommends the check. The description with a limit on shown answers is in `results/shown_error_unseen.json`.
+
 ## Part B. A second system on unseen documents
 
 Fixed on 25 December 2026, 21:05 UTC, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.
