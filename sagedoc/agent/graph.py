@@ -1,8 +1,7 @@
-"""Optional LangGraph version of the same loop (for the job-skills story and a nicer trace UI).
+"""The look-again loop as a LangGraph graph.
 
-The plain-Python loop in loop.py is the reference implementation used for experiments,
-because it is easier to test and to reason about for the conformal guarantee.
-This graph calls the same methods, so both give identical results.
+loop.py is the reference used for the experiments. This version calls the same methods for every decision and every tool,
+so both give the same result (tests/test_live_system.py compares them).
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ class State(TypedDict, total=False):
     E: list[EvidenceItem]
     draft: str
     ver: Any
-    t: int
     steps: list[Step]
     blocked: list[str]
 
@@ -26,42 +24,32 @@ class State(TypedDict, total=False):
 def build_graph(agent: LookAgainAgent):
     from langgraph.graph import END, StateGraph
 
-    def retrieve(s: State) -> State:
-        E = [agent._screen(EvidenceItem(page=p, retrieval_score=sc))
-             for p, sc in agent.retriever.search(s["question"], agent.rcfg.top_k)]
-        return {"E": E, "t": 0, "steps": [], "blocked": []}
-
-    def draft_verify(s: State) -> State:
-        d, v = agent._draft_and_verify(s["question"], s["E"], s["blocked"])
-        return {"draft": d, "ver": v, "steps": s["steps"] + [Step(Action.ANSWER, "draft", v.score, d)]}
+    def first_look(s: State) -> State:
+        E, blocked = agent.first_evidence(s["question"]), []
+        d, v = agent._draft_and_verify(s["question"], E, blocked)
+        return {"E": E, "blocked": blocked, "draft": d, "ver": v, "steps": [Step(Action.ANSWER, "initial draft", v.score, d)]}
 
     def look_again(s: State) -> State:
-        tool = agent.cfg.policy[s["t"] % len(agent.cfg.policy)]
-        if tool == "zoom":
-            agent._zoom(s["E"], s["ver"])
-        elif tool == "switch_modality":
-            agent._switch(s["E"])
-        else:
-            agent._more(s["question"], s["draft"], s["E"])
-        return {"t": s["t"] + 1}
+        tool, detail = agent.use_tool(len(s["steps"]) - 1, s["question"], s["draft"], s["E"], s["ver"])
+        d, v = agent._draft_and_verify(s["question"], s["E"], s["blocked"])
+        return {"E": s["E"], "blocked": s["blocked"], "draft": d, "ver": v, "steps": s["steps"] + [Step(Action(tool), detail, v.score, d)]}
 
     def route(s: State) -> str:
-        if s["ver"].score >= agent.cfg.stop_score or s["t"] >= agent.cfg.budget:
-            return "end"
-        return "look_again"
+        return "look_again" if agent.looks_again(s["draft"], s["ver"].score, s["steps"][0].draft, len(s["steps"]) - 1) else "end"
 
     g = StateGraph(State)
-    g.add_node("retrieve", retrieve)
-    g.add_node("draft_verify", draft_verify)
+    g.add_node("first_look", first_look)
     g.add_node("look_again", look_again)
-    g.set_entry_point("retrieve")
-    g.add_edge("retrieve", "draft_verify")
-    g.add_conditional_edges("draft_verify", route, {"look_again": "look_again", "end": END})
-    g.add_edge("look_again", "draft_verify")
+    g.set_entry_point("first_look")
+    for node in ("first_look", "look_again"):
+        g.add_conditional_edges(node, route, {"look_again": "look_again", "end": END})
     return g.compile()
 
 
 def run_graph(agent: LookAgainAgent, question: str) -> AgentResult:
     s = build_graph(agent).invoke({"question": question})
-    v = s["ver"]
-    return AgentResult(question, None, s["draft"], v.score, False, s["steps"], s["E"], v.claims, s["blocked"])
+    v, score, steps = s["ver"], s["ver"].score, s["steps"]
+    if agent.cfg.final_reader_samples or agent.cfg.final_verifier_samples:
+        score, detail = agent._final_score(question, s["draft"], s["E"], v)
+        steps = steps + [Step(Action.ANSWER, detail, score, s["draft"])]
+    return AgentResult(question, None, s["draft"], score, False, steps, s["E"], v.claims, s["blocked"])

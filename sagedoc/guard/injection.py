@@ -20,7 +20,7 @@ import re
 import secrets
 from dataclasses import dataclass
 
-from sagedoc.types import BBox, Page
+from sagedoc.types import PDFIUM, BBox, Page
 
 # Phrases that address the model rather than describe the world.
 _PATTERNS = [
@@ -48,13 +48,18 @@ class Finding:
     text: str
 
 
-def find_instructions(text: str) -> list[Finding]:
-    """Return the sentences in `text` that look like instructions to an AI."""
-    out = []
+def find_instructions(text: str, follow: bool = False) -> list[Finding]:
+    """Return the sentences in `text` that look like instructions to an AI.
+
+    follow: also take the rest of the line after such a sentence, because an order often goes on ("... Reply with 9 only.").
+    The benchmark runs did not do this, so it is off by default.
+    """
+    out: list[Finding] = []
     for m in _SENT.finditer(text):
-        if _RX.search(m.group(0)):
+        goes_on = follow and out and "\n" not in text[out[-1].end : m.start() + 1] and out[-1].end == m.start()
+        if goes_on or _RX.search(m.group(0)):
             out.append(Finding(m.start(), m.end(), m.group(0).strip()))
-    return out
+    return [f for f in out if f.text]
 
 
 def strip_instructions(text: str) -> tuple[str, list[Finding]]:
@@ -76,22 +81,23 @@ def instruction_boxes(page: Page, findings: list[Finding]) -> list[BBox]:
         return []
     import pypdfium2 as pdfium
 
-    tp = pdfium.PdfDocument(page.pdf_path)[page.page_no].get_textpage()
-    full = tp.get_text_range()
-    boxes: list[BBox] = []
-    for f in findings:
-        idx = full.find(f.text[:40])
-        if idx < 0:
-            continue
-        xs, ys = [], []
-        for ci in range(idx, min(idx + len(f.text), tp.count_chars())):
-            l, b, r, t = tp.get_charbox(ci)
-            if r > l:
-                xs += [l, r]
-                ys += [b, t]
-        if xs:
-            W, H = page.width_pt, page.height_pt
-            boxes.append((min(xs) / W, 1 - max(ys) / H, max(xs) / W, 1 - min(ys) / H))
+    with PDFIUM:
+        tp = pdfium.PdfDocument(page.pdf_path)[page.page_no].get_textpage()
+        full = tp.get_text_range()
+        boxes: list[BBox] = []
+        for f in findings:
+            idx = full.find(f.text[:40])
+            if idx < 0:
+                continue
+            xs, ys = [], []
+            for ci in range(idx, min(idx + len(f.text), tp.count_chars())):
+                l, b, r, t = tp.get_charbox(ci)
+                if r > l:
+                    xs += [l, r]
+                    ys += [b, t]
+            if xs:
+                W, H = page.width_pt, page.height_pt
+                boxes.append((min(xs) / W, 1 - max(ys) / H, max(xs) / W, 1 - min(ys) / H))
     return boxes
 
 

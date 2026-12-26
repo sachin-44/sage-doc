@@ -2,8 +2,8 @@
 
     pip install -r requirements.txt fastapi uvicorn python-multipart
     python app/research_demo.py                               # live tab runs the offline simulator
-    GEMINI_API_KEY=... python app/research_demo.py configs/live_gemini.yaml
-    python app/research_demo.py configs/qwen_local.yaml       # on a machine with two GPUs
+    GEMINI_API_KEY=... python app/research_demo.py configs/live_gemma.yaml    # free hosted model with a calibrated limit
+    python app/research_demo.py configs/live_qwen.yaml        # on a machine with two GPUs, also calibrated
 
 Three kinds of output are never mixed: "saved" (logged Qwen2.5-VL runs), "live" (a real model answers now)
 and "simulator" (the offline mock used for tests). The page labels each one.
@@ -17,7 +17,6 @@ import os
 import sys
 import tempfile
 import threading
-import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -26,19 +25,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from fastapi import FastAPI, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, Response  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from sagedoc.guard.injection import find_instructions  # noqa: E402
 from sagedoc.ingest.pdf import load_pdf  # noqa: E402
 from sagedoc.pipeline import SageDoc  # noqa: E402
+from sagedoc.service import MAX_BYTES, BadRequest, Service  # noqa: E402
 
 CASES = json.loads((ROOT / "app/demo_data/cases.json").read_text())
 PDF_DIR = ROOT / "data/demo_pdfs"
 HUB = "https://huggingface.co/datasets/yubo2333/MMLongBench-Doc/resolve/main/documents/"
 app = FastAPI(title="SAGE-Doc research demo")
-STATE: dict = {"sd": None, "config": "configs/demo.yaml", "saved": {}, "names": {}}
-LOCK = threading.Lock()  # one question at a time: the models and the page cache are shared
+STATE: dict = {"service": None, "saved": {}}
+LOCK = threading.Lock()  # a saved case is downloaded and read once
 
 
 class Counter:
@@ -49,7 +48,7 @@ class Counter:
 
     def __getattr__(self, name):
         attr = getattr(self.model, name)
-        if name not in ("draft", "verify", "rewrite_query", "localise_injection", "sample_draft", "sample_verify"):
+        if name not in ("answers", "draft", "verify", "rewrite_query", "localise_injection", "sample_draft", "sample_verify"):
             return attr
 
         def counted(*a, **k):
@@ -58,10 +57,14 @@ class Counter:
         return counted
 
 
+def service() -> Service:
+    return STATE["service"]
+
+
 def engine() -> dict:
-    cfg = STATE["sd"].cfg
-    kind = "simulator" if cfg.reader.backend == "mock" else "live"
-    return {"kind": kind, "reader": cfg.reader.model, "verifier": cfg.verifier.model, "calibrated": False}
+    cfg = service().sd.cfg
+    return {"kind": "simulator" if cfg.reader.backend == "mock" else "live", "reader": cfg.reader.model,
+            "sends_pages_to": "Google" if cfg.reader.backend in ("gemini", "gemma") else None, "calibration": service().limits()}
 
 
 def saved_pages(name: str):
@@ -100,7 +103,7 @@ def home():
 
 @app.get("/health")
 def health():
-    return {"ok": STATE["sd"] is not None}
+    return {"ok": STATE["service"] is not None}
 
 
 @app.get("/api/state")
@@ -119,63 +122,40 @@ def saved_page(name: str, n: int, w: int = 900):
     return png(saved_pages(name), n, min(max(w, 80), 1600))
 
 
+@app.exception_handler(BadRequest)
+def bad_request(_, e: BadRequest):
+    return JSONResponse({"detail": str(e)}, e.code)
+
+
 @app.post("/api/upload")
 def upload(file: UploadFile):
-    name = Path(file.filename or "").name
-    data = file.file.read(60_000_001)
-    if not name.lower().endswith(".pdf") or not data.startswith(b"%PDF"):
-        raise HTTPException(400, "Please choose a PDF file.")
-    if len(data) > 60_000_000:
-        raise HTTPException(413, "This PDF is larger than 60 MB.")
-    f = Path(tempfile.mkdtemp()) / name
-    f.write_bytes(data)
-    with LOCK:
-        try:
-            doc = STATE["sd"].add_pdf(f)
-        except Exception as e:  # noqa: BLE001 - shown to the user
-            raise HTTPException(400, f"This PDF could not be read: {type(e).__name__}") from e
-    STATE["names"][doc] = name
-    pages = STATE["sd"].docs[doc]
-    flags = [{"page": p.page_no, "text": x.text[:200]} for p in pages for x in find_instructions(p.text)]
-    return {"doc": doc, "name": name, "pages": len(pages), "ocr_pages": sum(p.ocr for p in pages),
-            "pages_without_text": sum(not p.text for p in pages), "flags": flags[:50]}
+    return service().describe(service().upload(file.filename, file.file.read(MAX_BYTES + 1)))
 
 
 @app.get("/api/live/{doc}/page/{n}.png")
 def live_page(doc: str, n: int, w: int = 900):
-    if doc not in STATE["sd"].docs:
-        raise HTTPException(404, "unknown document")
-    return png(STATE["sd"].docs[doc], n, min(max(w, 80), 1600))
+    service().check_doc(doc)
+    return png(service().sd.docs[doc], n, min(max(w, 80), 1600))
 
 
 class Ask(BaseModel):
     doc: str
     question: str
+    alpha: float | None = None
 
 
 @app.post("/api/ask")
 def ask(q: Ask):
-    sd = STATE["sd"]
-    if q.doc not in sd.docs:
-        raise HTTPException(404, "Upload a PDF first.")
-    if not q.question.strip():
-        raise HTTPException(400, "Type a question first.")
-    with LOCK:
-        r0, v0, t0 = sd.reader.calls, sd.verifier.calls, time.time()
-        try:
-            res = sd.run(q.question.strip(), q.doc)
-        except Exception as e:  # noqa: BLE001 - shown to the user
-            raise HTTPException(502, f"The model call failed: {type(e).__name__}: {str(e)[:200]}") from e
-        took, calls = time.time() - t0, {"reader": sd.reader.calls - r0, "verifier": sd.verifier.calls - v0}
-    ev = [{"page": e.page.page_no, "bbox": e.bbox, "shown_as": e.modality.value, "removed_by_guard": e.flagged_injection,
-           "removed_text": e.removed_text} for e in res.evidence]
-    by_uid = {e.uid: e for e in res.evidence}
-    cites = [{"claim": c.text, "support": c.support, "page": by_uid[c.evidence_uid].page.page_no,
-              "bbox": c.evidence_bbox or by_uid[c.evidence_uid].bbox} for c in res.citations if c.evidence_uid in by_uid]
-    return {"engine": engine(), "document": STATE["names"].get(q.doc, q.doc), "question": q.question, "draft": res.draft,
-            "score": res.score, "steps": [{"action": s.action.value, "detail": s.detail.replace(f"{q.doc}#p", "page index "),
-                                           "score": s.score, "draft": s.draft} for s in res.steps],
-            "evidence": ev, "citations": cites, "calls": calls, "seconds": round(took, 1)}
+    """JSON lines: one {"step"} per finished look, then {"result"} or {"error"}."""
+    s, sd = service(), service().sd
+    s.check_doc(q.doc)
+    before = sd.reader.calls, sd.verifier.calls
+
+    def finish(_, d):
+        calls = {"reader": sd.reader.calls - before[0], "verifier": sd.verifier.calls - before[1]}
+        return {**d, "engine": {k: v for k, v in engine().items() if k != "calibration"}, "document": s.names[q.doc], "question": q.question,
+                "calls": calls}
+    return StreamingResponse((json.dumps(x) + "\n" for x in s.stream(q.question, q.doc, q.alpha, finish)), media_type="application/x-ndjson")
 
 
 @app.get("/api/sample.pdf")
@@ -214,10 +194,9 @@ def sample():
 
 
 def start(config: str) -> None:
-    STATE["config"] = config
     sd = SageDoc.from_config(ROOT / config if not Path(config).exists() else config, **{"ingest.ocr": best_ocr()})
     sd.reader, sd.verifier = Counter(sd.reader), Counter(sd.verifier)
-    STATE["sd"] = sd
+    STATE["service"] = Service(sd, tempfile.mkdtemp())  # the demo forgets uploads when it stops
 
 
 def best_ocr() -> str:

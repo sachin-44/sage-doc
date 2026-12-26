@@ -61,15 +61,32 @@ pytest -q
 python app/research_demo.py               # http://127.0.0.1:8000
 ```
 
-The demo shows saved benchmark cases with their real scores and lets you ask about your own PDF. Without a model key the live tab uses
-an offline simulator and says so. For a real model:
+The demo shows saved benchmark cases with their real scores and lets you ask about your own PDF. Without a model the live tab uses
+an offline simulator and says so. With a real model it answers or stays silent at a risk limit that you choose:
+
+| Configuration | Model | Needs | Calibrated on |
+|---|---|---|---|
+| `configs/live_gemma.yaml` | Gemma 4 26B, free Gemini API tier | `GEMINI_API_KEY`; page images go to Google | 745 questions, 132 documents |
+| `configs/live_qwen.yaml` | Qwen2.5-VL 7B and 3B | two 16 GB GPUs and `requirements-full.txt`; nothing leaves the machine | 1,287 questions, 236 documents |
 
 ```bash
-GEMINI_API_KEY=... python app/research_demo.py configs/live_gemini.yaml   # sends page images to Google
-python app/research_demo.py configs/qwen_local.yaml                       # local, needs two 16 GB GPUs and requirements-full.txt
+GEMINI_API_KEY=... python app/research_demo.py configs/live_gemma.yaml
+SAGE_CONFIG=configs/live_gemma.yaml uvicorn sagedoc.api:app --port 8000      # REST API, see /docs
 ```
 
-Or `docker compose up` for the demo in a container (`--profile api` adds the REST service).
+Or `DEMO_CONFIG=configs/live_gemma.yaml docker compose up` (`--profile api` adds the REST service). From Python:
+
+```python
+from sagedoc.pipeline import SageDoc
+
+sd = SageDoc.from_config("configs/live_gemma.yaml")
+r = sd.ask("How many leaks were repaired in Harbour?", sd.add_pdf("report.pdf"), alpha=0.05)
+print(r.status, r.answer, r.notes)      # "answered" or "abstained"; notes say where the document differs from the calibration data
+```
+
+Both live systems look again only after a refusal, the rule that kept the accuracy with 41% of the extra looks in the final test of the Qwen system. Their thresholds are in
+`sagedoc/calibration/profiles/`, written by `python scripts/build_profiles.py`. If any setting that can change a score differs, the threshold is
+switched off and the system reports `uncalibrated`. All labels are rule-based, and the limit fits documents like those in LongDocURL best.
 
 ## Reproduce
 

@@ -1,0 +1,105 @@
+{
+ "name": "live_gemma",
+ "settings": {
+  "pipeline": "two_look",
+  "dpi": 110,
+  "retrieval": {
+   "use_bm25": true,
+   "use_dense": false,
+   "dense_model": "BAAI/bge-m3",
+   "use_visual": false,
+   "visual_model": "vidore/colqwen2-v1.0",
+   "rrf_k": 60,
+   "top_k": 4,
+   "more_k": 2
+  },
+  "reader": {
+   "backend": "gemma",
+   "model": "gemma-4-26b-a4b-it",
+   "temperature": 0.0,
+   "max_tokens": 400,
+   "max_image_side": 1024,
+   "score_mode": "json",
+   "four_bit": false
+  },
+  "verifier": {
+   "backend": "mock",
+   "model": "mock",
+   "temperature": 0.0,
+   "max_tokens": 512,
+   "max_image_side": 1280,
+   "score_mode": "json",
+   "four_bit": false
+  },
+  "agent": {
+   "budget": 1,
+   "policy": [
+    "retrieve_more"
+   ],
+   "stop_score": 0.9,
+   "look_when": "refusal",
+   "zoom_scale": 2.0,
+   "start_modality": "image",
+   "final_reader_samples": 0,
+   "final_verifier_samples": 0,
+   "final_temperature": 1.0,
+   "final_weight": 0.5
+  },
+  "guard": {
+   "heuristic_filter": true,
+   "verifier_flag": false,
+   "spotlight": false,
+   "sanitize": false
+  }
+ },
+ "data": {
+  "benchmark": "LongDocURL",
+  "pages_searched": 30,
+  "labels": "rule-based matching, not checked by people",
+  "records": "results/second_system/unseen_documents.jsonl",
+  "questions": 745,
+  "documents": 132
+ },
+ "limits": {
+  "0.05": {
+   "threshold": 0.998,
+   "risk": 0.0439,
+   "shown": 0.2604,
+   "right": 0.2067,
+   "wrong": 0.0537,
+   "right_among_shown": 0.7938
+  },
+  "0.10": {
+   "threshold": 0.951,
+   "risk": 0.0494,
+   "shown": 0.3409,
+   "right": 0.2832,
+   "wrong": 0.0577,
+   "right_among_shown": 0.8307
+  },
+  "0.15": {
+   "threshold": 0.901,
+   "risk": 0.1422,
+   "shown": 0.6121,
+   "right": 0.451,
+   "wrong": 0.1611,
+   "right_among_shown": 0.7368
+  },
+  "0.20": {
+   "threshold": 0.702,
+   "risk": 0.1815,
+   "shown": 0.6792,
+   "right": 0.4711,
+   "wrong": 0.2081,
+   "right_among_shown": 0.6937
+  },
+  "0.30": {
+   "threshold": 0.001,
+   "risk": 0.2551,
+   "shown": 0.8134,
+   "right": 0.5128,
+   "wrong": 0.3007,
+   "right_among_shown": 0.6304
+  }
+ }
+}

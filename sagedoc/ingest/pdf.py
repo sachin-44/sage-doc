@@ -8,6 +8,7 @@ runs tesseract on exactly those pages (needs the tesseract binary); `pdf_text` n
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ from pathlib import Path
 import pypdfium2 as pdfium
 from PIL import Image
 
-from sagedoc.types import BBox, Page
+from sagedoc.types import PDFIUM, BBox, Page
 
 MIN_TEXT_CHARS = 50  # fewer characters than this in the text layer counts as "no text"
 OCR_DPI = 200
@@ -56,49 +57,61 @@ def load_pdf(path: str | Path, dpi: int = 144, ocr: str = "pdf_text", cache_dir:
     """
     path = Path(path)
     doc_id = _doc_id(path)
-    pdf = pdfium.PdfDocument(str(path))
-    pages: list[Page] = []
     out_dir = Path(cache_dir) / doc_id if cache_dir else None
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
-    for i in (range(len(pdf)) if only is None else sorted(j for j in only if 0 <= j < len(pdf))):
-        pg = pdf[i]
-        w, h = pg.get_size()
-        img_path = out_dir / f"p{i:04d}.png" if out_dir else None
-        if not render:
-            img, img_path = None, None
-        else:
-            img = None
-            if img_path and img_path.exists():
-                try:
-                    img = Image.open(img_path).convert("RGB")
-                except (OSError, ValueError):  # truncated cache file from an interrupted run: re-render
-                    img = None
-            if img is None:
-                img = pg.render(scale=dpi / 72).to_pil().convert("RGB")
-                if img_path:  # atomic write, so an interrupted run never leaves a broken cache file
-                    tmp = img_path.with_suffix(".tmp.png")
-                    img.save(tmp)
-                    tmp.replace(img_path)
-        used_ocr = ocr == "tesseract"
-        if ocr in ("pdf_text", "auto"):
-            text = pg.get_textpage().get_text_range()
-            if ocr == "auto" and len(text.strip()) < MIN_TEXT_CHARS:
-                text = f"{text.strip()} {_ocr_page(pg, out_dir / f'p{i:04d}.ocr.txt' if out_dir else None)}"
-                used_ocr = True
-        elif ocr == "tesseract":
-            img = img or pg.render(scale=dpi / 72).to_pil().convert("RGB")
-            text = ocr_image(img)
-        else:
-            text = ""
-        pages.append(
-            Page(doc_id=doc_id, page_no=i, text=text.strip(), image=img,
-                 image_path=str(img_path) if img_path else None,
-                 pdf_path=str(path), width_pt=w, height_pt=h, ocr=used_ocr)
-        )
+    with PDFIUM:
+        pdf = pdfium.PdfDocument(str(path))
+        wanted = range(len(pdf)) if only is None else sorted(j for j in only if 0 <= j < len(pdf))
+    pages: list[Page] = []
+    for i in wanted:
+        with PDFIUM:  # released between pages, so a page can be shown while a long document loads
+            pages.append(_load_page(pdf[i], i, path, doc_id, dpi, ocr, out_dir, render))
     return pages
 
 
+def _load_page(pg, i: int, path: Path, doc_id: str, dpi: int, ocr: str, out_dir: Path | None, render: bool) -> Page:
+    w, h = pg.get_size()
+    img_path = out_dir / f"p{i:04d}.png" if out_dir else None
+    if not render:
+        img, img_path = None, None
+    else:
+        img = None
+        if img_path and img_path.exists():
+            try:
+                img = Image.open(img_path).convert("RGB")
+            except (OSError, ValueError):  # truncated cache file from an interrupted run: re-render
+                img = None
+        if img is None:
+            img = pg.render(scale=dpi / 72).to_pil().convert("RGB")
+            if img_path:  # atomic write, so an interrupted run never leaves a broken cache file
+                tmp = img_path.with_suffix(".tmp.png")
+                img.save(tmp)
+                tmp.replace(img_path)
+    used_ocr = ocr == "tesseract"
+    if ocr in ("pdf_text", "auto"):
+        text = pg.get_textpage().get_text_range()
+        if ocr == "auto" and len(text.strip()) < MIN_TEXT_CHARS:
+            text = f"{text.strip()} {_ocr_page(pg, out_dir / f'p{i:04d}.ocr.txt' if out_dir else None)}"
+            used_ocr = True
+    elif ocr == "tesseract":
+        img = img or pg.render(scale=dpi / 72).to_pil().convert("RGB")
+        text = ocr_image(img)
+    else:
+        text = ""
+    return Page(doc_id=doc_id, page_no=i, text=text.strip(), image=img, image_path=str(img_path) if img_path else None,
+                pdf_path=str(path), width_pt=w, height_pt=h, ocr=used_ocr)
+
+
+def _one_at_a_time(f):
+    @functools.wraps(f)
+    def held(*a, **k):
+        with PDFIUM:
+            return f(*a, **k)
+    return held
+
+
+@_one_at_a_time
 def region_text(page: Page, bbox: BBox) -> str:
     """Text inside a page region. Uses the PDF text layer if we have it, else OCR on the crop."""
     if page.pdf_path and not page.ocr:
@@ -130,6 +143,7 @@ def crop(page: Page, bbox: BBox, scale: float = 2.0) -> Image.Image:
     return region.resize((int(region.width * scale), int(region.height * scale)), Image.LANCZOS)
 
 
+@_one_at_a_time
 def locate_text(page: Page, snippet: str, pad: float = 0.06) -> BBox | None:
     """Find `snippet` on the page via the PDF text layer and return a padded page-relative box."""
     if not page.pdf_path or not snippet.strip():

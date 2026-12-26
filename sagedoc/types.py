@@ -5,6 +5,7 @@ Everything is a small dataclass so it is easy to log, test and serialise.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
@@ -13,6 +14,7 @@ from PIL import Image
 
 # A bounding box in page-relative coordinates: (x0, y0, x1, y1), each in [0, 1].
 BBox = tuple[float, float, float, float]
+PDFIUM = threading.RLock()  # PDFium crashes if two threads use it at once: hold this around every call
 
 
 class Modality(str, Enum):
@@ -49,6 +51,11 @@ class Page:
     def load_image(self) -> Image.Image:
         if self.image is None and self.image_path:
             self.image = Image.open(self.image_path).convert("RGB")
+        if self.image is None and self.pdf_path:  # text-only ingest: render on demand, and do not keep it in memory
+            import pypdfium2 as pdfium
+
+            with PDFIUM:
+                return pdfium.PdfDocument(self.pdf_path)[self.page_no].render(scale=110 / 72).to_pil().convert("RGB")
         if self.image is None:
             raise ValueError(f"No image for page {self.uid}")
         return self.image
@@ -118,3 +125,7 @@ class AgentResult:
     evidence: list[EvidenceItem]
     citations: list[Claim]
     blocked_injections: list[str]
+    status: str = "uncalibrated"  # "answered", "abstained", or "uncalibrated" (no threshold exists, so nothing is approved)
+    threshold: Optional[float] = None
+    alpha: Optional[float] = None  # the risk limit behind the threshold, None if the threshold was set by hand
+    notes: list[str] = field(default_factory=list)  # ways in which this case differs from the calibration data

@@ -13,7 +13,7 @@
 | Known failures | refuses too often (35% of errors on answerable MMLongBench-Doc questions are refusals with no evidence page found); cannot score "Not answerable" drafts; loses track of pages without text unless OCR is on |
 | Guarantee | expected per-document share of questions with a wrong answer shown is at most α, for documents exchangeable with the calibration documents, with this exact configuration |
 | Voids the guarantee | another model, prompt, page count, document type or language without new calibration |
-| Live demo with a hosted model | not covered by the guarantee |
+| Live system | `live_qwen` and `live_gemma` have their own thresholds from saved questions; any other configuration reports `uncalibrated`. The live system names what differs from the calibration data (over 30 pages, OCR, removed text) |
 
 The exact revisions of the model weights were not recorded in the December runs. New runs should record them.
 
