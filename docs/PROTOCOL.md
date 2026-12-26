@@ -106,5 +106,6 @@ p-values, so a reader can apply the stricter correction (0.0167 for the smallest
   the risk curve at both looks, mean number of steps) was seen by the author and by the AI assistant that writes the code. No yield, risk or per-question
   outcome was seen, and shard 0 was not summarised. All tests above were fixed before this and stay as they are. The tests in `PROTOCOL_2.md` were written
   afterwards, so for the first system they are **not** blind to the shard 1 accuracies. They compare rules that the summary does not report on.
+- **Shard 2, 26 December:** run in several resumed sessions (see its `run_info.json`). A session seen in a screenshot, which resumed at 306 of 365 questions, was on a second Kaggle account of the author. Its outcomes stay closed.
 - **Sessions:** shard 1 was finished over five resumed sessions, and part of it ran on another Kaggle account of the author. Each session stored the same code commit, package versions
   and model revisions.
