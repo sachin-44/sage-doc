@@ -17,7 +17,7 @@ was being formed, so they are **exploratory**. A test on 236 unseen PDFs is [fix
 | | |
 |---|---|
 | [Paper draft](paper/SAGE-Doc_paper_v2.pdf) | the course version of the study, with proofs in the appendix |
-| [Research version](paper/SAGE-Doc_research_v3.pdf) | adds what to do with a second look, a failure breakdown and more related work |
+| [Research version](paper/SAGE-Doc_research_v3.pdf) | adds uses of a second look, a failure breakdown, a second system on unseen documents (none of its four tests supported) and more related work |
 | [Second protocol](docs/PROTOCOL_2.md), [statistics audit](docs/STATISTICS_AUDIT.md), [theory note](docs/THEORY.md), [hostile review](docs/HOSTILE_REVIEW.md) | tests fixed in advance, and what the data can and cannot show |
 | [Annotation kit](annotation/GUIDELINES.md) | blinded label check for two people |
 | [Ledger](docs/LEDGER.md) | what was executed, what is only coded, what failed |

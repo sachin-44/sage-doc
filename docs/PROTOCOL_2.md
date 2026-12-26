@@ -77,3 +77,20 @@ Everything else in the output is description: accuracy of look 2 against the red
 
 **Power.** With about 120 documents the smallest effects found 80% of the time are near 5 points for yield and accuracy. These tests can support a large effect. **A failed test here will say little**,
 and will not be reported as "no effect".
+
+
+### Result of part B (26 December 2026, 02:35 UTC)
+
+The run stopped by the clock with 761 of 1,287 questions. The raw records were committed (7d90917) before the test script ran, and the script ran once. 745 questions from 132 whole documents count. Output: `results/protocol_2_second.json`.
+
+| Test | Estimate, points | p | First Holm limit it faced | Verdict |
+|---|---|---|---|---|
+| G1 | accuracy +3.2 [+1.4, +5.0]; yield −1.6 [−10.9, +1.6]; yield minus half of accuracy −3.2 [−12.4, −0.2] | 0.036 | 0.0125 | **not supported** |
+| G2 | +1.2 [−6.2, +5.9] | 0.79 | not reached | **not supported** |
+| G3 | −1.5 [−2.9, 0.0], with 23% of the looks | 0.49 | not reached | **not supported** |
+| G4 | −3.7 [−9.8, +2.0] | 0.27 | not reached | **not supported** |
+
+As fixed above, a failed test here is not reported as "no effect". G1 has the predicted sign but does not pass the correction. Descriptions written after the tests are in `results/second_system_describe.json`
+(`scripts/second_system_describe.py`). Labels are automatic.
+
+**The power estimate above was too hopeful.** The yield intervals are about 12 points wide, so an effect near 9 points, not 5, would be needed to be found 80% of the time.

@@ -73,7 +73,7 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 |---|---|---|---|
 | Course project and viva | ready | ready | author details |
 | Preprint | possible, as an exploratory report | good | author details |
-| Workshop on trustworthy or agentic retrieval | borderline | realistic | a redraft control would help |
+| Workshop on trustworthy or agentic retrieval | borderline; the second system supported none of its tests | realistic | a redraft control for the first system |
 | Main conference or journal | no | unlikely | a second, stronger system, published baselines run on the same questions, labels checked by people |
 
 ## What to run next, in order
@@ -82,7 +82,7 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 |---|---|---|---|---|---|
 | 1 | Last unseen shard, then the frozen tests once | everything is exploratory | 5 GPU h, free | high: either outcome is informative | the author's Kaggle sign-in |
 | 2 | Two people label 219 answers | labels are automatic | 4 h a person | high | two people |
-| 3 | Second system on unseen documents (part B) | one system | free tier, one night | medium: about 5 points can be detected | running |
+| 3 | Redraft arm for the first system on the unseen documents | is it new evidence or a second try? The second system found no advantage for new evidence | about 5 GPU h | medium | 1 |
 | 4 | Ablation of single looks from the unseen records, which keep every look | which tool matters? | none | medium | 1 |
 | 5 | Judged labels for the unseen records | label sensitivity | free daily limit, 3 to 5 days | medium | 1 |
 | 6 | The authors' own SIM-RAG or Stop-RAG models on our questions | weak baselines (a small trained trigger is done) | about 10 GPU h | medium | 1 |

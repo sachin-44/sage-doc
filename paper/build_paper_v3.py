@@ -99,7 +99,12 @@ if FIRST.exists():
 VERSION = "26 December 2026"
 STATUS = "The main run on unseen documents is two thirds complete and sealed. Results on old documents are exploratory, except H3 (Section 5.5)."
 ABSTRACT_NEW = "Their tests on 236 unseen documents were fixed before that run was complete."
-SECOND_READING = ""  # written after the result
+SD = json.loads((ROOT / "results/second_system_describe.json").read_text()) if G else None
+if G:
+    ABSTRACT_NEW += (f" A second, unrelated system was tested on {G['questions']} questions from {G['documents']} of the unseen documents: accuracy rose by {ci(G['G1']['accuracy_gain'])} points and yield changed by "
+                     f"{ci(G['G1']['yield_gain'])}, but none of its four tests, fixed in advance, was supported after correction, including the check.")
+SECOND_READING = "" if not G else f"""<p><b>Result.</b> None of the four tests is supported. G1 has the predicted sign, with an uncorrected interval on the predicted side, but its p-value misses the first Holm step (0.0125). Looking again raised accuracy by {ci(G['G1']['accuracy_gain'])} points and changed yield by {ci(G['G1']['yield_gain'])}. The check, our most promising exploratory rule, gained {ci(G['G2']['difference'])}: this neither confirms nor rules out the gain seen on LongDocURL with the first system. G3 fails because the refusal rule gave up part of the accuracy gain here. G4 gives no sign that agreement after new pages is worth more than agreement after a plain redraft; the estimate points the other way.</p>
+<p><b>Description, after the tests.</b> Changed answers were again less reliable. After look 2, {SD['look2']['same_right_of'][0]} of {SD['look2']['same_right_of'][1]} repeated answers were right, against {SD['look2']['changed_right_after_of'][0]} of {SD['look2']['changed_right_after_of'][1]} changed ones. After a redraft the split was much the same ({SD['redraft']['same_right_of'][0]} of {SD['redraft']['same_right_of'][1]} against {SD['redraft']['changed_right_after_of'][0]} of {SD['redraft']['changed_right_after_of'][1]}), so in this system most of that signal needs no new evidence. The source of the accuracy gain also differs: refusals account for a net {SD['refused_first']['right_after'] - SD['refused_first']['right_first']} of the {SD['look2']['fixed'] - SD['look2']['broke']} additional right answers, where in the first system they account for nearly all. The finding that the gain comes from refusals is therefore not general.</p>"""
 SECOND_TEXT = ""
 if G:
     ok = lambda k: "<b>supported</b>" if G[k]["supported"] else "<b>not supported</b>"  # noqa: E731
@@ -116,7 +121,7 @@ document order, the stopping time and four tests were fixed before it saw any un
  ["G1. Accuracy rises, and yield by less than half of it", f"accuracy {ci(G['G1']['accuracy_gain'])}; yield minus half {ci(G['G1']['yield_gain_minus_half_accuracy_gain'])}", f"{ok('G1')} ({pv('G1')})"],
  ["G2. Look 2 as a check raises yield over one look", ci(G['G2']['difference']), f"{ok('G2')} ({pv('G2')})"],
  ["G3. Looking again only after a refusal loses under 2 points of accuracy, with under 60% of the looks", f"{ci(G['G3']['accuracy_minus_always'])}; {pc(G['G3']['share_of_extra_looks'][0], 0)} of looks", f"{ok('G3')} ({pv('G3')})"],
- ["G4. Agreement after new pages beats agreement after a redraft", ci(G['G4']['difference']), f"{ok('G4')} ({pv('G4')})"]], "<b>Table 7.</b> Pre-specified tests. A failed test here is weak evidence of no effect, because effects under about 5 points are hard to detect with this many documents.")}
+ ["G4. Agreement after new pages beats agreement after a redraft", ci(G['G4']['difference']), f"{ok('G4')} ({pv('G4')})"]], "<b>Table 7.</b> Pre-specified tests. A failed test here is weak evidence of no effect, because the intervals for yield are about 12 points wide. An effect would have to be near 9 points to be found 80% of the time. We had expected 5.")}
 {SECOND_READING}"""
 body = f"""
 <h1>Accuracy Is Not Yield: Second Looks in Risk-Controlled Document Question Answering</h1>
@@ -283,7 +288,7 @@ score does not find the wrong answers that another look would fix. A trained tri
 attacked pages was {inj['right'][1]} of {inj['pairs']} with the guard and {inj['right'][0]} without (p = {inj['p_right']:.2f}). The attacks were fixed strings that did not adapt to the guard, and its prompt and cut-off were tuned on 60 page pairs that overlap with these questions. We therefore make no claim about protecting final answers. The guard was on during the benchmark runs and removed evidence on {pc(K['guard_blocked_evidence_mmlb'],0)} of MMLongBench-Doc questions, none of which contain a planted instruction.</p>
 
 <h2>6. Limitations</h2>
-<p><b>Exploratory data.</b> No result here has been confirmed on unseen documents. H3 was specified in advance, but its documents had been seen before. <b>One weak system.</b> One reader, one verifier and one tool order. Accuracy is far below current systems, and a stronger verifier could
+<p><b>Exploratory data.</b> No result here has been confirmed on unseen documents, and the second system supported none of its four tests. H3 was specified in advance, but its documents had been seen before. <b>Two weak systems.</b> The main results use one reader, one verifier and one tool order; the second system is small too and searches by keyword only. Accuracy is far below current systems, and a stronger verifier could
 turn extra looks into yield. <b>No redraft control</b> in the main system: we cannot say there how much is due to new evidence and how much to a second attempt. <b>One stopping level.</b> The loop stops at 0.9. On LongDocURL most first-look answers that are shown stopped there at once and are identical in both arms. <b>Labels.</b> The rule-based LongDocURL labels are noisy, the judged labels come from a language model, and no person has checked either. A 2026 revision of MMLongBench-Doc corrected 64 reference answers [32]; we have not rescored with it. A blinded package for two human annotators is ready but not yet used. <b>First and last look only.</b> Which tool causes the effect is unknown. <b>Refusals.</b> The
 verifier cannot score “Not answerable” drafts, so the system never earns credit for recognising an unanswerable question. <b>Scope.</b> English PDFs from two benchmarks. The guarantee does not carry over to other document types.</p>
 
@@ -297,7 +302,7 @@ Before it was written, the run script had printed the overall accuracy of one of
 protocol and the scripts that produce the reported results are at github.com/sachin-44/sage-doc. Compute was free Kaggle GPUs and a CPU. AI assistance (Claude) was used for code, analysis and drafting.</p>
 
 <h2>9. Conclusion</h2>
-<p>In this system, the net gain from looking again came from refusals that became attempts. That raises the number of right drafts, but most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. The same looks did more when they were used to confirm the first answer. If that holds on unseen documents, the advice is simple: take new answers after a refusal to raise accuracy, and require agreement before an answer is shown as safe. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
+<p>In this system, the net gain from looking again came from refusals that became attempts. That raises the number of right drafts, but most of the new attempts are wrong, so under a risk limit the system had no detectable gain in what it could show. The same looks did more when they were used to confirm the first answer. A second system did not confirm this, with intervals too wide to rule it out. If it holds in the unseen run of the first system, the advice is simple: take new answers after a refusal to raise accuracy, and require agreement before an answer is shown as safe. Whoever adds a tool to an agent that may abstain should report the gain at equal certified risk, and how much of the accuracy gain comes from
 questions the agent used to refuse.</p>
 
 <h2>Appendix: proofs</h2>
