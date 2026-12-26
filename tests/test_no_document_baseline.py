@@ -16,3 +16,8 @@ def test_score_uses_common_questions_only():
     s = b.score(alone, rag, 200)
     assert s["questions"] == 8 and s["no document"]["refused"][0] == 0.5 and s["no document"]["wrong_answers"][0] == 0.5
     assert s["accuracy_gain_from_the_pages"] == [1, 1, 1]
+
+
+def test_the_app_asks_in_the_same_words():
+    from sagedoc.models import gemma
+    assert gemma.ALONE == b.PROMPT

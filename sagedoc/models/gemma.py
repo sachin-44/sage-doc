@@ -27,6 +27,13 @@ Give the shortest exact answer: a word, number, name, title, or a comma-separate
 Give your best answer, then your second and third best different answers. For each give the chance (0-100) that it is exactly right and complete. The three chances add up to at most 100. Be honest about doubt: the question may ask for more than one item, the page may be hard to read, or the right page may be missing. On such questions about half of all answers are wrong.
 Reply with JSON only: {{"answers": [{{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}]}}"""
 
+# The same request without a document, for comparison (scripts/no_document_baseline.py uses the same words).
+ALONE = """You get a question about a PDF document that you cannot see. Answer it from what you know.
+Question: {q}
+Give the shortest exact answer: a word, number, name, title, or a comma-separated list. If you do not know the answer, write Not answerable.
+Give your best answer, then your second and third best different answers. For each give the chance (0-100) that it is exactly right and complete. The three chances add up to at most 100. Be honest about doubt: the question may ask for more than one item, and you cannot see the document.
+Reply with JSON only: {{"answers": [{{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}, {{"answer": "...", "chance": 0}}]}}"""
+
 
 class ServiceBusy(RuntimeError):
     """The free service did not answer in time, or today's free quota is used up."""
@@ -82,9 +89,9 @@ class GemmaReader:
         self.model, self.patience, self.limit, self.calls = model, patience, Limiter(), 0
 
     def answers(self, question: str, images: list[Image.Image], temperature: float = 0.0) -> list[dict]:
-        """Best three answers. An empty list means that the model's reply could not be read three times."""
+        """Best three answers. Without images the model is told that it cannot see the document. An empty list means that the model's reply could not be read three times."""
         body = {"contents": [{"parts": [{"inlineData": {"mimeType": "image/jpeg", "data": jpeg(i)}} for i in images]
-                                       + [{"text": PROMPT.format(q=question)}]}],
+                                       + [{"text": (PROMPT if images else ALONE).format(q=question)}]}],
                 "generationConfig": {"temperature": temperature, "maxOutputTokens": 400, "thinkingConfig": {"thinkingLevel": "minimal"}}}
         data, until, bad, pause = json.dumps(body).encode(), time.time() + self.patience, 0, 0.5
         while bad < 3:

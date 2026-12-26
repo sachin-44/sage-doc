@@ -130,6 +130,18 @@ class Service:
             "evidence": [{"doc_id": e.page.doc_id, "page": e.page.page_no, "bbox": e.bbox, "shown_as": e.modality.value,
                           "removed_by_guard": e.flagged_injection, "removed_text": e.removed_text} for e in r.evidence]}
 
+    @property
+    def can_compare(self) -> bool:
+        return self.sd.cfg.pipeline == "two_look"
+
+    def alone(self, question: str) -> dict:
+        """What the same model says without the document. Nothing checks it."""
+        question = question.strip()
+        if not self.can_compare or not question or len(question) > MAX_QUESTION:
+            raise BadRequest("This comparison needs a question and the live Gemma model.")
+        got = self.sd.reader.answers(question, [])
+        return {"draft": got[0]["answer"] if got else "Not answerable", "chance": got[0]["chance"] / 100 if got else 0.0}
+
     def stream(self, question: str, doc: str | None = None, alpha: float | None = None, finish=None) -> Iterator[dict]:
         """{"step": ...} after every look, then {"result": ...} or {"error": ...}. finish(result, dict) may add to the last one."""
         out: queue.Queue = queue.Queue()

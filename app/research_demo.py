@@ -29,6 +29,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from pydantic import BaseModel  # noqa: E402
 
 from sagedoc.ingest.pdf import load_pdf  # noqa: E402
+from sagedoc.models.gemma import ServiceBusy  # noqa: E402
 from sagedoc.pipeline import SageDoc  # noqa: E402
 from sagedoc.service import MAX_BYTES, BadRequest, Service  # noqa: E402
 
@@ -64,7 +65,7 @@ def service() -> Service:
 def engine() -> dict:
     cfg = service().sd.cfg
     return {"kind": "simulator" if cfg.reader.backend == "mock" else "live", "reader": cfg.reader.model,
-            "sends_pages_to": "Google" if cfg.reader.backend in ("gemini", "gemma") else None, "calibration": service().limits()}
+            "sends_pages_to": "Google" if cfg.reader.backend in ("gemini", "gemma") else None, "calibration": service().limits(), "can_compare": service().can_compare}
 
 
 def saved_pages(name: str):
@@ -149,13 +150,26 @@ def ask(q: Ask):
     """JSON lines: one {"step"} per finished look, then {"result"} or {"error"}."""
     s, sd = service(), service().sd
     s.check_doc(q.doc)
-    before = sd.reader.calls, sd.verifier.calls
+    before = sd.reader.calls, sd.verifier.calls  # a comparison running at the same time adds its one call
 
     def finish(_, d):
         calls = {"reader": sd.reader.calls - before[0], "verifier": sd.verifier.calls - before[1]}
-        return {**d, "engine": {k: v for k, v in engine().items() if k != "calibration"}, "document": s.names[q.doc], "question": q.question,
+        return {**d, "engine": {k: v for k, v in engine().items() if k not in ("calibration", "can_compare")}, "document": s.names[q.doc], "question": q.question,
                 "calls": calls}
     return StreamingResponse((json.dumps(x) + "\n" for x in s.stream(q.question, q.doc, q.alpha, finish)), media_type="application/x-ndjson")
+
+
+class Alone(BaseModel):
+    question: str
+
+
+@app.post("/api/alone")
+def alone(q: Alone):
+    """The same model without the document, for the side-by-side view."""
+    try:
+        return service().alone(q.question)
+    except ServiceBusy as e:
+        raise HTTPException(503, str(e)) from e
 
 
 @app.get("/api/sample.pdf")

@@ -30,6 +30,7 @@ def test_demo_flow():
     a = json.loads(lines[-1])["result"]
     assert len(lines) == len(a["steps"]) + 1 and a["status"] == "uncalibrated"
     assert a["calls"]["reader"] >= 1 and a["steps"][0]["action"] == "answer"
+    assert not s["engine"]["can_compare"] and c.post("/api/alone", json={"question": "x"}).status_code == 400  # not on the simulator
     assert c.post("/api/upload", files={"file": ("x.pdf", b"hello", "application/pdf")}).status_code == 400
     assert c.post("/api/ask", json={"doc": "nope", "question": "x"}).status_code == 404
     assert c.get("/api/saved/..%2Fsecret/info").status_code == 404
