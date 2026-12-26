@@ -41,6 +41,15 @@ of each question, and questions do not influence each other, so the rule is repl
 
 **Note, 25 December, 21:50 UTC, after part A was fixed.** The judged labels of the old documents were completed. With them the check gains +4.1 points (+1.7 to +6.6) at 10%, and R1 and R2 also hold. No test was changed.
 
+**Note, 26 December, before the unseen records of the first system were opened.** An outside review asked two things.
+
+1. *Which tests came before the partial seal breach?* H1, H2, H2b, H3, H4 and H5 did. R1, R2 and R3 were written after it, so they are not blind to the accuracies and the average risk score of shard 1.
+   If H-tests and R-tests disagree, the H-tests count for more.
+2. *How often are shown answers wrong?* After all fixed tests have run once, `scripts/shown_error.py --unseen` describes the unseen records with a limit on the share of **shown** answers that are wrong
+   (targets 10, 20, 30, 40 and 50%), for one look, the last look and the check. It carries no verdict and no guarantee. On old data the first system can show almost nothing at 10%.
+
+No test was changed.
+
 ## Part B. A second system on unseen documents
 
 Fixed on 25 December 2026, 21:05 UTC, before any unseen document was sent to this system. No unseen outcome of the first system is opened for it.

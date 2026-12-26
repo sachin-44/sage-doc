@@ -81,7 +81,7 @@ This is our own judgement, informed by the simulated reviews. It is not a predic
 | # | Experiment | Objection it answers | Cost | Chance of a useful result | Waits for |
 |---|---|---|---|---|---|
 | 1 | Last unseen shard, then the frozen tests once | everything is exploratory | 5 GPU h, free | high: either outcome is informative | the author's Kaggle sign-in |
-| 2 | Two people label 219 answers | labels are automatic | 4 h a person | high | two people |
+| 2 | Two people label 219 answers, then the comparison is repeated with a limit on the share of **shown** answers that are wrong. The present sample measures label errors; more shown answers must be added for a direct estimate of that share | labels are automatic; "10% risk" can mean 40% wrong among shown answers (outside review, 26 December) | 4 h a person, more with the added answers | high | two people |
 | 3 | Redraft arm for the first system on the unseen documents | is it new evidence or a second try? The second system found no advantage for new evidence | about 5 GPU h | medium | 1 |
 | 4 | Ablation of single looks from the unseen records, which keep every look | which tool matters? | none | medium | 1 |
 | 5 | Judged labels for the unseen records | label sensitivity | free daily limit, 3 to 5 days | medium | 1 |

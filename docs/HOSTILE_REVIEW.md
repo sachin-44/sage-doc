@@ -27,3 +27,20 @@
 1. R3 and H2b pass on unseen documents. (The second system did not help: its version of R3 was not supported.)
 2. Two people label the sample and the sign of the main gains survives.
 3. One stronger reader and one trained trigger are run on the same questions.
+
+## Outside review of the idea report, 26 December 2026
+
+Overall 5.8/10: idea 7, evidence 4; course project strong accept, workshop borderline, main conference reject. The reviewer is not named, and we do not count the review as one by a human expert.
+
+| Point | Holds? | What was done |
+|---|---|---|
+| A limit of 10% of all questions can mean 50% wrong among shown answers | **Yes.** It is 41% on LongDocURL and 49% on MMLongBench-Doc for one look. | New analysis with a limit on shown answers (`scripts/shown_error.py`, paper Section 5.9). At 10% neither system can show more than about 1% of questions. The abstract now defines the limit. |
+| The central claim is not confirmed | **Yes.** | The final unseen test is run as fixed. |
+| Separate the tests fixed before and after the partial seal breach | **Yes.** | H1 to H5 came before, R1 to R3 after. Now listed together in `PROTOCOL_2.md`. |
+| The effect may come from weak models | **Possible.** | Not solved. Needs a stronger reader. |
+| New evidence or a second try? | **Open** for the first system. | The second system has this control and found no advantage for new evidence as a check. |
+| MMLongBench-Doc-V2 corrects 106 annotations | **Yes.** We had written only the 64 changed reference answers. | Paper corrected. We have not rescored. |
+| Check that the adaptive loop keeps the guarantee, and how documents are weighted | **Already done.** Proposition 1 covers any stopping rule. The guarantee weights documents equally, and the main comparison is repeated with questions weighted equally. | None. |
+| Prespecify a margin before claiming "no improvement" | **Right, and we make no such claim.** An equivalence test would need about five times the documents. | None. |
+| Look Again, Then Trust includes document benchmarks | **Yes**, single page images (DocVQA, InfographicVQA, ChartQA). | Wording made precise. |
+| Cite selective question answering (Kamath et al., ACL 2020) | **Yes.** | Added. |
