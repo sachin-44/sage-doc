@@ -33,9 +33,14 @@ ap.add_argument("--max_hours", type=float, default=None, help="stop cleanly afte
 ap.add_argument("--resume", action="store_true", help="skip questions already in the output file")
 ap.add_argument("--sync_name", default=None, help="push results to GitHub branch `results` under this name every 10 min (needs $GITHUB_TOKEN)")
 ap.add_argument("--set", nargs="*", default=[], help="config overrides, e.g. retrieval.use_dense=false")
+ap.add_argument("--doc_list", default=None, help="text file with one doc_id per line; only these documents are run")
 a = ap.parse_args()
 items = load_mmlongbench(a.root) if a.dataset == "mmlongbench" else load_longdocurl(a.root)
 import random  # noqa: E402
+
+if a.doc_list:
+    keep = set(Path(a.doc_list).read_text().split("\n"))
+    items = [it for it in items if it.doc_id in keep]
 
 if a.docs:
     rng = random.Random(a.seed)

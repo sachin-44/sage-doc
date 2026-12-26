@@ -1,0 +1,15 @@
+# Live system on your own machine: two 16 GB GPUs, no data leaves it, WITH a calibrated threshold.
+# Same models and prompts as qwen_local.yaml (the benchmark setting, which stays unchanged). The one difference in the loop is
+# `look_when: refusal`: extra looks only after a refusal, which kept the accuracy with 41% of the looks on unseen documents (test R1).
+# Threshold: sagedoc/calibration/profiles/live_qwen.json, from 1,287 scored questions on 236 LongDocURL documents.
+seed: 0
+ingest: {dpi: 144, ocr: auto, cache_dir: data/cache}
+retrieval: {use_bm25: true, use_dense: true, dense_device: "cuda:1", use_visual: false, top_k: 4, more_k: 2}
+reader: {backend: local_qwen, model: Qwen/Qwen2.5-VL-7B-Instruct, max_tokens: 128, max_image_side: 1024,
+         four_bit: true, device_map: {"": 0}}
+verifier: {backend: local_qwen, model: Qwen/Qwen2.5-VL-3B-Instruct, max_tokens: 16, score_mode: pyes, max_image_side: 1024,
+           four_bit: true, device_map: {"": 1}}
+agent: {budget: 3, policy: [zoom, switch_modality, retrieve_more], stop_score: 0.9, zoom_scale: 2.0,
+        look_when: refusal}
+guard: {heuristic_filter: true, verifier_flag: true, spotlight: true}
+calibration: {method: crc, alpha: 0.10, delta: 0.10}

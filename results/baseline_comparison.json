@@ -1,0 +1,532 @@
+{
+ "risk_limit": 0.1,
+ "status": "exploratory",
+ "MMLongBench-Doc": {
+  "one look (selective prediction with risk control)": {
+   "extra_looks": 0.0,
+   "accuracy": 0.3071,
+   "yield": 0.0885,
+   "yield_minus_one_look": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy_minus_always": [
+    0.0018,
+    -0.0192,
+    0.0229
+   ]
+  },
+  "always look again (our loop)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3052,
+   "yield": 0.0969,
+   "yield_minus_one_look": [
+    0.0084,
+    -0.0067,
+    0.0204
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again on low scores (targeted acquisition, as in BCEA)": {
+   "extra_looks": 0.697,
+   "accuracy": 0.2988,
+   "yield": 0.0893,
+   "yield_minus_one_look": [
+    0.0009,
+    -0.0098,
+    0.0102
+   ],
+   "accuracy_minus_always": [
+    -0.0064,
+    -0.0204,
+    0.0072
+   ]
+  },
+  "keep the higher-scored of the two answers": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3116,
+   "yield": 0.0968,
+   "yield_minus_one_look": [
+    0.0083,
+    -0.0066,
+    0.0208
+   ],
+   "accuracy_minus_always": [
+    0.0064,
+    -0.0046,
+    0.0177
+   ]
+  },
+  "show only if both looks agree (self-consistency)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.3052,
+   "yield": 0.0899,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0082,
+    0.0095
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again only after a refusal (ours)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3034,
+   "yield": 0.0936,
+   "yield_minus_one_look": [
+    0.0051,
+    -0.0052,
+    0.0157
+   ],
+   "accuracy_minus_always": [
+    -0.0018,
+    -0.0166,
+    0.0132
+   ]
+  },
+  "trained trigger, same number of looks (cross-fitted)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3034,
+   "yield": 0.0937,
+   "yield_minus_one_look": [
+    0.0052,
+    -0.0085,
+    0.0164
+   ],
+   "accuracy_minus_always": [
+    -0.0018,
+    -0.0133,
+    0.0091
+   ]
+  },
+  "random questions, same number of looks (mean of 20)": {
+   "extra_looks": 0.696,
+   "accuracy": 0.3073,
+   "yield": 0.0939
+  },
+  "trained_trigger_agrees_with_refusal_rule": 0.503,
+  "groups": {
+   "stopped at the first look": {
+    "questions": 95,
+    "right_first": 0.6632,
+    "right_last": [
+     0.6632,
+     0.5556,
+     0.7556
+    ],
+    "median_first_score": 0.947,
+    "median_last_score": 0.947
+   },
+   "same answer after more looks": {
+    "questions": 137,
+    "right_first": 0.3139,
+    "right_last": [
+     0.3139,
+     0.2397,
+     0.3909
+    ],
+    "median_first_score": 0.74,
+    "median_last_score": 0.808
+   },
+   "another answer after more looks": {
+    "questions": 149,
+    "right_first": 0.2483,
+    "right_last": [
+     0.2148,
+     0.1393,
+     0.2893
+    ],
+    "median_first_score": 0.676,
+    "median_last_score": 0.731
+   },
+   "refusal became an answer": {
+    "questions": 174,
+    "right_first": 0.2414,
+    "right_last": [
+     0.2184,
+     0.1591,
+     0.2805
+    ],
+    "median_first_score": 0.442,
+    "median_last_score": 0.686
+   },
+   "same_minus_another": [
+    0.0991,
+    -0.0015,
+    0.2004
+   ]
+  },
+  "honest_choice": {
+   "times_chosen": [
+    3,
+    9,
+    1,
+    15,
+    9,
+    23
+   ],
+   "yield_gain_on_the_other_half": 0.0,
+   "spread_over_splits": 0.005
+  }
+ },
+ "LongDocURL": {
+  "one look (selective prediction with risk control)": {
+   "extra_looks": 0.0,
+   "accuracy": 0.3478,
+   "yield": 0.1484,
+   "yield_minus_one_look": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy_minus_always": [
+    -0.053,
+    -0.08,
+    -0.0251
+   ]
+  },
+  "always look again (our loop)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4008,
+   "yield": 0.1419,
+   "yield_minus_one_look": [
+    -0.0065,
+    -0.0352,
+    0.0234
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again on low scores (targeted acquisition, as in BCEA)": {
+   "extra_looks": 0.383,
+   "accuracy": 0.3796,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0127,
+    0.0189
+   ],
+   "accuracy_minus_always": [
+    -0.0212,
+    -0.0412,
+    0.0
+   ]
+  },
+  "keep the higher-scored of the two answers": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4143,
+   "yield": 0.1419,
+   "yield_minus_one_look": [
+    -0.0065,
+    -0.0352,
+    0.0234
+   ],
+   "accuracy_minus_always": [
+    0.0135,
+    0.0018,
+    0.0252
+   ]
+  },
+  "show only if both looks agree (self-consistency)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4008,
+   "yield": 0.169,
+   "yield_minus_one_look": [
+    0.0206,
+    0.0044,
+    0.0541
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again only after a refusal (ours)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.4104,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0014,
+    -0.0194,
+    0.025
+   ],
+   "accuracy_minus_always": [
+    0.0096,
+    -0.0116,
+    0.0313
+   ]
+  },
+  "trained trigger, same number of looks (cross-fitted)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.4085,
+   "yield": 0.1497,
+   "yield_minus_one_look": [
+    0.0013,
+    -0.0194,
+    0.025
+   ],
+   "accuracy_minus_always": [
+    0.0077,
+    -0.0135,
+    0.0298
+   ]
+  },
+  "random questions, same number of looks (mean of 20)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.3667,
+   "yield": 0.1356
+  },
+  "trained_trigger_agrees_with_refusal_rule": 0.99,
+  "groups": {
+   "stopped at the first look": {
+    "questions": 223,
+    "right_first": 0.6143,
+    "right_last": [
+     0.6143,
+     0.5337,
+     0.6889
+    ],
+    "median_first_score": 0.94,
+    "median_last_score": 0.94
+   },
+   "same answer after more looks": {
+    "questions": 241,
+    "right_first": 0.5851,
+    "right_last": [
+     0.5851,
+     0.5141,
+     0.6638
+    ],
+    "median_first_score": 0.783,
+    "median_last_score": 0.858
+   },
+   "another answer after more looks": {
+    "questions": 255,
+    "right_first": 0.2784,
+    "right_last": [
+     0.2745,
+     0.2111,
+     0.3383
+    ],
+    "median_first_score": 0.731,
+    "median_last_score": 0.831
+   },
+   "refusal became an answer": {
+    "questions": 188,
+    "right_first": 0.0106,
+    "right_last": [
+     0.3564,
+     0.2919,
+     0.4161
+    ],
+    "median_first_score": 0.447,
+    "median_last_score": 0.755
+   },
+   "same_minus_another": [
+    0.3106,
+    0.2158,
+    0.4118
+   ]
+  },
+  "honest_choice": {
+   "times_chosen": [
+    0,
+    4,
+    0,
+    0,
+    54,
+    2
+   ],
+   "yield_gain_on_the_other_half": 0.015,
+   "spread_over_splits": 0.0134
+  }
+ },
+ "LongDocURL, judged labels": {
+  "one look (selective prediction with risk control)": {
+   "extra_looks": 0.0,
+   "accuracy": 0.3449,
+   "yield": 0.1747,
+   "yield_minus_one_look": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy_minus_always": [
+    -0.0694,
+    -0.0943,
+    -0.0449
+   ]
+  },
+  "always look again (our loop)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4143,
+   "yield": 0.1885,
+   "yield_minus_one_look": [
+    0.0139,
+    -0.0216,
+    0.0469
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again on low scores (targeted acquisition, as in BCEA)": {
+   "extra_looks": 0.383,
+   "accuracy": 0.3834,
+   "yield": 0.1831,
+   "yield_minus_one_look": [
+    0.0085,
+    -0.0082,
+    0.022
+   ],
+   "accuracy_minus_always": [
+    -0.0308,
+    -0.0514,
+    -0.0108
+   ]
+  },
+  "keep the higher-scored of the two answers": {
+   "extra_looks": 1.0,
+   "accuracy": 0.42,
+   "yield": 0.1885,
+   "yield_minus_one_look": [
+    0.0139,
+    -0.0217,
+    0.0467
+   ],
+   "accuracy_minus_always": [
+    0.0058,
+    -0.0055,
+    0.0168
+   ]
+  },
+  "show only if both looks agree (self-consistency)": {
+   "extra_looks": 1.0,
+   "accuracy": 0.4143,
+   "yield": 0.216,
+   "yield_minus_one_look": [
+    0.0413,
+    0.0174,
+    0.0656
+   ],
+   "accuracy_minus_always": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "look again only after a refusal (ours)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.4133,
+   "yield": 0.1915,
+   "yield_minus_one_look": [
+    0.0169,
+    -0.0058,
+    0.0377
+   ],
+   "accuracy_minus_always": [
+    -0.001,
+    -0.0181,
+    0.0156
+   ]
+  },
+  "trained trigger, same number of looks (cross-fitted)": {
+   "extra_looks": 0.383,
+   "accuracy": 0.4123,
+   "yield": 0.1911,
+   "yield_minus_one_look": [
+    0.0164,
+    -0.0065,
+    0.0382
+   ],
+   "accuracy_minus_always": [
+    -0.0019,
+    -0.0189,
+    0.0146
+   ]
+  },
+  "random questions, same number of looks (mean of 20)": {
+   "extra_looks": 0.382,
+   "accuracy": 0.3708,
+   "yield": 0.1766
+  },
+  "trained_trigger_agrees_with_refusal_rule": 0.986,
+  "groups": {
+   "stopped at the first look": {
+    "questions": 223,
+    "right_first": 0.6637,
+    "right_last": [
+     0.6637,
+     0.5817,
+     0.7356
+    ],
+    "median_first_score": 0.94,
+    "median_last_score": 0.94
+   },
+   "same answer after more looks": {
+    "questions": 241,
+    "right_first": 0.5685,
+    "right_last": [
+     0.5685,
+     0.4752,
+     0.6667
+    ],
+    "median_first_score": 0.783,
+    "median_last_score": 0.858
+   },
+   "another answer after more looks": {
+    "questions": 255,
+    "right_first": 0.2392,
+    "right_last": [
+     0.2745,
+     0.2101,
+     0.3392
+    ],
+    "median_first_score": 0.731,
+    "median_last_score": 0.831
+   },
+   "refusal became an answer": {
+    "questions": 188,
+    "right_first": 0.0106,
+    "right_last": [
+     0.3883,
+     0.3204,
+     0.451
+    ],
+    "median_first_score": 0.447,
+    "median_last_score": 0.755
+   },
+   "same_minus_another": [
+    0.294,
+    0.1798,
+    0.4087
+   ]
+  },
+  "honest_choice": {
+   "times_chosen": [
+    0,
+    3,
+    0,
+    2,
+    52,
+    3
+   ],
+   "yield_gain_on_the_other_half": 0.0271,
+   "spread_over_splits": 0.0158
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "search": {
+  "questions": 761,
+  "context_precision_at_4": 0.6317,
+  "context_recall_at_4": 0.613,
+  "at_least_one_evidence_page_read": 0.7635
+ }
+}

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Answer check</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;color:#1b2430;background:#f6f6f4}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:20px;max-width:1500px;margin:auto}
+aside{position:sticky;top:20px;align-self:start}h1{font-size:18px;margin:0 0 4px}.k{color:#5a6472;font-size:14px;margin-top:14px}
+.v{overflow-wrap:anywhere}.a{font-weight:600;font-size:18px}img{width:100%;border:1px solid #d5d8dc;background:#fff;margin-bottom:12px}
+button{font:inherit;padding:9px 12px;border:1px solid #b8bec6;border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button[aria-pressed=true]{background:#1f5fbf;color:#fff;border-color:#1f5fbf}button:focus-visible{outline:3px solid #f0a500}
+textarea,input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #b8bec6;border-radius:6px}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static}}
+</style>
+<main><aside><h1 id="pos"></h1><div class="k">Your initials <input type="text" id="who" maxlength="6"></div>
+<div class="k">Question</div><div class="v" id="q"></div><div class="k">Benchmark's reference answer</div><div class="v" id="r"></div>
+<div class="k">Answer to judge</div><div class="v a" id="a"></div>
+<div class="k">Your label (keys 1 to 4)</div><div id="labels"></div>
+<label><input type="checkbox" id="bad"> Reference is wrong</label>
+<div class="k">Note</div><textarea id="note" rows="2"></textarea>
+<p><button id="prev">Back</button><button id="next">Next</button><button id="save">Export CSV</button></p><div class="k" id="msg"></div></aside><section id="pages"></section></main>
+<script>
+const items=/*ITEMS*/[],L=["Right","Wrong","Ambiguous","Cannot tell"],$=i=>document.getElementById(i),KEY="labels-"+items.length+"-"+(items.at(-1)||{}).question;
+let s=JSON.parse(localStorage.getItem(KEY)||'{"i":0,"who":"","d":{}}');
+const keep=()=>localStorage.setItem(KEY,JSON.stringify(s)),cur=()=>s.d[items[s.i].item]??={label:"",bad:false,note:""};
+L.forEach((t,k)=>{const b=document.createElement("button");b.textContent=(k+1)+" "+t;b.onclick=()=>{cur().label=t;cur().time=new Date().toISOString();keep();show()};$("labels").append(b)});
+function show(){if(!items.length){$("pos").textContent="No items loaded";return}const x=items[s.i],c=cur();$("pos").textContent=`${x.item}, ${s.i+1} of ${items.length}${x.part=="practice"?" (practice)":""}`;
+$("q").textContent=x.question;$("r").textContent=x.reference;$("a").textContent=x.answer;$("bad").checked=c.bad;$("note").value=c.note;$("who").value=s.who;
+[...$("labels").children].forEach((b,k)=>b.setAttribute("aria-pressed",c.label==L[k]));
+$("pages").replaceChildren(...(x.pages.length?x.pages.map(p=>{const i=new Image();i.src=p;i.alt="Evidence page";return i}):[document.createTextNode("The benchmark lists no evidence page for this question.")]));
+$("msg").textContent=items.filter(y=>s.d[y.item]?.label).length+" labelled, saved in this browser"}
+const go=k=>{s.i=Math.max(0,Math.min(items.length-1,s.i+k));keep();show();scrollTo(0,0)};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("bad").onchange=e=>{cur().bad=e.target.checked;keep()};$("note").oninput=e=>{cur().note=e.target.value;keep()};
+$("who").oninput=e=>{s.who=e.target.value;keep()};
+addEventListener("keydown",e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName)&&e.target.type!="checkbox")return;if("1234".includes(e.key))$("labels").children[e.key-1].click();if(e.key=="ArrowRight")go(1);if(e.key=="ArrowLeft")go(-1)});
+$("save").onclick=()=>{const q=t=>'"'+String(t).replaceAll('"','""')+'"',rows=[["item","part","annotator","label","reference_wrong","note","time"],...items.filter(x=>s.d[x.item]?.label).map(x=>{const c=s.d[x.item];return[x.item,x.part,s.who,c.label,+c.bad,c.note,c.time]})];
+const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download=`labels_${s.who||"X"}.csv`;l.click()};
+show();
+</script></html>

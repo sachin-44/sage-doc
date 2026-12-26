@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .env
+data
 data/
 runs/
 *.egg-info/

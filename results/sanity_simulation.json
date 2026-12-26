@@ -1,0 +1,19 @@
+{
+ "alpha": 0.1,
+ "trials": 6000,
+ "per_document": {
+  "document_risk": 0.0793,
+  "se": 0.0024,
+  "question_risk": 0.0959
+ },
+ "question_weighted": {
+  "document_risk": 0.0509,
+  "se": 0.002,
+  "question_risk": 0.0612
+ },
+ "last_look_calibration": {
+  "document_risk": 0.1911,
+  "se": 0.0036,
+  "question_risk": 0.232
+ }
+}
