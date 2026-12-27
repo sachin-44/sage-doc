@@ -22,6 +22,9 @@ def test_demo_flow():
     assert {x["key"] for x in s["cases"]["cases"]} == {"multi_page", "table", "several_pages", "absent", "failure", "injection"}
     for p in s["cases"]["operating_points"]:
         assert p["answered"] == p["right"] + p["wrong"] and p["doc_risk"] <= p["alpha"]
+    for x in s["comparison"]["systems"].values():
+        assert abs(x["right"] + x["wrong"] + x["silent"] - 1) < 1e-3
+    assert {"sage_wrong", "sage_missed"} <= {x["kind"] for x in s["comparison"]["cases"]}  # its failures are shown too
     pdf = c.get("/api/sample.pdf").content
     up = c.post("/api/upload", files={"file": ("sample.pdf", pdf, "application/pdf")}).json()
     assert up["pages"] == 3 and up["flags"][0]["page"] == 1

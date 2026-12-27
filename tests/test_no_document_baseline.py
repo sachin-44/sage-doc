@@ -21,3 +21,10 @@ def test_score_uses_common_questions_only():
 def test_the_app_asks_in_the_same_words():
     from sagedoc.models import gemma
     assert gemma.ALONE == b.PROMPT
+
+
+def test_kinds_of_examples():
+    from build_comparison import kind
+    ok, bad, no = {"draft": "x", "correct": 1}, {"draft": "y", "correct": 0}, {"draft": "Not answerable", "correct": 0}
+    assert [kind(no, bad, bad, False), kind(no, ok, ok, True), kind(ok, ok, ok, True), kind(no, bad, bad, True), kind(no, ok, ok, False), kind(no, no, no, False)] == [
+        "rag_wrong_sage_silent", "both_right", "alone_right", "sage_wrong", "sage_missed", None]

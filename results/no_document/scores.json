@@ -1,0 +1,43 @@
+{
+ "questions": 1282,
+ "documents": 236,
+ "no document": {
+  "accuracy": [
+   0.0562,
+   0.0414,
+   0.0726
+  ],
+  "refused": [
+   0.8916,
+   0.8661,
+   0.9146
+  ],
+  "wrong_answers": [
+   0.0546,
+   0.0388,
+   0.0724
+  ]
+ },
+ "first look at four pages": {
+  "accuracy": [
+   0.507,
+   0.4617,
+   0.5529
+  ],
+  "refused": [
+   0.2067,
+   0.1667,
+   0.2537
+  ],
+  "wrong_answers": [
+   0.2886,
+   0.2527,
+   0.3242
+  ]
+ },
+ "accuracy_gain_from_the_pages": [
+  0.4509,
+  0.4026,
+  0.4992
+ ]
+}

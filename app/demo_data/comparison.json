@@ -1,0 +1,178 @@
+{
+ "model": "Gemma 4 26B",
+ "questions": 1266,
+ "documents": 235,
+ "systems": {
+  "The AI without the document": {
+   "right": 0.0545,
+   "wrong": 0.0553,
+   "silent": 0.8902
+  },
+  "Normal RAG": {
+   "right": 0.5071,
+   "wrong": 0.2859,
+   "silent": 0.207
+  },
+  "SAGE-Doc at a 10% limit": {
+   "right": 0.2859,
+   "wrong": 0.0608,
+   "silent": 0.6532
+  }
+ },
+ "kinds": {
+  "rag_wrong_sage_silent": "Normal RAG is wrong, SAGE-Doc stays silent",
+  "both_right": "Both give the right answer",
+  "alone_right": "The model already knew the answer",
+  "sage_wrong": "SAGE-Doc fails: it shows a wrong answer",
+  "sage_missed": "SAGE-Doc fails: it hides a right answer"
+ },
+ "pool_sizes": {
+  "rag_wrong_sage_silent": 114,
+  "both_right": 226,
+  "alone_right": 22,
+  "sage_wrong": 56,
+  "sage_missed": 175
+ },
+ "cases": [
+  {
+   "kind": "rag_wrong_sage_silent",
+   "question": "Which scholars link the French Revolution’s violence to modern-day terrorism and institutional violence?",
+   "gold": "[\"David Bell\", \"Francois Furet\", \"Mary Nolan\"]",
+   "alone": "Not answerable",
+   "rag": "David Bell",
+   "sage": null,
+   "correct": {
+    "alone": 0,
+    "rag": 0,
+    "sage": 0
+   },
+   "doc_id": "4132494"
+  },
+  {
+   "kind": "rag_wrong_sage_silent",
+   "question": "What is the median number of hours worked per week by children identified in child labor in Cote d'Ivoire, according to CLMRS data?",
+   "gold": "8",
+   "alone": "Not answerable",
+   "rag": "6 to 10 hours",
+   "sage": null,
+   "correct": {
+    "alone": 0,
+    "rag": 0,
+    "sage": 0
+   },
+   "doc_id": "4153185"
+  },
+  {
+   "kind": "both_right",
+   "question": "Who produced Mobile Kunji?",
+   "gold": "BBC Media Action",
+   "alone": "Not answerable",
+   "rag": "BBC Media Action",
+   "sage": "BBC Media Action",
+   "correct": {
+    "alone": 0,
+    "rag": 1,
+    "sage": 1
+   },
+   "doc_id": "4088173"
+  },
+  {
+   "kind": "both_right",
+   "question": "What are the standard deviation of the job satisfaction variable for males in 1997, as shown in Table 1?",
+   "gold": "0.864",
+   "alone": "Not answerable",
+   "rag": "0.864",
+   "sage": "0.864",
+   "correct": {
+    "alone": 0,
+    "rag": 1,
+    "sage": 1
+   },
+   "doc_id": "4086173"
+  },
+  {
+   "kind": "alone_right",
+   "question": "The establishment of the Napoleonic Empire marked the end of the First Republic,yes or no?",
+   "gold": "yes",
+   "alone": "yes",
+   "rag": "yes",
+   "sage": "yes",
+   "correct": {
+    "alone": 1,
+    "rag": 1,
+    "sage": 1
+   },
+   "doc_id": "4132494"
+  },
+  {
+   "kind": "alone_right",
+   "question": "The pandemic led to multiple rescheduling of the California Roots festival, yes or no ?",
+   "gold": "yes",
+   "alone": "yes",
+   "rag": "yes",
+   "sage": "yes",
+   "correct": {
+    "alone": 1,
+    "rag": 1,
+    "sage": 1
+   },
+   "doc_id": "4165730"
+  },
+  {
+   "kind": "sage_wrong",
+   "question": "Surgical is a service provided by the original factory，yes or no?",
+   "gold": "yes",
+   "alone": "Not answerable",
+   "rag": "no",
+   "sage": "no",
+   "correct": {
+    "alone": 0,
+    "rag": 0,
+    "sage": 0
+   },
+   "doc_id": "4064501"
+  },
+  {
+   "kind": "sage_wrong",
+   "question": "The premiums for the first three places in the diverse division of the Elizabethtown Fair Essay Contest are the same, yes or no?",
+   "gold": "yes",
+   "alone": "Not answerable",
+   "rag": "no",
+   "sage": "no",
+   "correct": {
+    "alone": 0,
+    "rag": 0,
+    "sage": 0
+   },
+   "doc_id": "4055915"
+  },
+  {
+   "kind": "sage_missed",
+   "question": "What are the two distinct buying decision approaches used in a new-task situation？",
+   "gold": "Judgmental new task, Strategic new task",
+   "alone": "problem solving, reprogramming",
+   "rag": "judgmental new task and strategic new task",
+   "sage": null,
+   "correct": {
+    "alone": 0,
+    "rag": 1,
+    "sage": 0
+   },
+   "doc_id": "4134756"
+  },
+  {
+   "kind": "sage_missed",
+   "question": "Who won the \"Black Magic\" themed Turnabout and what was the date?",
+   "gold": "Gian Biserni",
+   "alone": "Not answerable",
+   "rag": "Gian Biserni, Friday the thirteenth",
+   "sage": null,
+   "correct": {
+    "alone": 0,
+    "rag": 1,
+    "sage": 0
+   },
+   "doc_id": "4114758"
+  }
+ ]
+}

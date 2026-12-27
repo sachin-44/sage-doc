@@ -34,6 +34,7 @@ from sagedoc.pipeline import SageDoc  # noqa: E402
 from sagedoc.service import MAX_BYTES, BadRequest, Service  # noqa: E402
 
 CASES = json.loads((ROOT / "app/demo_data/cases.json").read_text())
+COMPARISON = json.loads((ROOT / "app/demo_data/comparison.json").read_text())  # scripts/build_comparison.py
 PDF_DIR = ROOT / "data/demo_pdfs"
 HUB = "https://huggingface.co/datasets/yubo2333/MMLongBench-Doc/resolve/main/documents/"
 app = FastAPI(title="SAGE-Doc research demo")
@@ -110,7 +111,7 @@ def health():
 @app.get("/api/state")
 def state():
     study = json.loads((ROOT / "results/coverage_study/coverage_study.json").read_text())
-    return {"engine": engine(), "cases": CASES, "budget": {k: study[k]["budget"] for k in ("MMLongBench-Doc", "LongDocURL")}}
+    return {"engine": engine(), "cases": CASES, "comparison": COMPARISON, "budget": {k: study[k]["budget"] for k in ("MMLongBench-Doc", "LongDocURL")}}
 
 
 @app.get("/api/saved/{name}/info")
