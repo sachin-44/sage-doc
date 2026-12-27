@@ -4,5 +4,34 @@
   "context_precision_at_4": 0.6317,
   "context_recall_at_4": 0.613,
   "at_least_one_evidence_page_read": 0.7635
+ },
+ "judge": "gemini-3.1-flash-lite",
+ "claims": 143,
+ "faithfulness": {
+  "all answers": {
+   "answers": 100,
+   "faithfulness": 0.8875,
+   "every_claim_supported": 0.86
+  },
+  "shown at 10%": {
+   "answers": 42,
+   "faithfulness": 0.9762,
+   "every_claim_supported": 0.9524
+  },
+  "kept silent at 10%": {
+   "answers": 58,
+   "faithfulness": 0.8233,
+   "every_claim_supported": 0.7931
+  },
+  "right by the benchmark": {
+   "answers": 65,
+   "faithfulness": 0.9385,
+   "every_claim_supported": 0.9231
+  },
+  "wrong by the benchmark": {
+   "answers": 35,
+   "faithfulness": 0.7929,
+   "every_claim_supported": 0.7429
+  }
  }
 }
