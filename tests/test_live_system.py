@@ -23,7 +23,7 @@ from sagedoc.config import load_config  # noqa: E402
 from sagedoc.eval.datasets import QAItem  # noqa: E402
 from sagedoc.models import gemma  # noqa: E402
 from sagedoc.pipeline import SageDoc  # noqa: E402
-from sagedoc.service import BadRequest, Service  # noqa: E402
+from sagedoc.service import BadRequest, Service, step_dict  # noqa: E402
 
 
 @pytest.mark.parametrize("name,load", [("live_qwen", build_profiles.qwen), ("live_gemma", build_profiles.gemma)])
@@ -125,6 +125,15 @@ def test_confirm_needs_a_second_draft_that_agrees(monkeypatch, tmp_path):
         r = sd.run("What is the title?", doc)
         assert r.score == pytest.approx(score) and [s.action.value for s in r.steps] == ["answer", action]
     assert sd.profile is None  # not calibrated yet, so nothing is approved
+
+
+def test_a_missing_score_is_never_approved_and_stays_readable(live, monkeypatch):
+    doc = live.upload("a.pdf", long_pdf())
+    reader(monkeypatch, '{"answers": [{"answer": "Financial summary", "chance": NaN}]}')
+    seen = []
+    _, d = live.ask("What is the title?", doc, 0.30, on_step=lambda s: seen.append(step_dict(s)))
+    assert d["status"] == "abstained" and d["score"] == 0 and "no usable score" in d["notes"][0]
+    json.dumps([d, seen], allow_nan=False)
 
 
 def test_the_model_alone_gets_no_pages(live, monkeypatch):

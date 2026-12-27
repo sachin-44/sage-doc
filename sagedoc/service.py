@@ -27,8 +27,13 @@ class BadRequest(ValueError):
         self.code = code
 
 
+def usable(score: float) -> float:
+    """The local checker sometimes returns NaN. That is no support, and browsers cannot read NaN in JSON."""
+    return 0.0 if math.isnan(score) else score
+
+
 def step_dict(s: Step) -> dict:
-    return {"action": s.action.value, "detail": s.detail, "score": s.score, "draft": s.draft}
+    return {"action": s.action.value, "detail": s.detail, "score": usable(s.score), "draft": s.draft}
 
 
 class Service:
@@ -121,11 +126,11 @@ class Service:
             t0 = time.time()
             r = self.sd.ask(question, doc, on_step=on_step, alpha=alpha)
         ev = {e.uid: e for e in r.evidence}
-        cites = [{"claim": c.text, "support": c.support, "doc_id": ev[c.evidence_uid].page.doc_id, "page": ev[c.evidence_uid].page.page_no,
+        cites = [{"claim": c.text, "support": usable(c.support), "doc_id": ev[c.evidence_uid].page.doc_id, "page": ev[c.evidence_uid].page.page_no,
                   "bbox": c.evidence_bbox or ev[c.evidence_uid].bbox} for c in r.citations if c.evidence_uid in ev]
         return r, {
-            "status": r.status, "answered": r.answered, "answer": r.answer, "draft": r.draft, "score": r.score,
-            "alpha": r.alpha, "threshold": r.threshold if r.threshold is not None and math.isfinite(r.threshold) else None, "notes": r.notes, "citations": cites,
+            "status": r.status, "answered": r.answered, "answer": r.answer, "draft": r.draft, "score": usable(r.score),
+            "alpha": r.alpha, "threshold": r.threshold if r.threshold is not None and math.isfinite(r.threshold) else None, "notes": r.notes + ["The checker gave no usable score, so this answer is not approved."] * math.isnan(r.score), "citations": cites,
             "steps": [step_dict(s) for s in r.steps], "blocked_injections": r.blocked_injections, "seconds": round(time.time() - t0, 1),
             "evidence": [{"doc_id": e.page.doc_id, "page": e.page.page_no, "bbox": e.bbox, "shown_as": e.modality.value,
                           "removed_by_guard": e.flagged_injection, "removed_text": e.removed_text} for e in r.evidence]}
