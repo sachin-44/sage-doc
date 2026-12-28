@@ -50,3 +50,14 @@ The clarified text is saved with a date before the rest are labelled.
   to correct the accuracy gain. If the corrected gain or its sign changes, the paper reports both and the abstract says so.
 - A clear difference in error rate between first-look and last-look answers would be a threat to every comparison, and is reported first.
 - Labels made by AI models are never entered as human labels.
+
+## Change of 29 Dec 2026, before any answer was labelled
+
+The author works alone, so there is one checker and no third person. The two-checker plan above stays the better design.
+
+- The checker labels the 20 practice answers and then the next 100 in the order shown (A021 to A120). The order is random, so these 100 are a random part
+  of the 219. The stopping point is fixed now. All 219 may be labelled instead, but only if that is decided before the key is opened.
+- At least three days later the checker labels A021 to A050 again, in a private browser window, without seeing the first labels.
+- Agreement of the two rounds is reported as consistency of one person. It is not agreement between people.
+- Every report says: "checked by one person, the author, who did not see the automatic label, the score or the look". It is not called independent validation.
+- The checker does not open the key file before both rounds are exported.
