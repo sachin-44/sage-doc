@@ -1,0 +1,246 @@
+{
+ "questions": 1287,
+ "labels": {
+  "correct0": {
+   "same": 1181,
+   "only_judged_right": 57,
+   "only_rule_right": 49,
+   "judged_accuracy": 0.35120435120435123
+  },
+  "correct": {
+   "same": 1165,
+   "only_judged_right": 70,
+   "only_rule_right": 52,
+   "judged_accuracy": 0.411033411033411
+  }
+ },
+ "protocol": {
+  "H1": {
+   "point": -0.20224963715529753,
+   "lo": -0.3017724979684201,
+   "hi": -0.10434445341616576
+  },
+  "accuracy_gain": {
+   "point": 0.05982905982905983,
+   "lo": 0.040136429743411195,
+   "hi": 0.07996768982229402
+  },
+  "yield_gain": {
+   "point": -0.017424262795600276,
+   "lo": -0.03227665679706848,
+   "hi": -0.0027393421998935844
+  },
+  "H2": {
+   "point": -0.0772533226246601,
+   "lo": -0.09898772315187886,
+   "hi": -0.05625884375063117
+  }
+ },
+ "amendment": {
+  "questions": 1287,
+  "yield": {
+   "one_look": 0.2064016716900227,
+   "last_look": 0.18965369915794053,
+   "discount": 0.21237143833701022
+  },
+  "share_of_right_drafts_shown_change": -0.12628978050112294,
+  "H2_with_missing_as_wrong": [
+   -0.07657703236114194,
+   -0.1077418864314117,
+   -0.04568330033286302
+  ],
+  "H2b": {
+   "point": -0.04666250244661205,
+   "lo": -0.07508521071850571,
+   "hi": -0.017151637852751114,
+   "p": 0.00399800099950025,
+   "supported": true
+  },
+  "H5": {
+   "point": 0.006993006993006993,
+   "lo": -0.00537727964473717,
+   "hi": 0.020187297455657657,
+   "p": 0.001999000499750125,
+   "supported": true
+  },
+  "H4": {
+   "point": 0.02271773917906969,
+   "lo": -0.0013307074657642663,
+   "hi": 0.04761950719138797,
+   "p": 0.07896051974012994,
+   "supported": false
+  }
+ },
+ "protocol_2": {
+  "system": "first",
+  "questions": 1287,
+  "documents": 236,
+  "arms": {
+   "never": {
+    "accuracy": 0.3512,
+    "yield": 0.2064
+   },
+   "always (the system's loop)": {
+    "accuracy": 0.411,
+    "yield": 0.1897
+   },
+   "only after a refusal": {
+    "accuracy": 0.411,
+    "yield": 0.2048
+   },
+   "lowest scores, same number of looks": {
+    "accuracy": 0.3893,
+    "yield": 0.2002
+   },
+   "lowest-scoring answers, same number of looks": {
+    "accuracy": 0.3504,
+    "yield": 0.199
+   }
+  },
+  "R1": {
+   "accuracy_minus_always": [
+    0.0,
+    -0.0136,
+    0.0132
+   ],
+   "share_of_extra_looks": [
+    0.4105,
+    0.3604,
+    0.4592
+   ],
+   "p": 0.0009995002498750624,
+   "supported": true
+  },
+  "R2": {
+   "difference": [
+    0.0218,
+    0.0117,
+    0.0329
+   ],
+   "p": 0.0009995002498750624,
+   "supported": true
+  },
+  "yield_refusal_rule_minus_always": [
+   0.0151,
+   -0.0183,
+   0.0426
+  ],
+  "risk_curve_always_minus_never": {
+   "0.02": {
+    "always (the system's loop)": 0.0452,
+    "never": 0.0558,
+    "gain": [
+     -0.0105,
+     -0.0292,
+     0.0086
+    ]
+   },
+   "0.05": {
+    "always (the system's loop)": 0.1114,
+    "never": 0.1295,
+    "gain": [
+     -0.0181,
+     -0.05,
+     0.0091
+    ]
+   },
+   "0.10": {
+    "always (the system's loop)": 0.1897,
+    "never": 0.2064,
+    "gain": [
+     -0.0167,
+     -0.0449,
+     0.0152
+    ]
+   },
+   "0.15": {
+    "always (the system's loop)": 0.2548,
+    "never": 0.2574,
+    "gain": [
+     -0.0026,
+     -0.0289,
+     0.0248
+    ]
+   },
+   "0.20": {
+    "always (the system's loop)": 0.313,
+    "never": 0.2967,
+    "gain": [
+     0.0163,
+     -0.0102,
+     0.0437
+    ]
+   }
+  },
+  "R3": {
+   "by_limit": {
+    "0.05": {
+     "minus_one_look": [
+      0.0023,
+      -0.0168,
+      0.0248
+     ],
+     "minus_last_look": [
+      0.0204,
+      -0.0013,
+      0.0537
+     ]
+    },
+    "0.10": {
+     "minus_one_look": [
+      0.0135,
+      -0.013,
+      0.0399
+     ],
+     "minus_last_look": [
+      0.0303,
+      -0.0038,
+      0.0654
+     ]
+    },
+    "0.15": {
+     "minus_one_look": [
+      0.0231,
+      -0.0038,
+      0.0409
+     ],
+     "minus_last_look": [
+      0.0256,
+      -0.0146,
+      0.0544
+     ]
+    },
+    "0.20": {
+     "minus_one_look": [
+      -0.0073,
+      -0.0298,
+      0.0155
+     ],
+     "minus_last_look": [
+      -0.0236,
+      -0.0613,
+      0.0141
+     ]
+    }
+   },
+   "R3_at_10": {
+    "gain": [
+     0.0135,
+     -0.013,
+     0.0399
+    ],
+    "p": 0.29185407296351823,
+    "supported": false
+   },
+   "R3_average_of_limits": {
+    "gain": [
+     0.0079,
+     -0.0075,
+     0.0218
+    ],
+    "p": 0.33483258370814595,
+    "supported": false
+   }
+  }
+ }
+}

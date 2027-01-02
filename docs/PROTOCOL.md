@@ -115,3 +115,7 @@ p-values, so a reader can apply the stricter correction (0.0167 for the smallest
   - Accuracy +5.2 [+3.1, +7.4]. Yield −1.6: [−3.1, −0.1] in the frozen script, whose intervals are too narrow (item 6 above), and [−4.9, +1.7] with thresholds recomputed. The paper uses the wider one and does not claim that yield falls.
   - Shard 2 took three sessions (commits bb40e5c, 74e9852, b7b99dc). The pipeline code, packages and model revisions are identical in all nine sessions of the three shards.
 - **Robustness labels:** extraction by Gemini started on 26 December (`scripts/judge_unseen.py`). It takes about three days on the free limit and is scored only when complete.
+- **Robustness labels, result (2 January 2027):** all 1,287 questions scored once, then `scripts/judged_robustness.py` ran the frozen tests on them
+  (`results/judged_robustness.json`). The two label sets agree on 1,181 first and 1,165 last answers. Accuracy gain +6.0 [+4.0, +8.0]; H1, H2, H2b
+  (−4.7 [−7.5, −1.7], p = 0.004), H5, R1 and R2 hold again, and R3 fails again. **H4 does not hold:** +2.3 [−0.1, +4.8], p = 0.079, against +2.5 [+0.2, +5.0]
+  with the rule labels. So H4 depends on the labels. The judged labels come from an AI model and are not a human check.
