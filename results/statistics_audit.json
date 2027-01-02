@@ -1,0 +1,212 @@
+{
+ "MMLongBench-Doc": {
+  "questions": 1091,
+  "documents": 135,
+  "accuracy": {
+   "mean": 0.3052,
+   "se_by_document": 0.0136,
+   "design_effect": 0.95
+  },
+  "accuracy_gain": {
+   "mean": -0.0018,
+   "se_by_document": 0.011,
+   "design_effect": 1.16
+  },
+  "threshold": {
+   "yield_same_data": 0.1036,
+   "yield_held_out": 0.1044,
+   "wrong_shown_held_out": 0.1012
+  },
+  "risk_curve": {
+   "0.02": {
+    "one_look": 0.015,
+    "last_look": 0.0132,
+    "gain": [
+     -0.0018,
+     -0.0121,
+     0.0058
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.0009,
+     -0.0147,
+     0.0118
+    ]
+   },
+   "0.05": {
+    "one_look": 0.0588,
+    "last_look": 0.0583,
+    "gain": [
+     -0.0005,
+     -0.0151,
+     0.0139
+    ],
+    "gain_minus_half_accuracy_gain": [
+     0.0004,
+     -0.0158,
+     0.0161
+    ]
+   },
+   "0.10": {
+    "one_look": 0.0885,
+    "last_look": 0.0969,
+    "gain": [
+     0.0084,
+     -0.0067,
+     0.0204
+    ],
+    "gain_minus_half_accuracy_gain": [
+     0.0094,
+     -0.0064,
+     0.0217
+    ]
+   },
+   "0.15": {
+    "one_look": 0.104,
+    "last_look": 0.1159,
+    "gain": [
+     0.0119,
+     -0.0022,
+     0.0251
+    ],
+    "gain_minus_half_accuracy_gain": [
+     0.0128,
+     -0.0008,
+     0.0239
+    ]
+   },
+   "0.20": {
+    "one_look": 0.1145,
+    "last_look": 0.1252,
+    "gain": [
+     0.0107,
+     -0.0037,
+     0.0263
+    ],
+    "gain_minus_half_accuracy_gain": [
+     0.0117,
+     -0.0003,
+     0.0241
+    ]
+   }
+  },
+  "detectable": {
+   "yield_gain": {
+    "this_set": 0.0191,
+    "236_documents": 0.0144
+   },
+   "yield_gain_minus_half_accuracy_gain": {
+    "this_set": 0.0201,
+    "236_documents": 0.0152
+   },
+   "accuracy_gain": {
+    "this_set": 0.0304,
+    "236_documents": 0.023
+   }
+  }
+ },
+ "LongDocURL": {
+  "questions": 1038,
+  "documents": 160,
+  "accuracy": {
+   "mean": 0.4008,
+   "se_by_document": 0.0171,
+   "design_effect": 1.26
+  },
+  "accuracy_gain": {
+   "mean": 0.053,
+   "se_by_document": 0.0139,
+   "design_effect": 1.3
+  },
+  "threshold": {
+   "yield_same_data": 0.1541,
+   "yield_held_out": 0.1526,
+   "wrong_shown_held_out": 0.0992
+  },
+  "risk_curve": {
+   "0.02": {
+    "one_look": 0.0237,
+    "last_look": 0.0214,
+    "gain": [
+     -0.0023,
+     -0.0215,
+     0.0102
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.0288,
+     -0.052,
+     -0.0112
+    ]
+   },
+   "0.05": {
+    "one_look": 0.0791,
+    "last_look": 0.0733,
+    "gain": [
+     -0.0058,
+     -0.0275,
+     0.0201
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.0323,
+     -0.0555,
+     -0.0049
+    ]
+   },
+   "0.10": {
+    "one_look": 0.1484,
+    "last_look": 0.1419,
+    "gain": [
+     -0.0065,
+     -0.0352,
+     0.0234
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.033,
+     -0.0594,
+     -0.0054
+    ]
+   },
+   "0.15": {
+    "one_look": 0.1891,
+    "last_look": 0.1815,
+    "gain": [
+     -0.0076,
+     -0.0405,
+     0.0266
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.0341,
+     -0.0631,
+     -0.0018
+    ]
+   },
+   "0.20": {
+    "one_look": 0.2248,
+    "last_look": 0.233,
+    "gain": [
+     0.0082,
+     -0.0325,
+     0.0448
+    ],
+    "gain_minus_half_accuracy_gain": [
+     -0.0183,
+     -0.0547,
+     0.0153
+    ]
+   }
+  },
+  "detectable": {
+   "yield_gain": {
+    "this_set": 0.042,
+    "236_documents": 0.0346
+   },
+   "yield_gain_minus_half_accuracy_gain": {
+    "this_set": 0.0393,
+    "236_documents": 0.0323
+   },
+   "accuracy_gain": {
+    "this_set": 0.0395,
+    "236_documents": 0.0325
+   }
+  }
+ }
+}

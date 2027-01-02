@@ -1,0 +1,9 @@
+1287 questions, 236 documents
+H1 accuracy at score >= 0.9, after looking again minus at first look: -0.1367  95% CI [-0.2333, -0.0433]
+Accuracy gain of looking again: +0.0521  95% CI [+0.0308, +0.0738]
+Gain in right answers at certified risk 0.10: -0.0160  95% CI [-0.0314, -0.0005]
+H2 yield gain minus accuracy gain: -0.0681  95% CI [-0.0896, -0.0475]
+Risk per document, first look: 0.0929 (target 0.1)
+Risk per document, after looking again: 0.0937 (target 0.1)
+H1 SUPPORTED
+H2 SUPPORTED

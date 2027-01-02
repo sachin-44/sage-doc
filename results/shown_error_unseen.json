@@ -1,0 +1,310 @@
+{
+ "status": "description, planned on 26 December 2026 before the unseen records were opened",
+ "unseen": {
+  "questions": 1287,
+  "documents": 236,
+  "at_the_10_limit": {
+   "one look": {
+    "yield": [
+     0.1632,
+     0.1246,
+     0.2128
+    ],
+    "wrong_among_shown": [
+     0.3833,
+     0.3252,
+     0.4535
+    ]
+   },
+   "last look": {
+    "yield": [
+     0.1473,
+     0.1087,
+     0.1971
+    ],
+    "wrong_among_shown": [
+     0.4087,
+     0.3394,
+     0.4864
+    ],
+    "yield_minus_one look": [
+     -0.0159,
+     -0.049,
+     0.0168
+    ]
+   },
+   "check": {
+    "yield": [
+     0.1756,
+     0.1268,
+     0.2311
+    ],
+    "wrong_among_shown": [
+     0.3559,
+     0.3052,
+     0.4369
+    ],
+    "yield_minus_one look": [
+     0.0124,
+     -0.0145,
+     0.035
+    ]
+   }
+  },
+  "matched": {
+   "0.10": {
+    "one look": {
+     "yield": [
+      0.0001,
+      0.0,
+      0.0069
+     ],
+     "wrong_among_shown": [
+      0.3793,
+      0.2289,
+      0.6917
+     ]
+    },
+    "last look": {
+     "yield": [
+      0.0,
+      0.0,
+      0.0042
+     ],
+     "wrong_among_shown": null,
+     "yield_minus_one look": [
+      -0.0001,
+      -0.0049,
+      0.0019
+     ]
+    },
+    "check": {
+     "yield": [
+      0.0001,
+      0.0,
+      0.0056
+     ],
+     "wrong_among_shown": [
+      0.4,
+      0.2513,
+      0.8196
+     ],
+     "yield_minus_one look": [
+      0.0,
+      -0.0038,
+      0.0016
+     ]
+    }
+   },
+   "0.20": {
+    "one look": {
+     "yield": [
+      0.0026,
+      0.0004,
+      0.0461
+     ],
+     "wrong_among_shown": [
+      0.3912,
+      0.2651,
+      0.5921
+     ]
+    },
+    "last look": {
+     "yield": [
+      0.0012,
+      0.0,
+      0.025
+     ],
+     "wrong_among_shown": [
+      0.4893,
+      0.2796,
+      0.75
+     ],
+     "yield_minus_one look": [
+      -0.0014,
+      -0.0309,
+      0.0051
+     ]
+    },
+    "check": {
+     "yield": [
+      0.0017,
+      0.0002,
+      0.0455
+     ],
+     "wrong_among_shown": [
+      0.4326,
+      0.2799,
+      0.6667
+     ],
+     "yield_minus_one look": [
+      -0.0009,
+      -0.0158,
+      0.0093
+     ]
+    }
+   },
+   "0.30": {
+    "one look": {
+     "yield": [
+      0.0467,
+      0.0146,
+      0.1522
+     ],
+     "wrong_among_shown": [
+      0.3807,
+      0.3148,
+      0.4978
+     ]
+    },
+    "last look": {
+     "yield": [
+      0.0179,
+      0.0046,
+      0.1162
+     ],
+     "wrong_among_shown": [
+      0.4171,
+      0.338,
+      0.5513
+     ],
+     "yield_minus_one look": [
+      -0.0288,
+      -0.0862,
+      0.0115
+     ]
+    },
+    "check": {
+     "yield": [
+      0.0444,
+      0.0138,
+      0.1925
+     ],
+     "wrong_among_shown": [
+      0.3906,
+      0.3212,
+      0.4989
+     ],
+     "yield_minus_one look": [
+      -0.0023,
+      -0.0286,
+      0.0628
+     ]
+    }
+   },
+   "0.40": {
+    "one look": {
+     "yield": [
+      0.1829,
+      0.093,
+      0.2962
+     ],
+     "wrong_among_shown": [
+      0.4133,
+      0.3903,
+      0.4951
+     ]
+    },
+    "last look": {
+     "yield": [
+      0.15,
+      0.0568,
+      0.3078
+     ],
+     "wrong_among_shown": [
+      0.4348,
+      0.4009,
+      0.5163
+     ],
+     "yield_minus_one look": [
+      -0.0329,
+      -0.0931,
+      0.0481
+     ]
+    },
+    "check": {
+     "yield": [
+      0.2438,
+      0.1216,
+      0.3114
+     ],
+     "wrong_among_shown": [
+      0.4053,
+      0.3824,
+      0.4765
+     ],
+     "yield_minus_one look": [
+      0.0609,
+      -0.0013,
+      0.0848
+     ]
+    }
+   },
+   "0.50": {
+    "one look": {
+     "yield": [
+      0.3126,
+      0.2272,
+      0.3627
+     ],
+     "wrong_among_shown": [
+      0.4978,
+      0.4761,
+      0.5376
+     ]
+    },
+    "last look": {
+     "yield": [
+      0.3525,
+      0.2387,
+      0.4145
+     ],
+     "wrong_among_shown": [
+      0.4993,
+      0.4795,
+      0.5412
+     ],
+     "yield_minus_one look": [
+      0.0399,
+      -0.0118,
+      0.077
+     ]
+    },
+    "check": {
+     "yield": [
+      0.2831,
+      0.2418,
+      0.3222
+     ],
+     "wrong_among_shown": [
+      0.4986,
+      0.4664,
+      0.5299
+     ],
+     "yield_minus_one look": [
+      -0.0295,
+      -0.0514,
+      0.023
+     ]
+    }
+   }
+  },
+  "best_shown": {
+   "one look": {
+    "0.02": 0.269,
+    "0.05": 0.344,
+    "0.1": 0.349
+   },
+   "last look": {
+    "0.02": 0.346,
+    "0.05": 0.359,
+    "0.1": 0.364
+   },
+   "check": {
+    "0.02": 0.308,
+    "0.05": 0.344,
+    "0.1": 0.326
+   }
+  }
+ }
+}

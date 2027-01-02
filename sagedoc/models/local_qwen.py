@@ -4,7 +4,7 @@ The verifier here does not ask the model to *write* a probability. It asks a yes
 question per claim and reads P("Yes") from the next-token logits. That gives a smooth,
 fine-grained score, which makes conformal thresholds much less coarse than verbal scores.
 
-NOTE: written against transformers>=4.49 + qwen-vl-utils; not yet run on a GPU in this repo.
+NOTE: written against transformers>=4.49 + qwen-vl-utils; run on two Kaggle T4 GPUs in December 2026.
 Test it on Kaggle in week 2 and fix any API drift.
 """
 

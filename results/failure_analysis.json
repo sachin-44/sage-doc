@@ -1,0 +1,132 @@
+{
+ "MMLongBench-Doc": {
+  "questions": 837,
+  "end_points": {
+   "page not fetched": [
+    0.3704,
+    0.3158,
+    0.4278
+   ],
+   "refused": [
+    0.1661,
+    0.1365,
+    0.1958
+   ],
+   "wrong answer": [
+    0.264,
+    0.2226,
+    0.3048
+   ],
+   "right": [
+    0.1995,
+    0.1681,
+    0.2325
+   ]
+  },
+  "yield_all_questions": 0.0969,
+  "accuracy_all_questions": 0.3052,
+  "wrong_with_page_by_answer_kind": {
+   "Int": [
+    78,
+    285
+   ],
+   "List": [
+    53,
+    145
+   ],
+   "Str": [
+    51,
+    247
+   ],
+   "Float": [
+    39,
+    160
+   ]
+  },
+  "transitions": {
+   "refusal -> refusal": 500,
+   "refusal -> wrong": 136,
+   "wrong -> wrong": 126,
+   "right -> right": 119,
+   "wrong -> another wrong": 93,
+   "refusal -> right": 38,
+   "wrong -> refusal": 33,
+   "right -> wrong": 24,
+   "wrong -> right": 19,
+   "right -> refusal": 3
+  },
+  "search_against_reading": {
+   "page_fetched": 0.5998,
+   "accuracy_when_fetched": 0.2829,
+   "accuracy_when_missed": 0.0746,
+   "accuracy_now": 0.1995,
+   "perfect_search_adds_at_most_about": 0.0833,
+   "perfect_reading_of_fetched_pages_adds": 0.4301
+  }
+ },
+ "LongDocURL": {
+  "questions": 1033,
+  "end_points": {
+   "page not fetched": [
+    0.0687,
+    0.0484,
+    0.0917
+   ],
+   "refused": [
+    0.1016,
+    0.0783,
+    0.1266
+   ],
+   "wrong answer": [
+    0.4279,
+    0.3908,
+    0.4666
+   ],
+   "right": [
+    0.4017,
+    0.3681,
+    0.4356
+   ]
+  },
+  "yield_all_questions": 0.1419,
+  "accuracy_all_questions": 0.4008,
+  "wrong_with_page_by_answer_kind": {
+   "List": [
+    216,
+    347
+   ],
+   "String": [
+    137,
+    396
+   ],
+   "Integer": [
+    59,
+    180
+   ],
+   "Float": [
+    30,
+    108
+   ]
+  },
+  "transitions": {
+   "right -> right": 306,
+   "wrong -> wrong": 186,
+   "wrong -> another wrong": 142,
+   "refusal -> wrong": 121,
+   "refusal -> refusal": 110,
+   "refusal -> right": 67,
+   "right -> wrong": 43,
+   "wrong -> right": 42,
+   "wrong -> refusal": 12,
+   "right -> refusal": 9
+  },
+  "search_against_reading": {
+   "page_fetched": 0.9206,
+   "accuracy_when_fetched": 0.4248,
+   "accuracy_when_missed": 0.1341,
+   "accuracy_now": 0.4017,
+   "perfect_search_adds_at_most_about": 0.0231,
+   "perfect_reading_of_fetched_pages_adds": 0.5295
+  }
+ }
+}

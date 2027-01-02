@@ -1,0 +1,214 @@
+{
+ "system": "second",
+ "questions": 745,
+ "documents": 132,
+ "refused_at_first_look": 0.2268,
+ "arms": {
+  "never": {
+   "accuracy": 0.4993,
+   "yield": 0.2989
+  },
+  "always (the system's loop)": {
+   "accuracy": 0.5315,
+   "yield": 0.2829
+  },
+  "only after a refusal": {
+   "accuracy": 0.5168,
+   "yield": 0.2943
+  },
+  "lowest scores, same number of looks": {
+   "accuracy": 0.5168,
+   "yield": 0.286
+  },
+  "lowest-scoring answers, same number of looks": {
+   "accuracy": 0.5168,
+   "yield": 0.2887
+  },
+  "redraft, no new evidence": {
+   "accuracy": 0.5087,
+   "yield": 0.3326
+  },
+  "show only if both looks agree": {
+   "accuracy": 0.5315,
+   "yield": 0.3113
+  },
+  "show only if a redraft agrees": {
+   "accuracy": 0.5087,
+   "yield": 0.3481
+  }
+ },
+ "G1": {
+  "accuracy_gain": [
+   0.0322,
+   0.0136,
+   0.0504
+  ],
+  "yield_gain": [
+   -0.016,
+   -0.1087,
+   0.0156
+  ],
+  "yield_gain_minus_half_accuracy_gain": [
+   -0.0321,
+   -0.1238,
+   -0.0022
+  ],
+  "p": 0.035982008995502246,
+  "passes": true,
+  "supported": false
+ },
+ "G2": {
+  "difference": [
+   0.0124,
+   -0.0619,
+   0.0594
+  ],
+  "p": 0.7936031984007996,
+  "passes": false,
+  "supported": false
+ },
+ "G3": {
+  "accuracy_minus_always": [
+   -0.0148,
+   -0.0288,
+   0.0
+  ],
+  "share_of_extra_looks": [
+   0.2268,
+   0.1677,
+   0.296
+  ],
+  "p": 0.48875562218890556,
+  "passes": false,
+  "supported": false
+ },
+ "G4": {
+  "difference": [
+   -0.0368,
+   -0.0978,
+   0.0204
+  ],
+  "p": 0.271864067966017,
+  "passes": false,
+  "supported": false
+ },
+ "accuracy_look2_minus_redraft": [
+  0.0228,
+  0.0035,
+  0.041
+ ],
+ "accuracy_redraft_minus_one_look": [
+  0.0094,
+  0.0025,
+  0.0179
+ ],
+ "accuracy_refusal_rule_minus_lowest_scores": [
+  0.0,
+  -0.0141,
+  0.0151
+ ],
+ "yield_refusal_rule_minus_always": [
+  0.0113,
+  -0.0209,
+  0.1014
+ ],
+ "yield_check_minus_always": [
+  0.0284,
+  -0.0062,
+  0.1013
+ ],
+ "risk_curve_always_minus_never": {
+  "0.02": {
+   "always (the system's loop)": 0.0,
+   "never": 0.0,
+   "gain": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "0.05": {
+   "always (the system's loop)": 0.059,
+   "never": 0.1005,
+   "gain": [
+    -0.0415,
+    -0.1705,
+    0.089
+   ]
+  },
+  "0.10": {
+   "always (the system's loop)": 0.2829,
+   "never": 0.2989,
+   "gain": [
+    -0.016,
+    -0.1087,
+    0.0156
+   ]
+  },
+  "0.15": {
+   "always (the system's loop)": 0.4253,
+   "never": 0.4345,
+   "gain": [
+    -0.0092,
+    -0.0852,
+    0.0505
+   ]
+  },
+  "0.20": {
+   "always (the system's loop)": 0.5048,
+   "never": 0.4758,
+   "gain": [
+    0.029,
+    -0.0208,
+    0.061
+   ]
+  }
+ },
+ "risk_curve_check_minus_never": {
+  "0.02": {
+   "show only if both looks agree": 0.0,
+   "never": 0.0,
+   "gain": [
+    0.0,
+    0.0,
+    0.012
+   ]
+  },
+  "0.05": {
+   "show only if both looks agree": 0.109,
+   "never": 0.1005,
+   "gain": [
+    0.0086,
+    -0.1392,
+    0.1265
+   ]
+  },
+  "0.10": {
+   "show only if both looks agree": 0.3113,
+   "never": 0.2989,
+   "gain": [
+    0.0124,
+    -0.0619,
+    0.0594
+   ]
+  },
+  "0.15": {
+   "show only if both looks agree": 0.4474,
+   "never": 0.4345,
+   "gain": [
+    0.0128,
+    -0.0243,
+    0.0408
+   ]
+  },
+  "0.20": {
+   "show only if both looks agree": 0.4603,
+   "never": 0.4758,
+   "gain": [
+    -0.0155,
+    -0.0407,
+    0.0149
+   ]
+  }
+ }
+}

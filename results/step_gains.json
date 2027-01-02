@@ -1,0 +1,59 @@
+{
+ "questions": 1287,
+ "accuracy_after": [
+  0.345,
+  0.3551,
+  0.397,
+  0.397
+ ],
+ "all_looks": [
+  0.0521,
+  0.0308,
+  0.0738
+ ],
+ "zoom": {
+  "looks": 1027,
+  "share_of_looks": 0.375,
+  "gain": [
+   0.0101,
+   -0.0037,
+   0.0237
+  ],
+  "gain_from_refusals": [
+   0.0186,
+   0.0109,
+   0.0274
+  ],
+  "refusals_before": 398
+ },
+ "switch_modality": {
+  "looks": 923,
+  "share_of_looks": 0.337,
+  "gain": [
+   0.042,
+   0.0231,
+   0.0619
+  ],
+  "gain_from_refusals": [
+   0.049,
+   0.0347,
+   0.0647
+  ],
+  "refusals_before": 377
+ },
+ "retrieve_more": {
+  "looks": 788,
+  "share_of_looks": 0.288,
+  "gain": [
+   0.0,
+   -0.0114,
+   0.0113
+  ],
+  "gain_from_refusals": [
+   0.0101,
+   0.005,
+   0.0159
+  ],
+  "refusals_before": 245
+ }
+}

@@ -18,12 +18,16 @@ guarantee could break. Keeping the loop independent of lambda keeps the proof si
 
 from __future__ import annotations
 
+from typing import Callable, Optional
+
 from sagedoc.agent.views import make_view
 from sagedoc.config import AgentConfig, GuardConfig, RetrievalConfig
 from sagedoc.guard.injection import find_instructions, instruction_boxes
 from sagedoc.models.base import Reader, Verifier
 from sagedoc.retrieval.fusion import HybridRetriever
 from sagedoc.types import Action, AgentResult, EvidenceItem, Modality, Step, VerifierOutput
+
+OnStep = Optional[Callable[[Step], None]]
 
 
 def is_not_answerable(draft: str) -> bool:
@@ -121,30 +125,46 @@ class LookAgainAgent:
         return s, f"final score: verifier {sum(vs) / len(vs):.2f} (m={len(vs)}), agreement {agree:.2f} (k={len(drafts)})"
 
     # ---------- main ----------
-    def run(self, question: str) -> AgentResult:
+    def looks_again(self, draft: str, score: float, first_draft: str, used: int) -> bool:
+        if used >= self.cfg.budget or (self.cfg.look_when == "refusal" and not is_not_answerable(first_draft)):
+            return False
+        # A "Not answerable" draft is never a reason to stop early: the verifier happily
+        # "supports" it, but it usually means the evidence has not been found yet.
+        return score < self.cfg.stop_score or is_not_answerable(draft)
+
+    def use_tool(self, used: int, q: str, draft: str, E: list[EvidenceItem], ver: VerifierOutput) -> tuple[str, str]:
+        tool = self.cfg.policy[used % len(self.cfg.policy)]
+        if tool == "zoom":
+            return tool, self._zoom(E, ver)
+        return tool, self._switch(E) if tool == "switch_modality" else self._more(q, draft, E)
+
+    def first_evidence(self, question: str) -> list[EvidenceItem]:
         mod = Modality(self.cfg.start_modality)
-        E = [self._screen(EvidenceItem(page=p, modality=mod, retrieval_score=s))
-             for p, s in self.retriever.search(question, self.rcfg.top_k)]
-        blocked: list[str] = []
+        return [self._screen(EvidenceItem(page=p, modality=mod, retrieval_score=s))
+                for p, s in self.retriever.search(question, self.rcfg.top_k)]
+
+    def run(self, question: str, on_step: OnStep = None) -> AgentResult:
+        """on_step: called with every Step as soon as it is finished (live progress)."""
+        steps: list[Step] = []
+
+        def record(*a) -> None:
+            steps.append(Step(*a))
+            if on_step:
+                on_step(steps[-1])
+
+        E, blocked = self.first_evidence(question), []
         draft, ver = self._draft_and_verify(question, E, blocked)
-        steps = [Step(Action.ANSWER, "initial draft", ver.score, draft)]
-        for t in range(self.cfg.budget):
-            # A "Not answerable" draft is never a reason to stop early: the verifier happily
-            # "supports" it, but it usually means the evidence has not been found yet.
-            if ver.score >= self.cfg.stop_score and not is_not_answerable(draft):
+        record(Action.ANSWER, "initial draft", ver.score, draft)
+        first = draft
+        for used in range(self.cfg.budget):
+            if not self.looks_again(draft, ver.score, first, used):
                 break
-            tool = self.cfg.policy[t % len(self.cfg.policy)]
-            if tool == "zoom":
-                detail = self._zoom(E, ver)
-            elif tool == "switch_modality":
-                detail = self._switch(E)
-            else:
-                detail = self._more(question, draft, E)
+            tool, detail = self.use_tool(used, question, draft, E, ver)
             draft, ver = self._draft_and_verify(question, E, blocked)
-            steps.append(Step(Action(tool), detail, ver.score, draft))
+            record(Action(tool), detail, ver.score, draft)
         score = ver.score
         if self.cfg.final_reader_samples or self.cfg.final_verifier_samples:
             score, detail = self._final_score(question, draft, E, ver)
-            steps.append(Step(Action.ANSWER, detail, score, draft))
+            record(Action.ANSWER, detail, score, draft)
         return AgentResult(question=question, answer=None, draft=draft, score=score, answered=False,
                            steps=steps, evidence=E, citations=ver.claims, blocked_injections=blocked)

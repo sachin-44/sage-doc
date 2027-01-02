@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 class IngestConfig(BaseModel):
     dpi: int = 144
-    ocr: Literal["pdf_text", "tesseract", "none"] = "pdf_text"
+    ocr: Literal["pdf_text", "auto", "tesseract", "none"] = "pdf_text"  # auto = OCR only pages without text
     cache_dir: str = "data/cache"
 
 
@@ -28,7 +28,7 @@ class RetrievalConfig(BaseModel):
 
 
 class ModelConfig(BaseModel):
-    backend: Literal["mock", "openai", "gemini", "local_qwen"] = "mock"
+    backend: Literal["mock", "openai", "gemini", "gemma", "local_qwen"] = "mock"
     model: str = "mock"
     api_base: Optional[str] = None  # falls back to $SAGE_API_BASE
     temperature: float = 0.0
@@ -51,6 +51,11 @@ class AgentConfig(BaseModel):
     # Internal "good enough, stop looking" level. It is a fixed constant, never the calibrated
     # lambda, so the final score does not depend on lambda and conformal risk control stays valid.
     stop_score: float = 0.9
+    # Which questions get extra looks. "low_score": refusals and drafts under stop_score (all benchmark runs).
+    # "refusal": only drafts that refuse. On 1,287 unseen questions it kept the accuracy with 41% of the looks (test R1).
+    look_when: Literal["low_score", "refusal"] = "low_score"
+    # two_look only: ask again with the same pages and approve an answer only if the second draft agrees (docs/PROTOCOL_3.md)
+    confirm: bool = False
     zoom_scale: float = 2.0
     start_modality: Literal["image", "text"] = "image"  # how retrieved pages are first shown to the reader
     # Final scoring pass for black-box APIs without logprobs (0 = off, use the plain verifier score).
@@ -79,6 +84,8 @@ class CalibrationConfig(BaseModel):
 
 class Config(BaseModel):
     seed: int = 0
+    # "loop" = reader + verifier with look-again tools; "two_look" = one hosted model that states its own chance of being right
+    pipeline: Literal["loop", "two_look"] = "loop"
     ingest: IngestConfig = IngestConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
     reader: ModelConfig = ModelConfig()

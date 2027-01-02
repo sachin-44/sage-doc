@@ -1,0 +1,515 @@
+{
+ "note": "Exploratory, saved records, rule-based labels, live 10% thresholds.",
+ "systems": [
+  {
+   "system": "Gemma 4 26B",
+   "questions": 1266,
+   "threshold": 0.951,
+   "reliability": {
+    "auroc_all": 0.827,
+    "auroc_answers_only": 0.74,
+    "brier_of_confidence_answers": 0.2776,
+    "ece_of_confidence_answers": 0.2818,
+    "mean_confidence_of_answers": 0.91,
+    "accuracy_of_answers": 0.628,
+    "false_acceptance": 0.1754,
+    "right_answers_hidden": 0.4556
+   },
+   "outcomes": {
+    "right and shown": [
+     362,
+     0.2859
+    ],
+    "wrong, hidden: no evidence page was read (search)": [
+     319,
+     0.252
+    ],
+    "right but hidden (score too low)": [
+     303,
+     0.2393
+    ],
+    "wrong, hidden: evidence page read, answer wrong (reading or reasoning)": [
+     150,
+     0.1185
+    ],
+    "wrong and shown (check failed)": [
+     77,
+     0.0608
+    ],
+    "wrong, hidden: refused although an evidence page was read": [
+     55,
+     0.0434
+    ]
+   },
+   "by_group": {
+    "answer format": {
+     "Float": {
+      "questions": 75,
+      "accuracy": 0.613,
+      "shown": 0.573,
+      "right_over_all": 0.493,
+      "wrong_over_all": 0.08,
+      "wrong_over_shown": 0.14
+     },
+     "Integer": {
+      "questions": 245,
+      "accuracy": 0.473,
+      "shown": 0.441,
+      "right_over_all": 0.306,
+      "wrong_over_all": 0.135,
+      "wrong_over_shown": 0.306
+     },
+     "List": {
+      "questions": 398,
+      "accuracy": 0.344,
+      "shown": 0.141,
+      "right_over_all": 0.101,
+      "wrong_over_all": 0.04,
+      "wrong_over_shown": 0.286
+     },
+     "String": {
+      "questions": 543,
+      "accuracy": 0.67,
+      "shown": 0.425,
+      "right_over_all": 0.387,
+      "wrong_over_all": 0.039,
+      "wrong_over_shown": 0.091
+     }
+    },
+    "document length": {
+     "80 to 110 pages": {
+      "questions": 284,
+      "accuracy": 0.532,
+      "shown": 0.345,
+      "right_over_all": 0.299,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.133
+     },
+     "over 110 pages": {
+      "questions": 361,
+      "accuracy": 0.49,
+      "shown": 0.313,
+      "right_over_all": 0.274,
+      "wrong_over_all": 0.039,
+      "wrong_over_shown": 0.124
+     },
+     "under 80 pages": {
+      "questions": 621,
+      "accuracy": 0.543,
+      "shown": 0.367,
+      "right_over_all": 0.287,
+      "wrong_over_all": 0.081,
+      "wrong_over_shown": 0.219
+     }
+    },
+    "evidence kind": {
+     "Figure": {
+      "questions": 257,
+      "accuracy": 0.56,
+      "shown": 0.393,
+      "right_over_all": 0.323,
+      "wrong_over_all": 0.07,
+      "wrong_over_shown": 0.178
+     },
+     "Layout": {
+      "questions": 416,
+      "accuracy": 0.438,
+      "shown": 0.214,
+      "right_over_all": 0.168,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.213
+     },
+     "Table": {
+      "questions": 464,
+      "accuracy": 0.517,
+      "shown": 0.418,
+      "right_over_all": 0.328,
+      "wrong_over_all": 0.091,
+      "wrong_over_shown": 0.216
+     },
+     "Text": {
+      "questions": 581,
+      "accuracy": 0.614,
+      "shown": 0.355,
+      "right_over_all": 0.313,
+      "wrong_over_all": 0.041,
+      "wrong_over_shown": 0.117
+     }
+    },
+    "evidence pages": {
+     "1": {
+      "questions": 596,
+      "accuracy": 0.559,
+      "shown": 0.441,
+      "right_over_all": 0.364,
+      "wrong_over_all": 0.077,
+      "wrong_over_shown": 0.175
+     },
+     "2 or more": {
+      "questions": 670,
+      "accuracy": 0.496,
+      "shown": 0.263,
+      "right_over_all": 0.216,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.176
+     }
+    },
+    "question type": {
+     "calculate": {
+      "questions": 83,
+      "accuracy": 0.313,
+      "shown": 0.361,
+      "right_over_all": 0.157,
+      "wrong_over_all": 0.205,
+      "wrong_over_shown": 0.567
+     },
+     "compare": {
+      "questions": 65,
+      "accuracy": 0.631,
+      "shown": 0.369,
+      "right_over_all": 0.323,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.125
+     },
+     "count": {
+      "questions": 61,
+      "accuracy": 0.344,
+      "shown": 0.361,
+      "right_over_all": 0.197,
+      "wrong_over_all": 0.164,
+      "wrong_over_shown": 0.455
+     },
+     "extract": {
+      "questions": 696,
+      "accuracy": 0.601,
+      "shown": 0.407,
+      "right_over_all": 0.361,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.113
+     },
+     "extract_fig2tab": {
+      "questions": 110,
+      "accuracy": 0.573,
+      "shown": 0.473,
+      "right_over_all": 0.373,
+      "wrong_over_all": 0.1,
+      "wrong_over_shown": 0.212
+     },
+     "summary2tab": {
+      "questions": 69,
+      "accuracy": 0.29,
+      "shown": 0.058,
+      "right_over_all": 0.029,
+      "wrong_over_all": 0.029,
+      "wrong_over_shown": 0.5
+     },
+     "summary2title": {
+      "questions": 84,
+      "accuracy": 0.655,
+      "shown": 0.238,
+      "right_over_all": 0.226,
+      "wrong_over_all": 0.012,
+      "wrong_over_shown": 0.05
+     },
+     "topic2title": {
+      "questions": 92,
+      "accuracy": 0.174,
+      "shown": 0.011,
+      "right_over_all": 0.0,
+      "wrong_over_all": 0.011,
+      "wrong_over_shown": 1.0
+     }
+    },
+    "task": {
+     "Locating": {
+      "questions": 355,
+      "accuracy": 0.434,
+      "shown": 0.217,
+      "right_over_all": 0.175,
+      "wrong_over_all": 0.042,
+      "wrong_over_shown": 0.195
+     },
+     "Reasoning": {
+      "questions": 215,
+      "accuracy": 0.433,
+      "shown": 0.367,
+      "right_over_all": 0.228,
+      "wrong_over_all": 0.14,
+      "wrong_over_shown": 0.38
+     },
+     "Understanding": {
+      "questions": 696,
+      "accuracy": 0.601,
+      "shown": 0.407,
+      "right_over_all": 0.361,
+      "wrong_over_all": 0.046,
+      "wrong_over_shown": 0.113
+     }
+    }
+   },
+   "cost": {
+    "median_seconds": 182.3,
+    "mean_seconds": 199.8,
+    "model_calls_per_question": 1.21,
+    "seconds_per_right_answer_shown": 698.7,
+    "money": 0.0,
+    "note": "free tiers only; tokens were not logged"
+   }
+  },
+  {
+   "system": "Qwen2.5-VL-7B + 3B",
+   "questions": 1287,
+   "threshold": 0.892,
+   "reliability": {
+    "auroc_all": 0.724,
+    "auroc_answers_only": 0.638,
+    "brier_of_confidence_answers": 0.3343,
+    "ece_of_confidence_answers": 0.308,
+    "mean_confidence_of_answers": 0.772,
+    "accuracy_of_answers": 0.472,
+    "false_acceptance": 0.3782,
+    "right_answers_hidden": 0.5811
+   },
+   "outcomes": {
+    "wrong, hidden: evidence page read, answer wrong (reading or reasoning)": [
+     366,
+     0.2844
+    ],
+    "right but hidden (score too low)": [
+     301,
+     0.2339
+    ],
+    "right and shown": [
+     217,
+     0.1686
+    ],
+    "wrong, hidden: no evidence page was read (search)": [
+     144,
+     0.1119
+    ],
+    "wrong and shown (check failed)": [
+     132,
+     0.1026
+    ],
+    "wrong, hidden: refused although an evidence page was read": [
+     127,
+     0.0987
+    ]
+   },
+   "by_group": {
+    "answer format": {
+     "Float": {
+      "questions": 77,
+      "accuracy": 0.571,
+      "shown": 0.364,
+      "right_over_all": 0.325,
+      "wrong_over_all": 0.039,
+      "wrong_over_shown": 0.107
+     },
+     "Integer": {
+      "questions": 251,
+      "accuracy": 0.39,
+      "shown": 0.279,
+      "right_over_all": 0.211,
+      "wrong_over_all": 0.068,
+      "wrong_over_shown": 0.243
+     },
+     "List": {
+      "questions": 409,
+      "accuracy": 0.193,
+      "shown": 0.267,
+      "right_over_all": 0.076,
+      "wrong_over_all": 0.191,
+      "wrong_over_shown": 0.716
+     },
+     "String": {
+      "questions": 545,
+      "accuracy": 0.541,
+      "shown": 0.261,
+      "right_over_all": 0.198,
+      "wrong_over_all": 0.062,
+      "wrong_over_shown": 0.239
+     }
+    },
+    "document length": {
+     "80 to 110 pages": {
+      "questions": 305,
+      "accuracy": 0.407,
+      "shown": 0.311,
+      "right_over_all": 0.167,
+      "wrong_over_all": 0.144,
+      "wrong_over_shown": 0.463
+     },
+     "over 110 pages": {
+      "questions": 361,
+      "accuracy": 0.388,
+      "shown": 0.249,
+      "right_over_all": 0.161,
+      "wrong_over_all": 0.089,
+      "wrong_over_shown": 0.356
+     },
+     "under 80 pages": {
+      "questions": 621,
+      "accuracy": 0.409,
+      "shown": 0.264,
+      "right_over_all": 0.174,
+      "wrong_over_all": 0.09,
+      "wrong_over_shown": 0.341
+     }
+    },
+    "evidence kind": {
+     "Figure": {
+      "questions": 257,
+      "accuracy": 0.37,
+      "shown": 0.152,
+      "right_over_all": 0.097,
+      "wrong_over_all": 0.054,
+      "wrong_over_shown": 0.359
+     },
+     "Layout": {
+      "questions": 427,
+      "accuracy": 0.319,
+      "shown": 0.304,
+      "right_over_all": 0.133,
+      "wrong_over_all": 0.171,
+      "wrong_over_shown": 0.562
+     },
+     "Table": {
+      "questions": 468,
+      "accuracy": 0.385,
+      "shown": 0.197,
+      "right_over_all": 0.145,
+      "wrong_over_all": 0.051,
+      "wrong_over_shown": 0.261
+     },
+     "Text": {
+      "questions": 587,
+      "accuracy": 0.491,
+      "shown": 0.365,
+      "right_over_all": 0.24,
+      "wrong_over_all": 0.124,
+      "wrong_over_shown": 0.341
+     }
+    },
+    "evidence pages": {
+     "1": {
+      "questions": 605,
+      "accuracy": 0.42,
+      "shown": 0.251,
+      "right_over_all": 0.182,
+      "wrong_over_all": 0.069,
+      "wrong_over_shown": 0.276
+     },
+     "2 or more": {
+      "questions": 682,
+      "accuracy": 0.387,
+      "shown": 0.289,
+      "right_over_all": 0.157,
+      "wrong_over_all": 0.132,
+      "wrong_over_shown": 0.457
+     }
+    },
+    "question type": {
+     "calculate": {
+      "questions": 86,
+      "accuracy": 0.233,
+      "shown": 0.081,
+      "right_over_all": 0.058,
+      "wrong_over_all": 0.023,
+      "wrong_over_shown": 0.286
+     },
+     "compare": {
+      "questions": 66,
+      "accuracy": 0.485,
+      "shown": 0.076,
+      "right_over_all": 0.061,
+      "wrong_over_all": 0.015,
+      "wrong_over_shown": 0.2
+     },
+     "count": {
+      "questions": 61,
+      "accuracy": 0.18,
+      "shown": 0.164,
+      "right_over_all": 0.082,
+      "wrong_over_all": 0.082,
+      "wrong_over_shown": 0.5
+     },
+     "extract": {
+      "questions": 703,
+      "accuracy": 0.506,
+      "shown": 0.356,
+      "right_over_all": 0.248,
+      "wrong_over_all": 0.108,
+      "wrong_over_shown": 0.304
+     },
+     "extract_fig2tab": {
+      "questions": 110,
+      "accuracy": 0.245,
+      "shown": 0.0,
+      "right_over_all": 0.0,
+      "wrong_over_all": 0.0,
+      "wrong_over_shown": 0.0
+     },
+     "summary2tab": {
+      "questions": 69,
+      "accuracy": 0.232,
+      "shown": 0.246,
+      "right_over_all": 0.058,
+      "wrong_over_all": 0.188,
+      "wrong_over_shown": 0.765
+     },
+     "summary2title": {
+      "questions": 84,
+      "accuracy": 0.5,
+      "shown": 0.381,
+      "right_over_all": 0.25,
+      "wrong_over_all": 0.131,
+      "wrong_over_shown": 0.344
+     },
+     "topic2title": {
+      "questions": 102,
+      "accuracy": 0.098,
+      "shown": 0.265,
+      "right_over_all": 0.029,
+      "wrong_over_all": 0.235,
+      "wrong_over_shown": 0.889
+     }
+    },
+    "task": {
+     "Locating": {
+      "questions": 365,
+      "accuracy": 0.26,
+      "shown": 0.208,
+      "right_over_all": 0.077,
+      "wrong_over_all": 0.132,
+      "wrong_over_shown": 0.632
+     },
+     "Reasoning": {
+      "questions": 219,
+      "accuracy": 0.306,
+      "shown": 0.105,
+      "right_over_all": 0.068,
+      "wrong_over_all": 0.037,
+      "wrong_over_shown": 0.348
+     },
+     "Understanding": {
+      "questions": 703,
+      "accuracy": 0.506,
+      "shown": 0.356,
+      "right_over_all": 0.248,
+      "wrong_over_all": 0.108,
+      "wrong_over_shown": 0.304
+     }
+    }
+   },
+   "cost": {
+    "median_seconds": 53.2,
+    "mean_seconds": 52.2,
+    "model_calls_per_question": 3.75,
+    "seconds_per_right_answer_shown": 309.7,
+    "money": 0.0,
+    "note": "free tiers only; tokens were not logged"
+   }
+  }
+ ]
+}

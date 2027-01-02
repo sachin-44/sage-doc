@@ -1,0 +1,12 @@
+# Live system on a free hosted model, WITH a calibrated threshold. This is the configuration to use without a GPU.
+# Gemma 4 26B reads four page images, and two more pages if it refuses. Threshold: sagedoc/calibration/profiles/live_gemma.json,
+# from 1,266 scored questions on 235 LongDocURL documents. Page images are sent to Google.
+# Changing any setting below except `ocr` and `calibration` switches the threshold off until you calibrate again.
+seed: 0
+pipeline: two_look
+ingest: {dpi: 110, ocr: auto, cache_dir: data/cache}
+retrieval: {use_bm25: true, use_dense: false, use_visual: false, top_k: 4, more_k: 2}
+reader: {backend: gemma, model: gemma-4-26b-a4b-it, temperature: 0.0, max_tokens: 400, max_image_side: 1024}
+agent: {budget: 1, policy: [retrieve_more], look_when: refusal}
+guard: {heuristic_filter: true, verifier_flag: false, spotlight: false}
+calibration: {method: crc, alpha: 0.10}

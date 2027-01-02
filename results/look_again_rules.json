@@ -1,0 +1,538 @@
+{
+ "status": "exploratory",
+ "risk_limit": 0.1,
+ "MMLongBench-Doc": {
+  "questions": 1091,
+  "documents": 135,
+  "exchange": {
+   "right_gained_at_old_threshold": [
+    0.0275,
+    0.0127,
+    0.04
+   ],
+   "wrong_gained_at_old_threshold": [
+    0.0614,
+    0.0429,
+    0.0863
+   ],
+   "right_given_back_to_restore_the_limit": [
+    0.0183,
+    0.0088,
+    0.026
+   ],
+   "yield_gain": [
+    0.0092,
+    -0.0036,
+    0.023
+   ],
+   "price_right_per_wrong": 0.299,
+   "odds_among_all_shown_first_look": 0.945,
+   "marginal_odds_at_the_limit_first_look": 0.391,
+   "share_of_attempts_that_reaches_yield": 0.586,
+   "odds_of_new_answers_right_per_wrong": 0.448
+  },
+  "rules": {
+   "never": {
+    "accuracy": 0.3071,
+    "yield": 0.0885,
+    "share_of_extra_looks": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_always": [
+     0.0018,
+     -0.0192,
+     0.0229
+    ],
+    "yield_minus_always": [
+     -0.0084,
+     -0.0204,
+     0.0067
+    ]
+   },
+   "always (the system's loop)": {
+    "accuracy": 0.3052,
+    "yield": 0.0969,
+    "share_of_extra_looks": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "accuracy_minus_never": [
+     -0.0018,
+     -0.0229,
+     0.0192
+    ],
+    "yield_minus_never": [
+     0.0084,
+     -0.0067,
+     0.0204
+    ],
+    "accuracy_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "only after a refusal": {
+    "accuracy": 0.3034,
+    "yield": 0.0936,
+    "share_of_extra_looks": [
+     0.6961,
+     0.6544,
+     0.7377
+    ],
+    "accuracy_minus_never": [
+     -0.0037,
+     -0.0193,
+     0.0116
+    ],
+    "yield_minus_never": [
+     0.0051,
+     -0.0052,
+     0.0157
+    ],
+    "accuracy_minus_always": [
+     -0.0018,
+     -0.0166,
+     0.0132
+    ],
+    "yield_minus_always": [
+     -0.0033,
+     -0.013,
+     0.0097
+    ]
+   },
+   "lowest scores, same number of looks": {
+    "accuracy": 0.2988,
+    "yield": 0.0893,
+    "share_of_extra_looks": [
+     0.6968,
+     0.6554,
+     0.7342
+    ],
+    "accuracy_minus_never": [
+     -0.0082,
+     -0.0237,
+     0.0075
+    ],
+    "yield_minus_never": [
+     0.0009,
+     -0.0098,
+     0.0102
+    ],
+    "accuracy_minus_always": [
+     -0.0064,
+     -0.0204,
+     0.0072
+    ],
+    "yield_minus_always": [
+     -0.0076,
+     -0.0178,
+     0.0052
+    ]
+   },
+   "lowest-scoring answers, same number of looks": {
+    "accuracy": 0.3034,
+    "yield": 0.0917,
+    "share_of_extra_looks": [
+     0.6968,
+     0.6215,
+     0.7736
+    ],
+    "accuracy_minus_never": [
+     -0.0037,
+     -0.0227,
+     0.0152
+    ],
+    "yield_minus_never": [
+     0.0033,
+     -0.01,
+     0.0139
+    ],
+    "accuracy_minus_always": [
+     -0.0018,
+     -0.0111,
+     0.0075
+    ],
+    "yield_minus_always": [
+     -0.0052,
+     -0.0117,
+     0.0006
+    ]
+   }
+  }
+ },
+ "LongDocURL": {
+  "questions": 1038,
+  "documents": 160,
+  "exchange": {
+   "right_gained_at_old_threshold": [
+    0.1021,
+    0.0763,
+    0.12
+   ],
+   "wrong_gained_at_old_threshold": [
+    0.1021,
+    0.0819,
+    0.1276
+   ],
+   "right_given_back_to_restore_the_limit": [
+    0.0906,
+    0.0665,
+    0.1209
+   ],
+   "yield_gain": [
+    0.0116,
+    -0.0224,
+    0.0345
+   ],
+   "price_right_per_wrong": 0.895,
+   "odds_among_all_shown_first_look": 1.465,
+   "marginal_odds_at_the_limit_first_look": 0.727,
+   "share_of_attempts_that_reaches_yield": 0.504,
+   "odds_of_new_answers_right_per_wrong": 1.0
+  },
+  "rules": {
+   "never": {
+    "accuracy": 0.3478,
+    "yield": 0.1484,
+    "share_of_extra_looks": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_always": [
+     -0.053,
+     -0.08,
+     -0.0251
+    ],
+    "yield_minus_always": [
+     0.0065,
+     -0.0234,
+     0.0352
+    ]
+   },
+   "always (the system's loop)": {
+    "accuracy": 0.4008,
+    "yield": 0.1419,
+    "share_of_extra_looks": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "accuracy_minus_never": [
+     0.053,
+     0.0251,
+     0.08
+    ],
+    "yield_minus_never": [
+     -0.0065,
+     -0.0352,
+     0.0234
+    ],
+    "accuracy_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "only after a refusal": {
+    "accuracy": 0.4104,
+    "yield": 0.1497,
+    "share_of_extra_looks": [
+     0.3821,
+     0.3241,
+     0.4355
+    ],
+    "accuracy_minus_never": [
+     0.0626,
+     0.0455,
+     0.0785
+    ],
+    "yield_minus_never": [
+     0.0014,
+     -0.0194,
+     0.025
+    ],
+    "accuracy_minus_always": [
+     0.0096,
+     -0.0116,
+     0.0313
+    ],
+    "yield_minus_always": [
+     0.0079,
+     -0.0156,
+     0.0361
+    ]
+   },
+   "lowest scores, same number of looks": {
+    "accuracy": 0.3796,
+    "yield": 0.1497,
+    "share_of_extra_looks": [
+     0.383,
+     0.3391,
+     0.4219
+    ],
+    "accuracy_minus_never": [
+     0.0318,
+     0.0156,
+     0.0483
+    ],
+    "yield_minus_never": [
+     0.0014,
+     -0.0127,
+     0.0189
+    ],
+    "accuracy_minus_always": [
+     -0.0212,
+     -0.0412,
+     0.0
+    ],
+    "yield_minus_always": [
+     0.0078,
+     -0.0173,
+     0.0369
+    ]
+   },
+   "lowest-scoring answers, same number of looks": {
+    "accuracy": 0.343,
+    "yield": 0.1431,
+    "share_of_extra_looks": [
+     0.3821,
+     0.326,
+     0.4415
+    ],
+    "accuracy_minus_never": [
+     -0.0048,
+     -0.023,
+     0.0132
+    ],
+    "yield_minus_never": [
+     -0.0052,
+     -0.0241,
+     0.0166
+    ],
+    "accuracy_minus_always": [
+     -0.0578,
+     -0.0766,
+     -0.0384
+    ],
+    "yield_minus_always": [
+     0.0013,
+     -0.0275,
+     0.0318
+    ]
+   }
+  }
+ },
+ "LongDocURL, judged labels": {
+  "questions": 627,
+  "documents": 92,
+  "exchange": {
+   "right_gained_at_old_threshold": [
+    0.11,
+    0.0765,
+    0.1449
+   ],
+   "wrong_gained_at_old_threshold": [
+    0.0877,
+    0.0667,
+    0.1277
+   ],
+   "right_given_back_to_restore_the_limit": [
+    0.1037,
+    0.07,
+    0.1355
+   ],
+   "yield_gain": [
+    0.0064,
+    -0.0301,
+    0.0463
+   ],
+   "price_right_per_wrong": 1.083,
+   "odds_among_all_shown_first_look": 1.742,
+   "marginal_odds_at_the_limit_first_look": 1.692,
+   "share_of_attempts_that_reaches_yield": 0.028,
+   "odds_of_new_answers_right_per_wrong": 1.255
+  },
+  "rules": {
+   "never": {
+    "accuracy": 0.3541,
+    "yield": 0.1504,
+    "share_of_extra_looks": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_never": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "accuracy_minus_always": [
+     -0.0718,
+     -0.1017,
+     -0.0414
+    ],
+    "yield_minus_always": [
+     -0.0045,
+     -0.0462,
+     0.0418
+    ]
+   },
+   "always (the system's loop)": {
+    "accuracy": 0.4258,
+    "yield": 0.1549,
+    "share_of_extra_looks": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "accuracy_minus_never": [
+     0.0718,
+     0.0414,
+     0.1017
+    ],
+    "yield_minus_never": [
+     0.0045,
+     -0.0418,
+     0.0462
+    ],
+    "accuracy_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yield_minus_always": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "only after a refusal": {
+    "accuracy": 0.4306,
+    "yield": 0.1539,
+    "share_of_extra_looks": [
+     0.3692,
+     0.2959,
+     0.4392
+    ],
+    "accuracy_minus_never": [
+     0.0766,
+     0.0513,
+     0.1015
+    ],
+    "yield_minus_never": [
+     0.0034,
+     -0.0256,
+     0.0345
+    ],
+    "accuracy_minus_always": [
+     0.0048,
+     -0.0179,
+     0.0251
+    ],
+    "yield_minus_always": [
+     -0.0011,
+     -0.0269,
+     0.0411
+    ]
+   },
+   "lowest scores, same number of looks": {
+    "accuracy": 0.3955,
+    "yield": 0.1496,
+    "share_of_extra_looks": [
+     0.37,
+     0.3148,
+     0.4216
+    ],
+    "accuracy_minus_never": [
+     0.0415,
+     0.0259,
+     0.0565
+    ],
+    "yield_minus_never": [
+     -0.0008,
+     -0.0192,
+     0.0188
+    ],
+    "accuracy_minus_always": [
+     -0.0303,
+     -0.058,
+     -0.003
+    ],
+    "yield_minus_always": [
+     -0.0053,
+     -0.0389,
+     0.0407
+    ]
+   },
+   "lowest-scoring answers, same number of looks": {
+    "accuracy": 0.3573,
+    "yield": 0.1368,
+    "share_of_extra_looks": [
+     0.37,
+     0.2869,
+     0.4615
+    ],
+    "accuracy_minus_never": [
+     0.0032,
+     -0.0122,
+     0.0212
+    ],
+    "yield_minus_never": [
+     -0.0136,
+     -0.0434,
+     0.0171
+    ],
+    "accuracy_minus_always": [
+     -0.0686,
+     -0.0957,
+     -0.0414
+    ],
+    "yield_minus_always": [
+     -0.0181,
+     -0.0483,
+     0.0249
+    ]
+   }
+  }
+ }
+}

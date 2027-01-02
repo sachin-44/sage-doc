@@ -1,0 +1,66 @@
+{
+ "questions": 745,
+ "documents": 132,
+ "refused_first": {
+  "n": 169,
+  "answered_after_look2": 30,
+  "right_first": 3,
+  "right_after": 16
+ },
+ "look2": {
+  "same_right_of": [
+   342,
+   467
+  ],
+  "changed_right_after_of": [
+   38,
+   109
+  ],
+  "changed_right_before_of": [
+   27,
+   109
+  ],
+  "fixed": 38,
+  "broke": 14
+ },
+ "redraft": {
+  "same_right_of": [
+   357,
+   528
+  ],
+  "changed_right_after_of": [
+   16,
+   48
+  ],
+  "changed_right_before_of": [
+   12,
+   48
+  ],
+  "fixed": 8,
+  "broke": 1
+ },
+ "look1_answers": {
+  "n": 576,
+  "right": 369,
+  "auroc": 0.749,
+  "mean_stated_chance": 90.9,
+  "stated_100": 246,
+  "right_when_stated_100": 207
+ },
+ "redraft_answers": {
+  "n": 580,
+  "right": 376,
+  "auroc": 0.755,
+  "mean_stated_chance": 90.7,
+  "stated_100": 250,
+  "right_when_stated_100": 215
+ },
+ "look2_answers": {
+  "n": 600,
+  "right": 393,
+  "auroc": 0.733,
+  "mean_stated_chance": 91.8,
+  "stated_100": 246,
+  "right_when_stated_100": 206
+ }
+}
