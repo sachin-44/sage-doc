@@ -12,7 +12,7 @@ Numbers: rule-based labels, 10% limit unless stated, brackets are 95% intervals 
 | 3 | Strong baselines | Done, exploratory | `scripts/evaluation_suite.py`. Gemma at 10%: SAGE-Doc score 28.7% right shown; stated confidence only 28.4% (−0.2 [−5.9, 0.0]); self-consistency over 2 to 3 drafts shows nothing until 20%; words found on the page show nothing; random abstention 11.8% (−17.0 [−23.8, −10.4]). Qwen: random −8.9 [−14.1, −4.1]. Standard conformal per question instead of per document: similar yield and risk |
 | 4 | Risk–coverage | Done, exploratory | Curves and AURC in `results/evaluation_suite.json`. Gemma AURC 0.266 (oracle 0.137, random 0.452); self-consistency worse by 0.060 [0.031, 0.094]. Qwen 0.447 (oracle 0.231, random 0.573) |
 | 5 | Dual risk | Done | Gemma at 10%: wrong 6.2% of all questions, 17.8% of shown answers. Qwen: 10.4% and 38.5%. At 1% Qwen shows 0.5% of questions and 34% of those are wrong |
-| 6 | Untouched benchmark | Running | Test plan `docs/PROTOCOL_4.md` fixed first (commit f36f5f1); frozen Gemma system on all 1,091 MMLongBench-Doc questions |
+| 6 | Untouched benchmark | Done, fixed tests run once | `docs/PROTOCOL_4.md` (plan f36f5f1, records 11807f8, `results/protocol_4.json`). Frozen Gemma system and threshold on all 1,091 MMLongBench-Doc questions. M1 passed: wrong answers shown 5.5% [4.0, 7.2] per document. M2 passed: shown answers are right 20.8 points [12.4, 29.1] more often than all answers. But the system is far less useful there: accuracy 39.8%, right answers shown 8.3%, and 40% of shown answers are wrong. On the 245 questions with no answer in the document it can only err, because a refusal is never shown |
 | 7 | Agentic decision trace | See the demo items below | |
 | 8 | Component ablation | Done from records | Table below |
 | 9 | Statistical robustness | Done | Document bootstrap, Holm correction, fixed tests, selection effect measured (`docs/STATISTICS_AUDIT.md`) |
@@ -54,7 +54,7 @@ Document attacks (Qwen, 120 questions): 14 first drafts hijacked without the gua
 | 19 | Failure types | Done, exploratory | Gemma: right and shown 28.6%, right but hidden 23.9%, search missed the evidence page 25.2%, read it but answered wrong 11.8%, shown wrong 6.1%, refused with the page in view 4.3%. Qwen: reading or reasoning errors are the largest group, 28.4%. Label errors: 15.6% of automatic labels (human check) |
 | 20 | Document complexity | Done, exploratory | By question type, task, answer format, evidence kind, number of evidence pages and document length in `results/analysis_extra.json`. Lists and counting are hardest |
 | 21 | Cost | Done | Free tiers, no money. Qwen median 53 s a question, 3.75 model calls, 310 s per right answer shown. Gemma research run median 182 s (three calls each, busy free service), 1.21 calls with the live rule. Tokens were not logged |
-| 22 | Distribution shift | Running | Protocol 4; subgroup risk above |
+| 22 | Distribution shift | Done | Protocol 4 (item 6): risk held on a new benchmark; by document type it ranged from 2.6% (financial reports) to 10.8% (tutorials) |
 | 23 | Risk budgets | Done | 1%, 2%, 5%, 10%, 15%, 20% in `results/evaluation_suite.json`; Gemma shows nothing at 1% and 2%, and nothing in 72% of splits at 5% |
 | 24 | Refusal-only non-inferiority | Done | Test R1, margin 2 points, passed |
 
