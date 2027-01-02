@@ -57,3 +57,20 @@ Document attacks (Qwen, 120 questions): 14 first drafts hijacked without the gua
 | 22 | Distribution shift | Running | Protocol 4; subgroup risk above |
 | 23 | Risk budgets | Done | 1%, 2%, 5%, 10%, 15%, 20% in `results/evaluation_suite.json`; Gemma shows nothing at 1% and 2%, and nothing in 72% of splits at 5% |
 | 24 | Refusal-only non-inferiority | Done | Test R1, margin 2 points, passed |
+
+## P2
+
+| # | Item | Status | Where |
+|---|---|---|---|
+| 25 | Interactive trace | Exists | Demo "Ask your own PDF": each look, its score and the final decision stream in as they happen (`/ask/stream`) |
+| 26 | Comparison view | Exists | Demo tab "Three ways" and the live side-by-side view (model alone, normal RAG, SAGE-Doc) |
+| 27 | Configurable risk budget | Exists | Limits calibrated separately (5, 10, 15, 20%); the API refuses a limit that has no calibration |
+| 28 | Document security | Exists | Guard, attack set, clean-page control; `tests/test_sanitize.py`, `tests/test_detect.py` |
+| 29 | Robust PDF handling | Tested | Damaged, locked, non-PDF, too large and rotated files: `tests/test_upload_robustness.py` |
+| 30 | Caching | Exists | Uploads keyed by SHA-256 of their bytes; rendered pages and OCR text cached per document |
+| 31 | Reproducibility | Exists | `requirements.lock`, model revisions and package versions in each GPU run's `run_info.json`, fixed seeds |
+| 32 | Integration tests | Exists | Upload to answer: `tests/test_api.py`, `tests/test_end_to_end.py` |
+| 33 | Experiment tracking | Exists | Every record file, with code commit and settings; protocol commits before runs |
+| 34 | One-command execution | Exists | `docker compose up`, Kaggle notebooks in `notebooks/` |
+| 35 | Results rebuilt from records | Done | `python scripts/rebuild_results.py --meta ...` reruns every analysis that needs no model call and checks each output is unchanged |
+| 36 | Independent reproducibility audit | Needs another person | Anyone can run item 35 and the notebooks |
